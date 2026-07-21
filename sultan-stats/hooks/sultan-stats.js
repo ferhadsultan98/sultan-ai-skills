@@ -1,73 +1,120 @@
 #!/usr/bin/env node
-// Reads the CURRENT session's real .jsonl transcript and sums real "usage" fields
-// logged by Claude Code itself. No estimation, no AI-generated numbers — every
-// value here comes directly from the token counts the API already returned.
 
 const fs = require('fs');
 const path = require('path');
 
-function findCurrentSessionFile(transcriptPath) {
-  if (transcriptPath && fs.existsSync(transcriptPath)) return transcriptPath;
-  return null;
+function parseArgs(argv) {
+  const fileIndex = argv.indexOf('--file');
+  return {
+    file: fileIndex >= 0 ? argv[fileIndex + 1] : null,
+    json: argv.includes('--json'),
+  };
+}
+
+function numeric(value) {
+  return Number.isFinite(value) ? value : 0;
+}
+
+function cacheCreationTokens(value) {
+  if (Number.isFinite(value)) return value;
+  if (!value || typeof value !== 'object') return 0;
+  return Object.values(value).reduce((sum, item) => sum + numeric(item), 0);
+}
+
+function resolveTranscript(explicitPath) {
+  if (explicitPath) return explicitPath;
+  try {
+    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+    return input.transcript_path || input.transcriptPath || null;
+  } catch {
+    return null;
+  }
 }
 
 function sumUsage(filePath) {
-  const lines = fs.readFileSync(filePath, 'utf8').split('\n').filter(Boolean);
-  let inputTokens = 0;
-  let outputTokens = 0;
-  let cacheCreation = 0;
-  let cacheRead = 0;
-  let assistantMessages = 0;
+  const rawLines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  const totals = {
+    assistant_usage_records: 0,
+    input_tokens: 0,
+    output_tokens: 0,
+    cache_creation_input_tokens: 0,
+    cache_read_input_tokens: 0,
+    malformed_nonempty_lines: 0,
+  };
 
-  for (const line of lines) {
-    let obj;
-    try { obj = JSON.parse(line); } catch (e) { continue; }
-    const usage = obj?.message?.usage || obj?.usage;
-    if (!usage) continue;
-    inputTokens += usage.input_tokens || 0;
-    outputTokens += usage.output_tokens || 0;
-    cacheCreation += usage.cache_creation_input_tokens || 0;
-    cacheRead += usage.cache_read_input_tokens || 0;
-    assistantMessages += 1;
+  for (const line of rawLines) {
+    if (!line.trim()) continue;
+    let record;
+    try {
+      record = JSON.parse(line);
+    } catch {
+      totals.malformed_nonempty_lines += 1;
+      continue;
+    }
+
+    const usage = record?.message?.usage || record?.usage;
+    if (!usage || typeof usage !== 'object') continue;
+    totals.input_tokens += numeric(usage.input_tokens);
+    totals.output_tokens += numeric(usage.output_tokens);
+    totals.cache_creation_input_tokens += cacheCreationTokens(usage.cache_creation_input_tokens);
+    totals.cache_read_input_tokens += numeric(usage.cache_read_input_tokens);
+    totals.assistant_usage_records += 1;
   }
 
-  return { inputTokens, outputTokens, cacheCreation, cacheRead, assistantMessages };
+  totals.total_input_tokens_recorded =
+    totals.input_tokens +
+    totals.cache_creation_input_tokens +
+    totals.cache_read_input_tokens;
+  return totals;
+}
+
+function fail(message, asJson) {
+  if (asJson) console.log(JSON.stringify({ error: message }, null, 2));
+  else console.log(`sultan-stats: ${message}`);
+  process.exitCode = 2;
 }
 
 function main() {
-  // Claude Code passes the transcript path via stdin JSON (hook input) or an env var,
-  // depending on hook type. This script accepts either --file <path> or reads stdin.
-  const fileArgIdx = process.argv.indexOf('--file');
-  let transcriptPath = fileArgIdx !== -1 ? process.argv[fileArgIdx + 1] : null;
+  const args = parseArgs(process.argv.slice(2));
+  const transcriptPath = resolveTranscript(args.file);
+  if (!transcriptPath) return fail('no verified session transcript path provided.', args.json);
 
-  if (!transcriptPath) {
-    try {
-      const stdinData = fs.readFileSync(0, 'utf8');
-      const hookInput = JSON.parse(stdinData);
-      transcriptPath = hookInput.transcript_path || hookInput.transcriptPath;
-    } catch (e) {
-      // no stdin / not JSON — fall through
-    }
+  let stat;
+  try {
+    stat = fs.statSync(transcriptPath);
+  } catch {
+    return fail(`transcript does not exist: ${transcriptPath}`, args.json);
+  }
+  if (!stat.isFile()) return fail(`transcript path is not a file: ${transcriptPath}`, args.json);
+
+  let usage;
+  try {
+    usage = sumUsage(transcriptPath);
+  } catch (error) {
+    return fail(`could not read transcript: ${error.message}`, args.json);
   }
 
-  const resolved = findCurrentSessionFile(transcriptPath);
-  if (!resolved) {
-    console.log('sultan-stats: no session transcript found — cannot report real numbers.');
-    process.exit(0);
+  const result = {
+    source: path.resolve(transcriptPath),
+    ...usage,
+  };
+  if (args.json) {
+    console.log(JSON.stringify(result, null, 2));
+    return;
   }
-
-  const stats = sumUsage(resolved);
-  const totalIn = stats.inputTokens + stats.cacheCreation + stats.cacheRead;
 
   const lines = [
-    `sultan-stats (real, from this session's transcript — ${path.basename(resolved)}):`,
-    `  assistant turns:         ${stats.assistantMessages}`,
-    `  output tokens:           ${stats.outputTokens.toLocaleString()}`,
-    `  input tokens (fresh):    ${stats.inputTokens.toLocaleString()}`,
-    `  input tokens (cache write): ${stats.cacheCreation.toLocaleString()}`,
-    `  input tokens (cache read):  ${stats.cacheRead.toLocaleString()}`,
-    `  total input (all sources):  ${totalIn.toLocaleString()}`,
+    `sultan-stats (recorded usage from ${path.basename(transcriptPath)}):`,
+    `  assistant usage records:       ${usage.assistant_usage_records.toLocaleString()}`,
+    `  output tokens:                 ${usage.output_tokens.toLocaleString()}`,
+    `  input tokens (fresh):          ${usage.input_tokens.toLocaleString()}`,
+    `  input tokens (cache creation): ${usage.cache_creation_input_tokens.toLocaleString()}`,
+    `  input tokens (cache read):     ${usage.cache_read_input_tokens.toLocaleString()}`,
+    `  total input tokens recorded:   ${usage.total_input_tokens_recorded.toLocaleString()}`,
   ];
+  if (usage.malformed_nonempty_lines > 0) {
+    lines.push(`  warning: malformed lines skipped: ${usage.malformed_nonempty_lines}`);
+  }
   console.log(lines.join('\n'));
 }
 

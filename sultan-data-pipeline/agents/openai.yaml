@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Data Pipeline"
+  short_description: "Build correct, replayable data pipelines"
+  default_prompt: "Use $sultan-data-pipeline to design and validate this pipeline."

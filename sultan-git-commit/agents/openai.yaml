@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Git Commit"
+  short_description: "Create truthful, atomic commit messages"
+  default_prompt: "Use $sultan-git-commit to draft a message from the staged diff."

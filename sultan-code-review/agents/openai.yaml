@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Code Review"
+  short_description: "Find high-confidence defects in changes"
+  default_prompt: "Use $sultan-code-review to review this diff for verified regressions."

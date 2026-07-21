@@ -2,6 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $Repo = "https://github.com/ferhadsultan98/sultan-ai-skills.git"
 $DestDir = Join-Path $env:USERPROFILE ".claude\skills"
+$AgentDir = Join-Path $env:USERPROFILE ".claude\agents"
 $TmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
 
 New-Item -ItemType Directory -Force -Path $TmpDir | Out-Null
@@ -19,8 +20,20 @@ try {
         $count++
     }
 
+    New-Item -ItemType Directory -Force -Path $AgentDir | Out-Null
+    $agentSource = Join-Path $TmpDir "sultan-ai-skills\sultan-crew\agents"
+    $agentCount = 0
+    if (Test-Path $agentSource) {
+        Get-ChildItem -Path $agentSource -File -Filter "sultan-crew-*.md" | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $AgentDir $_.Name) -Force
+            Write-Host "  installed agent: $($_.BaseName)"
+            $agentCount++
+        }
+    }
+
     Write-Host ""
     Write-Host "Sultan Skills installed/updated ($count skills) -> $DestDir"
+    Write-Host "Sultan Crew agents installed/updated ($agentCount agents) -> $AgentDir"
     Write-Host "Re-run this same command anytime to update to the latest version."
     Write-Host "Restart Claude Code, then use e.g. /sultan-code-review"
 }

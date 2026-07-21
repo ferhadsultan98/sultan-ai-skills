@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-frontend",
+  "evals": [
+    {
+      "id": "next-client-boundary",
+      "prompt": "In Next.js App Router, build a product detail page that fetches on the server but has an interactive quantity picker and add-to-cart button. Keep the client bundle narrow.",
+      "expected_output": "A server-first composition with a narrow interactive client boundary, explicit states, semantics, and verification.",
+      "assertions": [
+        "Server/client rules are applied specifically to Next.js App Router rather than generic React.",
+        "Only the interactive quantity/cart boundary becomes a Client Component.",
+        "Loading, error, disabled/submitting, and success behavior are specified or implemented."
+      ]
+    },
+    {
+      "id": "async-search-race",
+      "prompt": "Fix a React search box where slower earlier requests overwrite newer results. The project already uses TanStack Query.",
+      "expected_output": "A repository-aligned fix for stale async results with state ownership, cancellation/request identity, and regression verification.",
+      "assertions": [
+        "The existing server-state library is used instead of hand-rolled fetch plus effect state.",
+        "The exact out-of-order response sequence and user impact are described.",
+        "Verification covers loading, error, empty, and newest-query-wins behavior."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Implement this form component with correct async and error states.", "should_trigger": true },
+    { "query": "Review our hydration mismatch and client/server boundary.", "should_trigger": true },
+    { "query": "Choose a premium color palette and typography direction for the landing page.", "should_trigger": false },
+    { "query": "Perform a full WCAG 2.2 screen-reader audit of this checkout.", "should_trigger": false }
+  ]
+}

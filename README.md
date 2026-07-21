@@ -5,9 +5,9 @@
 Make Claude Code work like a staff engineer on every task — not just when you remind it to.
 Same requests, real-code-verified output. Brain already big. Now it proves it.
 
-`13 discipline skills` · `1 subagent crew` · `1 stats + 1 help` · `MIT`
+`17 discipline skills` · `1 subagent crew (4 agents)` · `2 utilities` · `20 skills total` · `MIT`
 
-[See it](#before--after) · [Install](#install) · [The 13 skills](#the-13-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Verification log](#real-world-verification-log) · [How it works](#how-it-works)
+[See it](#before--after) · [Install](#install) · [The 20 skills](#the-20-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Quality gates](#quality-gates) · [Verification log](#real-world-verification-log)
 
 Sultan Skills is a set of senior/staff-level Claude Code skills — one per engineering discipline (code review, debugging, testing, UI/UX, security, migrations, and more). Install once. Claude stops giving generic advice and starts running a fixed, senior-engineer flow per discipline: trace before claiming, measure before optimizing, verify before shipping — the same discipline a staff engineer applies whether or not someone's watching.
 
@@ -17,7 +17,7 @@ Sultan Skills is a set of senior/staff-level Claude Code skills — one per engi
 |---|---|
 | "This looks like it might cause an N+1 query issue, you may want to consider adding `select_related` here." | `[views.py:956] app.driver accessed in loop, no select_related — N+1 risk (static, unmeasured). Fix: select_related('driver') on the queryset.` |
 | "The contrast here seems a bit low, you might want to darken the text a little for better accessibility." | `[AppButton.jsx:31] dark theme: #FFFFFF on #ECCD6E = 1.55:1, fails WCAG AA 4.5:1. Fix: theme.onPrimary token, verified 13.52:1.` |
-| "I've reviewed the migration and it looks safe to me overall, though you might want to double check the lock behavior." | `Classification: additive. Postgres 16 confirmed — AddField with default is metadata-only, no rewrite, no lock risk.` |
+| "I've reviewed the migration and it looks safe to me overall, though you might want to double check the lock behavior." | `Classification: additive. PostgreSQL 16 confirmed — constant-default AddField is metadata-only and avoids a table rewrite; it still needs brief ACCESS EXCLUSIVE lock acquisition.` |
 
 Same question, real trace instead of a hedge. Every claim above was checked against actual code before being written — see [verification log](#real-world-verification-log).
 
@@ -33,37 +33,42 @@ bash install.sh
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-Both scripts copy every `sultan-*` folder into `~/.claude/skills/` (`%USERPROFILE%\.claude\skills\` on Windows) — the standard Claude Code skills directory. No npm/pip dependency, no network call — plain file copy. Restart Claude Code afterward.
+Both scripts clone this repository, copy every `sultan-*` folder into `~/.claude/skills/` (`%USERPROFILE%\.claude\skills\` on Windows), and install the four Sultan Crew definitions into `~/.claude/agents/`. Installation requires Git and network access, but no npm or pip package installation. Restart Claude Code afterward.
 
 Turn it on: just describe the task ("review this PR", "debug this error") — each skill's description is written to trigger on natural phrasing. Or call it directly: `/sultan-code-review`, `/sultan-debug`, etc.
 
-## The 13 skills
+## The 20 skills
 
 | Skill | Command | What it enforces |
 |---|---|---|
-| [sultan-code-review](sultan-code-review/SKILL.md) | `/sultan-code-review` | Correctness, security, data-safety findings only — never style/formatting. Every finding traced to the actual code path before being reported. |
-| [sultan-unit-test](sultan-unit-test/SKILL.md) | `/sultan-unit-test` | Matches the repo's real test framework/conventions. Never claims "tests pass" without actually executing them. |
-| [sultan-debug](sultan-debug/SKILL.md) | `/sultan-debug` | One hypothesis at a time, verified against code before acting. Root cause only — flags (doesn't silently ship) symptom-patches. |
-| [sultan-ui-ux](sultan-ui-ux/SKILL.md) | `/sultan-ui-ux` | **Design Mode** (new screen from scratch) + **Review Mode** (audit existing UI). Every color pair contrast-checked per theme before being finalized. Includes a motion/immersive-scroll reference (Lenis + GSAP + WebGL) for flagship-brief work. |
-| [sultan-frontend](sultan-frontend/SKILL.md) | `/sultan-frontend` | Component boundaries, state placement, render cost, Core Web Vitals (INP/LCP/CLS). Code-level only — visual design routes to sultan-ui-ux. |
-| [sultan-refactor](sultan-refactor/SKILL.md) | `/sultan-refactor` | Requires a concrete trigger + a test safety net before touching structure. Never bundles a bug fix into a "no-op" refactor diff. |
-| [sultan-git-commit](sultan-git-commit/SKILL.md) | `/sultan-git-commit` | Reads the real staged diff and the repo's actual `git log` convention — never imposes Conventional Commits on a repo that's never used it. |
-| [sultan-performance](sultan-performance/SKILL.md) | `/sultan-performance` | Profile first, fix the single biggest measured bottleneck, re-measure. Refuses to label a static-analysis guess as a "measured" finding. |
-| [sultan-api-design](sultan-api-design/SKILL.md) | `/sultan-api-design` | Matches existing project conventions first (versioning, pagination, error shape). Falls back to a 2026-standard default (RFC 9457, cursor pagination, `Idempotency-Key`) only on greenfield work. |
-| [sultan-db-migration](sultan-db-migration/SKILL.md) | `/sultan-db-migration` | Classifies additive vs. backward-incompatible. Backward-incompatible = mandatory expand-contract across separate deploys, never one script. |
-| [sultan-security](sultan-security/SKILL.md) | `/sultan-security` | Layer-routed: `layer-code.md` (OWASP Top 10:2025), `layer-client.md` (XSS/CSRF/token storage), `layer-infra.md` (containers/secrets/network), `layer-supply-chain.md` (deps/CI) — not one flat checklist for everything. |
-| [sultan-docs](sultan-docs/SKILL.md) | `/sultan-docs` | Verifies every documented command/endpoint against the real repo before writing it down. Writes for humans first — examples over exhaustive tables. |
-| [sultan-a11y](sultan-a11y/SKILL.md) | `/sultan-a11y` | WCAG 2.2 AA — keyboard operability, screen-reader semantics, computed (not eyeballed) contrast ratios. |
+| [sultan-code-review](sultan-code-review/SKILL.md) | `/sultan-code-review` | High-confidence P0–P2 defects only; severity and confidence are separate, callers/contracts are traced beyond the diff, and skipped scope is disclosed. |
+| [sultan-unit-test](sultan-unit-test/SKILL.md) | `/sultan-unit-test` | Risk-based behavior tests, deterministic async/time handling, honest unit-vs-integration classification, and real execution evidence. |
+| [sultan-debug](sultan-debug/SKILL.md) | `/sultan-debug` | Ranked hypotheses, one controlled experiment at a time, distributed trace continuity, regression and negative-control verification. |
+| [sultan-ui-ux](sultan-ui-ux/SKILL.md) | `/sultan-ui-ux` | Design, review, and system modes; complete state matrices, responsive interaction rules, evidence-aware critique, and accessible handoff. |
+| [sultan-frontend](sultan-frontend/SKILL.md) | `/sultan-frontend` | State/data ownership, async and error states, framework-specific server/client boundaries, hydration safety, and measured render claims. |
+| [sultan-refactor](sultan-refactor/SKILL.md) | `/sultan-refactor` | Concrete trigger, preserved behavior invariants, characterization safety net, incremental compatibility, and separately scoped bug fixes. |
+| [sultan-git-commit](sultan-git-commit/SKILL.md) | `/sultan-git-commit` | Reads the real staged diff and the repo's actual `git log` convention. Breaking changes marked with `!` in header. Body mandatory for security/migration/revert commits. |
+| [sultan-performance](sultan-performance/SKILL.md) | `/sultan-performance` | Workload-defined baseline, profiler evidence, correctness guard, comparable before/after distribution, noise and secondary-resource checks. |
+| [sultan-api-design](sultan-api-design/SKILL.md) | `/sultan-api-design` | Stable client contracts: HTTP semantics, error model, pagination, idempotency, async operation lifecycle, webhook replay safety, and evolution. |
+| [sultan-db-migration](sultan-db-migration/SKILL.md) | `/sultan-db-migration` | Engine/version-aware locks, mixed-app/schema compatibility, expand-migrate-contract, resumable backfill, per-phase verification and recovery. |
+| [sultan-security](sultan-security/SKILL.md) | `/sultan-security` | Layer-routed threat paths with assets and trust boundaries; verified vulnerabilities, exposure-dependent risks, and hardening stay separate. |
+| [sultan-docs](sultan-docs/SKILL.md) | `/sultan-docs` | Audience/task-first README, API, ADR formatting, and runbooks grounded in executable configuration with verification disclosure. |
+| [sultan-a11y](sultan-a11y/SKILL.md) | `/sultan-a11y` | WCAG 2.2 AA target with criterion-accurate keyboard/focus/touch rules, computed contrast, and static-vs-runtime evidence labels. |
+| [sultan-observability](sultan-observability/SKILL.md) | `/sultan-observability` | Question-driven logs, metrics, traces, profiles, SLOs, dashboards, bounded cardinality, redaction, sampling, and actionable alerts. |
+| [sultan-incident](sultan-incident/SKILL.md) | `/sultan-incident` | Organization-policy severity, UTC source of truth, authorized reversible mitigation, rollback-safety checks, communication cadence, and recovery proof. |
+| [sultan-architecture](sultan-architecture/SKILL.md) | `/sultan-architecture` | Measurable quality attributes, equal-criteria option comparison, C4 at the needed level, ADRs, failure scenarios, and reversible evolution. |
+| [sultan-data-pipeline](sultan-data-pipeline/SKILL.md) | `/sultan-data-pipeline` | End-to-end delivery boundaries, idempotency/crash points, compatibility, conditional DLQ/quarantine, replay, reconciliation, and quality controls. |
 
 ## Sultan Crew — subagent delegation
 
-Three subagents in `sultan-crew/agents/`, plus a decision-guide skill (`sultan-crew`) that tells the main thread when to use each instead of doing the work inline:
+Four subagents in `sultan-crew/agents/`, plus a decision-guide skill (`sultan-crew`) that tells the main thread when to use each:
 
-| Subagent | Job | Model | Output |
+| Subagent | Job | Isolation | Output |
 |---|---|---|---|
-| `sultan-crew-investigator` | Read-only code locator — "where is X", "what calls Y" | haiku | `file:line — symbol — note` table only |
-| `sultan-crew-builder` | Surgical edit, ≤2 files, target already known | sonnet | Change summary + verification status |
-| `sultan-crew-reviewer` | Diff/file review, same confidence standard as `sultan-code-review` | haiku | One line per finding: `L<line>: 🔴/🟡/⚪ <problem>. <fix>.` |
+| `sultan-crew-planner` | Read-only multi-file dependency and rollout planner | Read-only / plan permission | Source-backed file × operation × order × verification table |
+| `sultan-crew-investigator` | Read-only definition/caller/data-flow locator | Read-only / plan permission | Compact `file:line` evidence map |
+| `sultan-crew-builder` | Bounded editor with explicit file ownership and acceptance checks | No scope expansion or shared-file collision | Changed files + actual verification + blockers |
+| `sultan-crew-reviewer` | Fresh-context independent diff review | Read-only / no expected-answer leakage | P0–P2 high-confidence findings with evidence |
 
 A subagent's tool result gets injected into the main thread's context verbatim — a compressed table costs a fraction of what a prose explanation would. Across a long session with many delegations, that's the difference between finishing the task and running out of context.
 
@@ -79,9 +84,26 @@ A subagent's tool result gets injected into the main thread's context verbatim �
 - **Evidence over guessing.** Every flow ends in "trace/verify before reporting." A finding, fix, or design decision that hasn't been checked against real code/data is treated as a guess and discarded — never softened into a hedge ("this might be an issue").
 - **Strict output contract.** Every skill defines exactly what to say when there's nothing to report and the exact shape of a finding when there is. No preamble, no restated request, no narrated investigation.
 
+## Quality gates
+
+Every skill includes:
+
+- `agents/openai.yaml` with a human-facing name, concise description, and `$skill-name` default prompt.
+- `evals/evals.json` with at least two realistic output-quality cases, objective assertions, and four trigger/near-miss cases.
+- A frontmatter/body validator that checks names, trigger-description limits, metadata, progressive-disclosure size, eval structure, and support-file references.
+
+Run the full dependency-free validation suite:
+
+```bash
+node scripts/validate-skills.js .
+node scripts/test-skills.js .
+```
+
+The first command validates structure, metadata, references, and eval schemas for all 20 skills. The second also executes the dynamic help catalog, the stats transcript fixture, and installer syntax checks. Fresh-context scenario results and iteration history are recorded in `evals/forward-tests.json`.
+
 ## Real-world verification log
 
-Every skill here was tested against real code in real projects (`tripsify` backend microservices, `tripsify-front` admin panel, `driver-app-last` mobile app) — never a synthetic demo file. What each pass actually found:
+Earlier core-skill iterations were tested against real code in `tripsify` backend microservices, `tripsify-front`, and `driver-app-last`. The repository now also carries repeatable per-skill evals so later changes can be checked against the same expectations. Selected real findings from those earlier passes:
 
 | Skill | Real finding |
 |---|---|
@@ -101,7 +123,7 @@ Every skill here was tested against real code in real projects (`tripsify` backe
 
 ## How it works
 
-1. Install drops each `SKILL.md` into `~/.claude/skills/sultan-*/`.
+1. Install drops each skill into `~/.claude/skills/sultan-*/` and Sultan Crew agents into `~/.claude/agents/`.
 2. Claude Code reads the `description` frontmatter and triggers the matching skill on natural phrasing — no need to remember exact command names.
 3. The skill's flow forces a fixed sequence (scope → trace → verify → report) instead of Claude's default free-form response.
 4. Reference checklists in the same folder are read only when the flow calls for them — cost stays low until the detail is actually needed.
@@ -111,7 +133,10 @@ Every skill here was tested against real code in real projects (`tripsify` backe
 ```
 sultan-<name>/
   SKILL.md              — the skill definition (frontmatter: name + description, then the flow)
+  agents/openai.yaml    — Codex/OpenAI UI metadata and default invocation prompt
+  evals/evals.json      — output-quality and trigger/near-miss cases
   <checklist>.md         — optional reference file(s), read only when relevant
+  scripts/ or hooks/    — optional deterministic helpers
 ```
 
 ## License

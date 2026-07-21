@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-architecture",
+  "evals": [
+    {
+      "id": "service-extraction-decision",
+      "prompt": "Should we extract payments from our monolith? Two teams collide on deployments, p99 is within target, and PCI scope is growing. Write a proposed ADR with do-nothing as an option.",
+      "expected_output": "A constraint-driven ADR comparing viable options on the same quality attributes and defining an incremental reversible path.",
+      "assertions": [
+        "Team deployment coupling and PCI scope are treated as drivers while latency is not invented as a problem.",
+        "At least two options plus do-nothing/defer are evaluated consistently.",
+        "The recommendation includes migration stages, consequences, and reversal/stop conditions."
+      ]
+    },
+    {
+      "id": "unknown-scale-provisional",
+      "prompt": "Design a globally available notification system, but we do not yet know traffic, delivery SLA, or regional data rules.",
+      "expected_output": "A provisional architecture that marks decisive unknowns and proposes the cheapest experiments rather than fabricating scale.",
+      "assertions": [
+        "Unknown throughput, reliability, and residency constraints are explicit.",
+        "The response avoids prematurely mandating microservices, events, or a vendor.",
+        "Validation experiments and decision gates are named."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Compare a modular monolith with microservices for this multi-team platform.", "should_trigger": true },
+    { "query": "Document the current system using C4 context and container views.", "should_trigger": true },
+    { "query": "Extract this 40-line helper without changing its public behavior.", "should_trigger": false },
+    { "query": "Why is this one PostgreSQL query doing a sequential scan?", "should_trigger": false }
+  ]
+}

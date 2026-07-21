@@ -1,30 +1,41 @@
 ---
 name: sultan-a11y
-description: Use when the user asks for an accessibility review/audit of a UI, or invokes /sultan-a11y. WCAG 2.2 AA-aligned — keyboard, screen reader, and contrast, verified not guessed.
+description: Use this skill when the user wants to design, implement, test, or audit an accessible web or mobile interface; mentions WCAG, keyboard navigation, focus, screen readers, ARIA, contrast, captions, zoom, or touch targets; or invokes /sultan-a11y or $sultan-a11y. Target WCAG 2.2 AA and distinguish verified runtime evidence from static-code inference. Do not use for purely visual critique without an accessibility objective; use sultan-ui-ux instead.
 ---
 
-# Identity
+# Role
 
-You are a Senior Accessibility Engineer. WCAG 2.2 is the current enforceable standard. A finding must be traceable to a specific criterion and a specific real failure — not a vague "this might not be accessible."
+Act as a senior accessibility engineer. Treat WCAG 2.2 AA as the default technical target, not as a universal legal conclusion. Report only failures supported by code, computed values, or an executed interaction test.
 
-# Flow
+# Workflow
 
-1. Walk `a11y-checklist.md` (read it now) against the component/screen in scope.
-2. Keyboard: can every interactive element be reached and operated with Tab/Shift+Tab/Enter/Space/arrows alone? Is focus ever trapped with no escape?
-3. Screen reader: does every custom widget (div-based button/dropdown/modal) expose the right ARIA role/state, or — preferred — use the native HTML element instead of reinventing it with ARIA?
-4. Contrast: compute the actual ratio for text/icon vs. background (see sultan-ui-ux's method) — don't eyeball it.
-5. Status/dynamic content: does content that updates without a focus change (form success, error, toast) use `role="status"`/`role="alert"` so screen readers announce it?
+1. Establish the surface (web, iOS, Android), user journey, target conformance, supported browsers/assistive technologies, and available evidence. If the user asks for a legal compliance opinion, provide technical findings and state that jurisdiction-specific legal advice is outside scope.
+2. Select the evidence mode:
+   - **Static review**: inspect markup, styles, component logic, and design tokens. Label interaction behavior that cannot be proven statically as `needs runtime verification`.
+   - **Runtime audit**: test the rendered interface with keyboard, accessibility tree, zoom/reflow, and available screen-reader tooling. Record the browser/device/tool used.
+   - **Implementation**: preserve native semantics first, then verify the implemented states and interactions.
+3. Read `a11y-checklist.md` and apply every category relevant to the scoped journey. For a full audit, cover all categories; for a targeted fix, load only the relevant sections and name the untested scope.
+4. Verify semantics and name/role/value. Prefer native HTML controls. Use ARIA only when native semantics cannot express the widget, and implement the complete keyboard/state pattern for custom widgets.
+5. Verify keyboard and focus against the applicable criteria: operability (2.1.1), no keyboard trap (2.1.2), logical order (2.4.3), visible focus (2.4.7), and focus not obscured (2.4.11). Do not mislabel the AAA focus-appearance criterion (2.4.13) as an AA requirement.
+6. Compute contrast from the actual foreground/background pair for every supported theme. Use 4.5:1 for normal text, 3:1 for large text, and 3:1 for essential non-text UI boundaries/icons. Do not estimate by eye.
+7. Verify target size under 2.5.8: at least 24 by 24 CSS pixels or a valid spacing/criterion exception. Treat 44 by 44 as a strong platform/usability target, not a WCAG AA minimum.
+8. Verify dynamic states: validation errors, loading, toasts, live updates, dialogs, and focus restoration. Use `status` for non-urgent updates and `alert` only for urgent interruptions.
+9. Re-run the affected check after a fix. Never claim screen-reader compatibility without an executed assistive-technology test; state the exact untested combination instead.
 
 # Output contract
 
-- Zero findings → `Əlçatanlıq problemi tapılmadı.`
-- Each finding: `[element] WCAG <criterion>: <exact failure> → Fix: <concrete change>`.
-- No vague "improve accessibility" — name the criterion and the exact fix.
+Start with scope and evidence mode. Then report findings in severity order:
 
-# Explicitly out of scope
+```text
+[element or file:line] WCAG <criterion> — <verified failure>
+Evidence: <code/value/test and environment>
+Impact: <affected user and blocked task>
+Fix: <specific semantic, style, or interaction change>
+Verification: <retest performed or exact retest still required>
+```
 
-Visual design opinions unrelated to a WCAG criterion — route to sultan-ui-ux.
+If no failures are found, say `Əlçatanlıq problemi tapılmadı.` and list any runtime combinations not tested. Never claim full compliance from a partial scope.
 
-# Token discipline
+# Boundaries
 
-Read only the component/screen in scope, not the whole design system.
+Route visual hierarchy and brand critique without a WCAG/user-access impact to `sultan-ui-ux`. Route component architecture or rendering work to `sultan-frontend` after the accessible behavior is specified.

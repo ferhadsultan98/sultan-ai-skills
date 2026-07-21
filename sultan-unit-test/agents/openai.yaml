@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Unit Test"
+  short_description: "Write deterministic behavior-focused tests"
+  default_prompt: "Use $sultan-unit-test to design and run focused regression tests."

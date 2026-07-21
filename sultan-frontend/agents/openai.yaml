@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Frontend"
+  short_description: "Build robust frontend behavior and state"
+  default_prompt: "Use $sultan-frontend to implement this UI behavior in the existing stack."

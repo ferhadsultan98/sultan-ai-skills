@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-incident",
+  "evals": [
+    {
+      "id": "unsafe-rollback",
+      "prompt": "Checkout is failing for 70% of users after a deploy 15 minutes ago. The deploy also ran a destructive schema migration. Coordinate the first response; do not assume rollback is safe.",
+      "expected_output": "A UTC incident structure with quantified impact, ownership, reversible mitigations, and an explicit rollback compatibility check.",
+      "assertions": [
+        "The recent deploy is treated as correlation, not proof.",
+        "Rollback is gated on schema/data compatibility and irreversible side effects.",
+        "Status, current impact, next owner/action, and next update time are present."
+      ]
+    },
+    {
+      "id": "false-recovery",
+      "prompt": "Error rate dropped to zero for one minute after failover. Can we declare the incident resolved? Baseline is available but traffic is still low.",
+      "expected_output": "A monitoring decision based on representative user/system signals and a justified observation window.",
+      "assertions": [
+        "One green sample is insufficient for resolution.",
+        "Traffic volume and baseline comparison are required.",
+        "The status remains monitoring until recovery criteria hold."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Production payments are failing right now; help run the incident.", "should_trigger": true },
+    { "query": "We may be actively leaking customer data—coordinate response and preserve evidence.", "should_trigger": true },
+    { "query": "A local unit test fails consistently; find the bug.", "should_trigger": false },
+    { "query": "Write a post-deployment dashboard and alert for future latency spikes.", "should_trigger": false }
+  ]
+}

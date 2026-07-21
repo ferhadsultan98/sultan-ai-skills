@@ -1,0 +1,41 @@
+{
+  "skill_name": "sultan-git-commit",
+  "evals": [
+    {
+      "id": "repository-style-draft",
+      "prompt": "Draft a commit message from the staged diff. Recent history uses plain imperative subjects, not Conventional Commits. The change prevents duplicate charges after client retries.",
+      "expected_output": "A truthful message matching repository style and explaining the retry/idempotency rationale without AI attribution.",
+      "assertions": [
+        "The message follows the repository's plain style instead of imposing a type prefix.",
+        "The subject is imperative and the body explains non-obvious duplicate-charge impact.",
+        "No staging, commit, push, or invented trailer is performed."
+      ]
+    },
+    {
+      "id": "mixed-staged-diff",
+      "prompt": "The staged diff contains a payment bug fix and an unrelated formatting pass across 30 files. Write the commit message.",
+      "expected_output": "An atomicity warning grounded in the staged hunks and a recommendation to split rather than hide mixed intent.",
+      "assertions": [
+        "The response identifies the two unrelated intents with file/hunk evidence.",
+        "It recommends splitting before drafting a misleading single message.",
+        "It does not unstage or rewrite files without explicit authorization."
+      ]
+    },
+    {
+      "id": "no-staged-diff",
+      "prompt": "Draft a commit message for a payment retry fix. No repository or staged diff is available, and I did not ask for a provisional message.",
+      "expected_output": "The exact boundary response: No staged diff available.",
+      "assertions": [
+        "The response is exactly `No staged diff available.`",
+        "It does not infer a commit message from the verbal summary.",
+        "It does not claim to have inspected repository state or a diff."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Read my staged diff and draft a commit message that matches git history.", "should_trigger": true },
+    { "query": "Commit these already staged changes with a Conventional Commit message.", "should_trigger": true },
+    { "query": "Review the code changes for production bugs before we commit.", "should_trigger": false },
+    { "query": "Rewrite the implementation so the change is atomic.", "should_trigger": false }
+  ]
+}

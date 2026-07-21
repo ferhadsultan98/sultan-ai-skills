@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Crew"
+  short_description: "Route bounded work to specialist agents"
+  default_prompt: "Use $sultan-crew to delegate independent parts of this task safely."

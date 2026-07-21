@@ -9,7 +9,7 @@
 - Does the diff actually do what the commit message / PR description claims?
 
 ## Security (OWASP-aligned)
-- Untrusted input reaching a DB query, shell command, file path, or HTML output without sanitization/parameterization
+- Untrusted input reaching a DB query, shell command, file path, or HTML output without the sink-appropriate control: query parameterization, argument-array/process API, canonicalized allowlisted path, or contextual output encoding/sanitization.
 - Auth/authorization: is the check present on every new endpoint, not just the happy-path one?
 - Secrets: API keys, tokens, passwords hardcoded or logged
 - Deserialization of untrusted data
@@ -26,3 +26,22 @@
 
 ## Test gap (only flag if concrete)
 - A new branch/condition with zero test covering it — name the exact branch, not "add more tests"
+
+## Generated or large repetitive changes
+
+Apply when provenance is explicit or the diff contains these risks. Do not infer or accuse an author based on style; the checks are useful regardless of who produced the code.
+- Hallucinated API: does the code call an SDK/library method that doesn't exist in the version this project uses? (AI commonly generates plausible-looking but non-existent method names)
+- Copy-paste pattern: identical logic blocks that should be a shared function — AI output tends to repeat instead of abstract
+- Over-mocking: test files that mock every dependency instead of testing real behavior — produces 100% coverage with zero actual validation
+- Missing error handling on every external call: AI-generated happy-path code often omits the failure branches entirely
+
+## GraphQL mutations
+- Is the mutation resolver guarded with the same auth/ownership checks as its REST equivalent? GraphQL resolvers are often written separately and auth checks are omitted.
+- Does the mutation accept a batch input? Unguarded batch mutations can be exploited to process thousands of records in one call — check for per-operation rate limiting.
+- Introspection: does production exposure match the API's threat model and authorization policy? Public schema discovery is not automatically a vulnerability; report it only when sensitive/private surface exposure creates a concrete impact.
+
+## Timezone / locale edge cases
+- Datetime stored as naive (no timezone) when the application handles multiple timezones — naive datetimes assume server timezone, which is usually wrong.
+- Datetime compared or sorted across timezone boundaries without normalization to UTC first.
+- Python UTC timestamps use an aware value such as `datetime.now(timezone.utc)` rather than naive `datetime.now()` or deprecated/naive `datetime.utcnow()`. JavaScript `Date` stores an epoch instant; check parsing/formatting and locale boundaries rather than flagging `new Date()` by itself.
+- String-formatted dates used in comparisons or sorts instead of actual datetime types.

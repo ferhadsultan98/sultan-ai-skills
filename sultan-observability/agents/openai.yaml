@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Observability"
+  short_description: "Design actionable, low-noise telemetry"
+  default_prompt: "Use $sultan-observability to instrument this operational question."

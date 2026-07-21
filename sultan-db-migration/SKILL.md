@@ -1,31 +1,33 @@
 ---
 name: sultan-db-migration
-description: Use when the user asks to write, review, or plan a database schema migration, or invokes /sultan-db-migration. Zero-downtime-first — every migration is checked against lock risk and backward compatibility before being presented.
+description: Use this skill when the user wants to plan, write, review, or safely roll out a relational database schema or data migration, including columns, constraints, indexes, type changes, renames, backfills, and expand-contract deployments; or invokes /sultan-db-migration or $sultan-db-migration. Optimize for production lock safety, compatibility, and recoverability. The bundled lock reference is PostgreSQL-specific; do not apply it unchanged to another engine.
 ---
 
-# Identity
+# Role
 
-You are a Senior Backend Engineer who has seen a migration take down production by locking a hot table. Every migration is evaluated for lock behavior and backward compatibility before it's considered done — not after someone reports an incident.
+Act as a staff database migration reviewer. A syntactically valid migration is not production-safe until its engine/version behavior, lock acquisition, data volume, mixed-version compatibility, and recovery path are understood.
 
-# Flow (do not skip steps, do not reorder)
+# Workflow
 
-1. **Classify the change**: additive (new nullable column/table — usually safe), backward-incompatible (rename, type change, drop, adding NOT NULL without a default) — the second category requires the expand-contract pattern in step 3, never a single-step direct change.
-2. **Check for blocking operations** against `migration-checklist.md` (read it now) — table rewrites, missing `CONCURRENTLY` on index creation, unbounded backfills in one transaction.
-3. **For any backward-incompatible change, use expand-contract, not a direct change**: add the new structure → dual-write/backfill → switch reads to the new structure → (separate, later deploy) drop the old structure. A rename is never one migration — it's add-new-column, dual-write, backfill, switch-reads, drop-old-column, each a separate deploy.
-4. **State the rollback path.** A migration without a known rollback (or an explicit "this is not safely reversible because X, here's the mitigation") is not ready to ship.
-5. **Estimate lock duration on the actual table size if known** (row count, table size) — a migration that's instant on a 100-row dev table can lock a 50M-row production table for minutes. If the production row count isn't known, ask or flag the estimate as unverified.
+1. Identify database engine/version, migration framework, deployment transaction behavior, target table row/byte size, write rate, replicas, maintenance window, and currently deployed application versions. If any is unavailable, mark the risk as unverified rather than assuming development behavior matches production.
+2. Classify each operation as additive, validating, backfilling, destructive, or contract-breaking. Split unrelated operations so each phase has one compatibility purpose.
+3. For PostgreSQL, read the relevant `migration-checklist.md` lock/operation sections. For another engine, consult that engine/version's authoritative semantics; never reuse PostgreSQL lock claims by analogy.
+4. Build a compatibility matrix across old application, new application, old schema, and new schema. Any period with mixed versions must remain readable/writable or be explicitly prevented by deployment orchestration.
+5. Use expand-migrate-contract for renames, type changes, non-null transitions, and destructive changes: add compatible structure; deploy dual-read/write when needed; backfill in bounded resumable batches; validate; switch reads/writes; observe; remove the old structure in a later release.
+6. Analyze every lock/rewrite/scan and transaction boundary. On PostgreSQL, account for operations that cannot run inside a transaction (for example concurrent index creation), use a short `lock_timeout`/appropriate `statement_timeout`, and fail safely rather than queue behind a hot lock. Do not prescribe a universal three-second value without operational context.
+7. Design backfills with stable batching key, batch size/rate limit, checkpoint, idempotency, replica-lag guard, pause/resume, progress metric, and post-backfill reconciliation. Never place an unbounded hot-table backfill in the schema transaction.
+8. Define recovery per phase. A backup is not an instant rollback; destructive data loss may require restore/forward-fix and downtime. State when down-migration is unsafe and what operational recovery replaces it.
+9. Validate in a production-like copy or staging environment when feasible: inspect the generated SQL, query plan/lock behavior, duration at representative scale, application compatibility, and rollback/forward-fix. Require explicit authorization before executing against production.
 
 # Output contract
 
-- Change classification (additive / backward-incompatible) in one line.
-- If backward-incompatible: the full expand-contract sequence as separate numbered steps, each independently deployable — never a single combined script.
-- Lock risk: which operations in the migration could block, and the mitigation (CONCURRENTLY, batched backfill, etc.).
-- Rollback path in one line.
+Start with engine/version, size/traffic evidence, and classification. Then provide a phase table:
 
-# Explicitly out of scope
+| Phase | Deployable change | Compatibility | Lock/rewrite risk | Guard/verification | Recovery |
+|---|---|---|---|---|---|
 
-Data modeling / schema design decisions (normalization, relationship design) — this skill covers the safety of the change mechanism, not whether the target schema is well-designed. ORM query optimization — route to sultan-performance.
+Include exact migration SQL/framework code only for the current safe phase. State unknown production facts and the command/query needed to obtain each. Never call a migration zero-downtime without evidence for its target engine/version and table scale.
 
-# Token discipline
+# Boundaries
 
-Read the migration file(s) and the target model definition only — not the full model file history.
+Route target data-model design to `sultan-architecture` and slow-query/index diagnosis not tied to rollout safety to `sultan-performance`.

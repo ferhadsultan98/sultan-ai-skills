@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-refactor",
+  "evals": [
+    {
+      "id": "duplicate-extraction",
+      "prompt": "Two services contain the same invoice-normalization logic and have already diverged once. Refactor to one shared implementation without changing serialized output.",
+      "expected_output": "A behavior-preserving extraction grounded in a concrete maintenance trigger, compatibility invariants, and characterization tests.",
+      "assertions": [
+        "The prior divergence is stated as the trigger rather than subjective cleanliness.",
+        "Serialized output, errors, ordering, and callers are explicit invariants.",
+        "Verification demonstrates preservation and checks for stale duplicate remnants."
+      ]
+    },
+    {
+      "id": "bug-found-mid-refactor",
+      "prompt": "While moving a parser into a module, you notice it incorrectly accepts negative totals. Keep this task behavior-preserving.",
+      "expected_output": "A refactor that records but does not silently include the behavior fix, with separate scope and tests.",
+      "assertions": [
+        "The negative-total defect is reported separately and excluded by default.",
+        "The structural move preserves the current public behavior.",
+        "No false claim of preservation is made without evidence."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Extract this duplicated logic without changing any observable behavior.", "should_trigger": true },
+    { "query": "Restructure this module behind the same public API and prove tests still pass.", "should_trigger": true },
+    { "query": "Fix the incorrect tax calculation and change its output contract.", "should_trigger": false },
+    { "query": "Choose whether these domains should become separate microservices.", "should_trigger": false }
+  ]
+}

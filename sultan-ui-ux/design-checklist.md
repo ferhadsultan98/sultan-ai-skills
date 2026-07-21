@@ -13,7 +13,7 @@
 ## Spacing & density
 - Body text ≥16px (mobile), comfortable line-height (~1.4-1.6x font size)
 - Consistent spacing scale used (e.g. 4/8/16/24/32) — no arbitrary one-off pixel values
-- Tap targets ≥44x44px on touch surfaces
+- Prefer tap targets ≥44×44px on touch surfaces as a usability/platform target; WCAG 2.2 AA SC 2.5.8 uses 24×24 CSS px or its spacing/exceptions.
 
 ## Consistency
 - Buttons follow one system: primary/secondary/tertiary visually distinct and used consistently

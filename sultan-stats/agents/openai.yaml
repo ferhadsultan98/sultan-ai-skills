@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sultan Stats"
+  short_description: "Read recorded Claude Code token usage"
+  default_prompt: "Use $sultan-stats to parse this verified Claude Code transcript."
+policy:
+  allow_implicit_invocation: false

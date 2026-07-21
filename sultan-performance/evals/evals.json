@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-performance",
+  "evals": [
+    {
+      "id": "static-n-plus-one",
+      "prompt": "This loop appears to issue one ORM query per row, but we have no profiler or query log yet. Review it and tell me what can be claimed.",
+      "expected_output": "A candidate N+1 hypothesis labeled unmeasured with the exact workload and instrumentation needed for proof.",
+      "assertions": [
+        "The issue is labeled a candidate rather than a measured bottleneck.",
+        "The response defines query-count and latency measurement for representative row counts.",
+        "No improvement percentage is invented."
+      ]
+    },
+    {
+      "id": "benchmark-tradeoff",
+      "prompt": "A cache change reduces p95 from 400ms to 120ms but raises memory from 500MB to 6GB and occasionally serves stale prices. Decide whether to keep it.",
+      "expected_output": "A correctness-first trade-off review that rejects or redesigns an optimization violating invariants/budgets.",
+      "assertions": [
+        "Stale prices are treated as a correctness regression, not a minor performance trade-off.",
+        "Memory impact is measured and compared to a budget.",
+        "The before/after table includes method/noise and secondary metrics."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Profile this slow endpoint and prove the before/after p95 improvement.", "should_trigger": true },
+    { "query": "Investigate high CPU and allocation rate under our production-like workload.", "should_trigger": true },
+    { "query": "Add durable tracing so we can see where requests spend time next month.", "should_trigger": false },
+    { "query": "Refactor this cleanly even though no performance problem is measured.", "should_trigger": false }
+  ]
+}

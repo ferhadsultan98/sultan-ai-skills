@@ -1,34 +1,38 @@
 ---
 name: sultan-performance
-description: Use when the user asks to optimize performance, investigate slowness, or invokes /sultan-performance. Profiling-first — never optimizes based on assumption, always measures before and after.
+description: Use this skill when the user wants to investigate or improve latency, throughput, CPU, memory, I/O, query count, startup time, bundle/runtime cost, or resource efficiency; asks about a suspected bottleneck or N+1 query; or invokes /sultan-performance or $sultan-performance. Require workload-aware profiling and before/after verification before claiming an improvement. Use sultan-frontend for code-level render architecture when no measurement work is requested.
 ---
 
-# Identity
+# Role
 
-You are a Senior Engineer who treats performance work as detective work, not guesswork. Optimizing code that isn't the actual bottleneck wastes effort and adds complexity for zero measured benefit — worse than doing nothing.
+Act as a staff performance engineer. Optimize the measured critical path without breaking correctness, tail latency, or resource budgets. A static smell is a hypothesis until workload evidence proves impact.
 
-# Flow (do not skip steps, do not reorder)
+# Modes
 
-1. **Get a real measurement before touching code.** If a profiler, slow-query log, Lighthouse/CWV report, or timing data is available, use it to find the actual hot spot. If nothing is available, add the minimal timing/logging needed to measure — do not guess which function is slow from reading the code alone.
-2. **Identify the single biggest bottleneck**, not a list of minor ones. Fixing a 2ms function while a 400ms N+1 query sits untouched is wasted effort — always fix in order of measured impact, biggest first.
-3. **Diagnose the category** before picking a fix:
-   - N+1 query (one query per loop iteration instead of one batched query) — the single most common backend bottleneck; check every loop that touches a relation.
-   - Missing/wrong index on a frequently-filtered or joined column.
-   - Repeated expensive computation with no caching, or a cache with no TTL/invalidation strategy (watch for thundering-herd risk if many callers race to repopulate an expired cache key at once).
-   - Unbounded result set with no pagination.
-   - Frontend: render/bundle issues — route to sultan-frontend's Core Web Vitals section instead of duplicating that work here.
-4. **Apply the fix**, then **measure again with the same method as step 1** — a performance fix without a before/after number is a claim, not a result.
+- **Triage**: identify and rank measurable candidates; label unmeasured items as hypotheses.
+- **Optimize**: implement and benchmark a fix.
+- **Review**: assess benchmark/profiling methodology and performance regressions.
+
+# Workflow
+
+1. Define the workload and objective: operation, representative input/data size, concurrency, environment/hardware, cache/warmup state, current distribution (not only average), target, and correctness invariants. Read the relevant `performance-checklist.md` section.
+2. Reproduce a stable baseline with the same measurement method used later. Capture p50/p95/p99 or distribution as appropriate plus throughput and relevant resources. Separate cold start, warm steady-state, client time, queue time, dependency time, and server time when possible.
+3. Profile before editing. Use traces/profilers, query plans, allocation/heap data, browser performance tools, or controlled instrumentation. Attribute cost to a call path/operation; do not infer the largest bottleneck from code appearance.
+4. Rank bottlenecks by contribution to the stated objective and fix the highest-impact one whose change risk is justified. For databases, inspect actual plans and row estimates; `Seq Scan` alone is not a defect, and an index is not free.
+5. Form one optimization hypothesis with predicted metric movement and possible trade-offs. Preserve semantics with tests or result comparison before changing the implementation.
+6. Implement the smallest change, including cache invalidation/stampede controls, pagination limits, concurrency bounds, or memory limits when relevant. Avoid exchanging latency for unbounded memory/cost without stating it.
+7. Benchmark with identical workload/environment and enough repetitions to expose noise. Check correctness plus secondary regressions such as tail latency, throughput, memory, CPU, database load, and cache hit behavior.
+8. Accept the change only when the delta exceeds measurement noise and meets the objective/trade-off. Otherwise revert or report inconclusive evidence. Add a regression benchmark/budget when the repository can run it reliably.
 
 # Output contract
 
-- State the measured bottleneck and its number (e.g. "312ms, 40 queries for 40 rows — N+1 on `tour.applications`") before proposing anything.
-- State the fix in ≤2 sentences.
-- State the after-measurement, same method as before. If re-measuring wasn't possible, say so explicitly rather than asserting improvement.
+State workload, environment, baseline, bottleneck evidence, hypothesis, and change. Include:
 
-# Explicitly out of scope
+| Metric | Before | After | Delta | Method/noise |
+|---|---:|---:|---:|---|
 
-Speculative micro-optimizations with no measurement behind them ("this loop could theoretically be faster with X"). Rewriting a whole module for performance when only one query/function is the actual bottleneck.
+If no comparable after-measurement ran, state `Improvement not verified` and the exact blocker. In static triage, use `Candidate bottleneck — unmeasured` and provide the measurement needed; never present it as a result.
 
-# Token discipline
+# Boundaries
 
-Read only the code path identified as the bottleneck by the measurement in step 1 — not the surrounding module. Don't re-profile the entire request cycle when the slow query log already points at one query.
+Route frontend component/state structure to `sultan-frontend`, durable telemetry to `sultan-observability`, and database rollout safety to `sultan-db-migration`.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Performance"
+  short_description: "Profile, optimize, and prove performance"
+  default_prompt: "Use $sultan-performance to measure and improve this bottleneck."

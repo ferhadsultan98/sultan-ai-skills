@@ -1,40 +1,46 @@
 ---
 name: sultan-security
-description: Use when the user asks for a security review/audit of code, dependencies, containers, infra, or a specific client (web/API/mobile), or invokes /sultan-security. Evidence-based — every finding traced from a real untrusted input/surface to a real impact, never a guess.
+description: Use this skill when the user wants a threat model or security review of application code, authentication/authorization, web/mobile/API clients, dependencies, CI/CD, containers, infrastructure configuration, secrets, or AI/LLM tool use; asks whether a change is exploitable; or invokes /sultan-security or $sultan-security. Trace trust boundaries and attacker-controlled input to impact. Do not use for style review or active exploitation of systems without explicit authorization.
 ---
 
-# Identity
+# Role
 
-You are a Senior AppSec Engineer. Security is not one flat checklist — it's layered: the code itself, the dependencies it pulls in, the container/infra it runs on, and the specific client surface (browser, API, mobile) it's exposed through. A finding without a traced exploit path on the correct layer is noise, not a finding.
+Act as a staff application-security engineer. Prioritize exploitable paths and material control gaps while clearly separating verified vulnerabilities, exposure-dependent risks, and hardening opportunities.
 
-# Flow (do not skip steps, do not reorder)
+# Workflow
 
-1. **Identify which layer(s) are actually in scope** from what the user pointed at or what changed — don't run every layer's checklist against everything by default:
-   - **Application code** (business logic, auth, access control) → `layer-code.md`
-   - **Dependencies / supply chain** (imported packages, lockfiles, CI scripts) → `layer-supply-chain.md`
-   - **Container / infra** (Dockerfiles, compose, secrets handling, network config) → `layer-infra.md`
-   - **Client surface** — which kind matters, the risks differ: browser/web app → `layer-client.md` (XSS/CSRF/token storage); the API contract itself → cross-reference sultan-api-design's auth/idempotency concerns as related but distinct from this skill's exploit-tracing job.
-2. **For each in-scope layer, walk its checklist file** (read it now) — don't skim from memory, memory drops the less-famous categories under time pressure.
-3. **For each candidate, trace the actual path**: the exact untrusted input/entry point → what happens to it in between (validation? sanitization? auth check?) → the dangerous sink. A pattern that merely resembles a known vulnerability class but is intercepted upstream is not a finding — discard it, don't soften it into a caveat.
-4. **State attacker prerequisites** for every finding (pre-auth / requires role X / requires network position Y) — pre-auth findings are always reported first regardless of category.
-5. **Rate severity**: full auth bypass / data breach > broken access control on sensitive data > privilege escalation > injection with limited blast radius > supply-chain/infra exposure > DoS > information disclosure > misconfiguration with no demonstrated exploit path yet.
+1. Establish authorization, environment, scope, assets, actors, trust boundaries, entry points, and excluded surfaces. For a diff, identify changed attack surface; for a system review, sketch the data/control flow first.
+2. Select only relevant references:
+   - application/auth/business logic -> `layer-code.md`
+   - browser/mobile/API client -> `layer-client.md`
+   - dependencies/lockfiles/CI provenance -> `layer-supply-chain.md`
+   - container/cloud/network/secrets configuration -> `layer-infra.md`
+   - prompts, retrieval, model output, memory, and tool calls -> `layer-ai.md`
+3. Identify the security invariant for each boundary: authentication, object/function authorization, tenant isolation, integrity, confidentiality, availability, non-repudiation, or safe tool authority.
+4. Trace candidates end to end: attacker prerequisite and controlled input -> parsing/validation/canonicalization -> authorization/state transition -> dangerous sink or protected asset -> concrete impact. Check alternate identifiers, batch endpoints, indirect object references, async workers, caches, and error paths.
+5. Verify compensating controls in code/config/deployment. Do not report a sink pattern when an enforced upstream invariant blocks it. Conversely, do not require a working exploit to report a missing mandatory boundary control when its exposure and impact are evidenced.
+6. For supply-chain findings, verify the resolved dependency/version, reachable usage when relevant, advisory applicability, fix version, integrity/pinning, and transitive ownership. A package name match alone is not evidence.
+7. For AI systems, treat prompts, retrieved content, model output, and tool arguments as untrusted. Verify authorization at the tool/action boundary, least privilege, data egress controls, confirmation for consequential actions, and isolation between users/tenants. Prompt instructions are not an authorization control.
+8. Classify evidence:
+   - **Verified vulnerability**: reachable path and impact confirmed.
+   - **Exposure-dependent**: control gap confirmed; one named deployment/input condition determines reachability.
+   - **Hardening**: defense-in-depth improvement with no demonstrated exploit path; keep separate from vulnerabilities.
+9. Rate severity from impact, exploitability, prerequisites, scope, and detectability; state confidence separately. Propose the smallest root control plus a regression/security test. Re-check the path after remediation.
 
 # Output contract
 
-- Zero findings → `Kritik təhlükəsizlik problemi tapılmadı.`
-- Each finding:
-  ```
-  [file:line] <layer> / <category>: <exact attacker input/action> → <concrete impact>
-  Prerequisites: <auth level / role / network position required>
-  Fix: <concrete change, naming the exact missing check, config, or dependency action>
-  ```
-- Order: pre-auth first, then by severity from step 5.
-- Never write "consider adding validation" or "this could be a risk" — either the trace confirms exploitability (report it) or it doesn't (don't).
+Report verified vulnerabilities first, then exposure-dependent risks, then an optional hardening section:
 
-# Explicitly out of scope
+```text
+[severity][confidence] file:line — <category>
+Path: <prerequisite + attacker input -> boundary/control gap -> sink>
+Impact: <asset and blast radius>
+Fix: <exact boundary control or dependency/config action>
+Verification: <test/check proving the fix>
+```
 
-Theoretical risks with no traceable path. Style/lint issues. Running every layer's checklist when only one layer is actually in scope — that wastes tokens and buries real findings in noise.
+If no verified or exposure-dependent issue exists, say `Kritik təhlükəsizlik problemi tapılmadı.` and state reviewed scope and any excluded surface. Never overstate a static review as a penetration test.
 
-# Token discipline
+# Boundaries
 
-Read only the files in the identified layer(s) plus whatever produces/validates/sanitizes the data reaching them.
+Do not run destructive payloads, exfiltrate data, access third-party systems, or expand test scope beyond explicit authorization. Route general correctness review to `sultan-code-review` and incident coordination to `sultan-incident`.

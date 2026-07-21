@@ -1,35 +1,34 @@
 ---
 name: sultan-crew
-description: Decision guide for delegating to sultan-crew subagents. Tells the main thread WHEN to spawn sultan-crew-investigator (locate code, read-only), sultan-crew-builder (surgical 1-2 file edit), or sultan-crew-reviewer (diff review) instead of doing the work inline or using vanilla Explore/Agent. Subagent output is compressed to a fixed table/block format, so the tool-result injected back into main context is much smaller — main context lasts longer across long sessions. Trigger: "delegate to subagent", "use sultan-crew", "spawn investigator/builder/reviewer", "save context".
+description: Use this skill when the user explicitly asks to delegate, use subagents/parallel agents, save main-context space, or use a Sultan planner, investigator, builder, or reviewer; or when the active agent platform permits delegation and a bounded independent subtask would materially reduce latency or context. Do not use for tightly coupled work, frequent user interaction, or multiple agents editing the same files without isolation.
 ---
 
-# Why this exists
+# Purpose
 
-A subagent's tool result gets injected into the main thread's context verbatim. A vanilla `Explore` agent returning 2k tokens of prose costs 2k tokens of main-context budget every time it's called. A `sultan-crew-*` subagent returns a fixed, compressed format (a table or a short block) instead of prose — the same finding costs a fraction as much. Across many delegations in one long session, that's the difference between running out of context and finishing the task.
+Choose and coordinate the smallest suitable Sultan subagent while preserving authorization, file ownership, and validation integrity. Subagents start with limited/fresh context; the delegation prompt must carry the task, constraints, source paths, and output contract they cannot infer.
 
-# When to spawn each subagent
+# Routing
 
-**`sultan-crew-investigator`** — locate code, read-only.
-- Use for "where is X defined", "what calls Y", "list every use of Z", "map this directory."
-- Never for design opinions, fixes, or code review — it refuses and redirects.
-- Returns a `file:line — symbol — note` table, nothing else.
+| Agent | Use when | Do not use when | Required return |
+|---|---|---|---|
+| `sultan-crew-planner` | A multi-file change needs dependency ordering and scope discovery | The task is a one-file edit or still needs product/architecture decisions | File/operation/order plan with risks and verification |
+| `sultan-crew-investigator` | A read-only code map, caller search, or evidence collection would flood main context | The task requires edits or judgment | Source-backed `file:line` map and unresolved gaps |
+| `sultan-crew-builder` | A bounded implementation has explicit acceptance criteria and owned files | Target/scope is unknown or overlaps another active editor | Changed files, verification, and blockers |
+| `sultan-crew-reviewer` | An independent diff review benefits from fresh context | The reviewer would see the intended answer or must implement fixes | High-confidence findings with evidence |
 
-**`sultan-crew-builder`** — surgical edit, 1–2 files.
-- Only when the target file(s) are already known (from investigator output or the user's own message) — never use it to search.
-- Refuses scope beyond 2 files; for a 3+ file change, do the investigation/planning in the main thread instead, or split into multiple builder calls each scoped to ≤2 files.
-- Returns a structured change summary + what was verified (tests run, etc.) — not prose narration.
+# Coordination workflow
 
-**`sultan-crew-reviewer`** — diff/file audit.
-- Use to check a diff, branch, or specific file(s) for real bugs — same confidence-scored, traced-not-guessed standard as `sultan-code-review`, compressed to one line per finding.
-- Not for architecture opinions or style feedback — route those to the main thread using `sultan-code-review` directly if a full report is needed.
+1. Confirm delegation is allowed by the platform/user instructions and that the subtask is concrete, independently useful, and within existing authorization. Delegation never broadens permissions.
+2. Partition by outcome or non-overlapping file ownership. For concurrent edits, use isolated worktrees when the platform supports them; otherwise keep shared-file edits sequential.
+3. Send the minimum sufficient prompt: objective, repository/root, exact scope, constraints, acceptance checks, prohibited actions, and compact output format. Do not leak the expected answer into an independent validation task.
+4. Prefer parallel agents only for genuinely independent research/review paths. Use the main conversation for shared-context design, iterative work, and quick known-file changes.
+5. On return, verify evidence and inspect actual artifacts/diffs. Subagent completion is not proof of correctness. Resolve conflicting results from source, not by majority vote.
+6. Stop spawning when coordination/token cost exceeds the work saved. Synthesize one result for the user and disclose unverified or conflicting parts.
 
-# Anti-patterns
+# Platform note
 
-- Don't hand `sultan-crew-builder` a task without a known target file — it will refuse rather than search.
-- Don't chain investigator→builder for a change spanning 5+ files — that's a refactor, use `sultan-refactor` in the main thread, not a subagent chain.
-- Don't ask `sultan-crew-reviewer` for "general feedback" — it only returns structured findings, and only ones it traced.
-- Don't spawn a subagent for a single, already-known file read — that's slower than just reading it in the main thread.
+In Claude Code, the four bundled agent definitions must be installed under `~/.claude/agents/` (or a project's `.claude/agents/`); the installer handles this. On another agent platform, map these roles to that platform's supported subagent mechanism instead of assuming Claude-specific model/tool names.
 
-# Explicitly out of scope
+# Boundaries
 
-This skill only decides whether/which subagent to spawn — it does not do the investigating, building, or reviewing itself. The actual work happens in the three sibling agent definitions (`sultan-crew-investigator.md`, `sultan-crew-builder.md`, `sultan-crew-reviewer.md`, installed as Claude Code subagents).
+Do not delegate a destructive production action, permission request, or task needing frequent user decisions to an unattended background agent.

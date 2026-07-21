@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Architecture"
+  short_description: "Make evidence-based architecture decisions"
+  default_prompt: "Use $sultan-architecture to compare options and document this decision."

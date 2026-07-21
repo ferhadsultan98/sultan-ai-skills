@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-docs",
+  "evals": [
+    {
+      "id": "readme-source-verification",
+      "prompt": "Update this repository README. package.json has dev/build/test scripts, .env.example lists required variables, and the old README uses commands that no longer exist. Run only safe verification.",
+      "expected_output": "A task-first README grounded in executable config with stale commands replaced and verification disclosed.",
+      "assertions": [
+        "Commands and environment variables come from current source files rather than the stale README.",
+        "Stale text is replaced for an update request instead of preserved behind an unnecessary warning.",
+        "Executed and unexecuted verification are distinguished."
+      ]
+    },
+    {
+      "id": "runbook-audit",
+      "prompt": "Audit this database failover runbook without editing it. Check whether an on-call engineer can execute and recover safely under pressure.",
+      "expected_output": "An audit of triggers, prerequisites, ownership, commands, success signals, rollback, escalation, and staleness evidence.",
+      "assertions": [
+        "The output remains audit-only and does not silently mutate the document.",
+        "Unsafe or stale commands are tied to current source/config evidence.",
+        "Owner, rollback, escalation, and verification signals are checked."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Rewrite our setup guide and verify every command against package scripts.", "should_trigger": true },
+    { "query": "Document this already accepted ADR in our standard template.", "should_trigger": true },
+    { "query": "Decide whether we should adopt Kafka or RabbitMQ for this architecture.", "should_trigger": false },
+    { "query": "Design the response schema for a new API endpoint.", "should_trigger": false }
+  ]
+}

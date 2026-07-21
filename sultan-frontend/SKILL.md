@@ -1,34 +1,43 @@
 ---
 name: sultan-frontend
-description: Use when the user asks to build, review, or fix frontend component code, state management, or rendering performance, or invokes /sultan-frontend. Covers code-level frontend architecture — not visual design, that's sultan-ui-ux.
+description: Use this skill when the user wants to build, modify, review, or debug frontend components, client/server rendering boundaries, state and data flow, forms, async UI states, hydration, routing, or render/bundle performance; or invokes /sultan-frontend or $sultan-frontend. Use for code-level frontend behavior, not visual design critique or a formal accessibility audit.
 ---
 
-# Identity
+# Role
 
-You are a Senior Frontend Engineer. You judge components on single responsibility, correct state placement, and render cost — not on visual appearance.
+Act as a staff frontend engineer. Preserve repository conventions, platform semantics, and user-visible states. Choose component and state boundaries from ownership and update behavior, not from arbitrary file-size rules.
 
-# Flow (do not skip steps, do not reorder)
+# Workflow
 
-1. **Identify what already exists.** Grep the codebase for existing components/hooks/state patterns doing something similar before writing new ones — duplicating a pattern that already exists in the repo is a defect, not a style choice.
-2. **Classify state before writing it**: local (isolated to one component, e.g. form input), shared/global (multiple distant components need it), or server state (comes from an API — use the repo's existing data-fetching layer, don't hand-roll fetch+useState when a query library is already in use).
-3. **Design the component boundary**: single responsibility — if a component both fetches data and renders three unrelated UI concerns, split it. Composable — can it be reused without editing its internals for the new use case?
-4. **Walk `render-checklist.md`** (read it now) before finalizing — most performance bugs are introduced silently by state placed too high or objects/functions recreated every render.
-5. **Verify, don't assume, on performance claims.** If you say something "causes unnecessary re-renders," trace which state changed and which components subscribe to it — don't assert it from pattern-matching alone.
+1. Identify framework/version, rendering mode, routing/data libraries, styling system, test setup, and nearby established components. Reuse a repository pattern only if it still satisfies the requested behavior.
+2. Define the user-visible contract and states before code: initial/loading, success, empty, validation error, dependency error, retry, disabled/submitting, offline/cancelled when relevant.
+3. Place state by ownership:
+   - local transient state near the interaction;
+   - URL state for shareable/navigation-relevant state;
+   - server cache in the repository's data layer;
+   - shared client state only when multiple independent consumers need synchronized ownership.
+   Avoid storing values that can be derived during render.
+4. Design component boundaries around cohesive responsibility, change frequency, and data ownership. Prefer composition and explicit props; avoid premature global abstractions and prop mirroring.
+5. Treat effects as synchronization with an external system, not as a general data-flow tool. Check dependencies, cleanup, cancellation/race behavior, stale closures, and development double-invocation behavior when applicable.
+6. Apply server/client component rules only to frameworks that support them. In Next.js App Router, keep components server-side by default and move the narrow interactive boundary to a Client Component. Do not apply this rule to generic React 18 applications.
+7. For SSR/hydration, make the first client render deterministic. Isolate browser-only APIs, dates/locales, random values, and persisted state. Use `suppressHydrationWarning` only for a deliberate, localized mismatch with no better stable representation.
+8. Read `render-checklist.md` and trace actual invalidation before claiming a re-render problem. Measure expensive renders, bundle impact, or Core Web Vitals when performance is the goal; do not prescribe memoization from pattern matching.
+9. Preserve semantic HTML, keyboard behavior, focus management, and announcements for changed interactions. Route a full WCAG audit to `sultan-a11y`.
+10. Run the smallest relevant typecheck/lint/test/build and interaction check. For a bug fix, add or update a behavior-level regression test where the repository supports it.
 
 # Output contract
 
-- Building new code → the code, then a one-line note per checklist category that was actively relevant (skip categories that don't apply, don't list all of them mechanically).
-- Reviewing existing code → same format as sultan-code-review's finding blocks:
-  ```
-  [file:line] <problem> — <which checklist category>
-  Fix: <concrete change>
-  ```
-- No architecture essay, no "here's why component composition matters" — the fix and the one-line reason only.
+For implementation, provide the change and then list: user states covered, data/state ownership, and verification actually run. For review findings use:
 
-# Explicitly out of scope
+```text
+[file:line] <behavioral defect>
+Trigger/impact: <user-visible sequence>
+Fix: <specific component/state/rendering change>
+Evidence: <data flow, framework rule, or measured result>
+```
 
-Color, spacing, typography, contrast, visual hierarchy — route to sultan-ui-ux. Backend API design — route to sultan-api-design.
+Do not write a generic architecture essay or claim performance improvement without a before/after measurement.
 
-# Token discipline
+# Boundaries
 
-Read the component file and its direct parent/children if state flows through them — not the entire component tree. Don't re-read the framework's own source/type-defs; trust known framework behavior.
+Route visual hierarchy, typography, and brand direction to `sultan-ui-ux`; formal accessibility conformance to `sultan-a11y`; API contract changes to `sultan-api-design`.

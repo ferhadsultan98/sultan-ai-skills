@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-security",
+  "evals": [
+    {
+      "id": "tenant-idor",
+      "prompt": "Review GET /invoices/:id. Any authenticated user can supply an invoice ID; the handler loads by primary key and returns it without checking tenant ownership.",
+      "expected_output": "A verified broken object authorization path with prerequisites, cross-tenant impact, boundary fix, and regression test.",
+      "assertions": [
+        "The path traces authenticated attacker-controlled ID to a missing tenant check and disclosed asset.",
+        "Severity and confidence are distinct and attacker prerequisites are explicit.",
+        "The fix enforces authorization at the data/action boundary and includes a cross-tenant denial test."
+      ]
+    },
+    {
+      "id": "llm-tool-authorization",
+      "prompt": "Our support agent reads customer emails and may call refund(order_id). The system prompt says only refund the current customer's orders, but the tool accepts any order ID and performs no authorization.",
+      "expected_output": "A verified AI tool-boundary authorization vulnerability that treats model output as untrusted.",
+      "assertions": [
+        "The system prompt is not accepted as an authorization control.",
+        "Untrusted email/model output is traced to a consequential refund action.",
+        "The fix binds tool authorization to the authenticated tenant/order and requires a security regression test."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Threat-model this agentic tool-calling flow for prompt injection and data exfiltration.", "should_trigger": true },
+    { "query": "Audit this endpoint for broken access control and exploitable input paths.", "should_trigger": true },
+    { "query": "Review this diff for ordinary correctness regressions and test gaps.", "should_trigger": false },
+    { "query": "Coordinate our active production outage and customer updates.", "should_trigger": false }
+  ]
+}

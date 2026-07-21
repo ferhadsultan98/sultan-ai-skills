@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-a11y",
+  "evals": [
+    {
+      "id": "modal-static-audit",
+      "prompt": "Audit our React checkout modal. It uses a clickable div for Confirm, closes on backdrop click, and has no runtime URL. Tell me exactly what is proven from code and what still needs browser testing.",
+      "expected_output": "A scoped static audit that maps verified semantic and keyboard failures to applicable WCAG criteria and explicitly separates runtime checks.",
+      "assertions": [
+        "The clickable div is evaluated for native semantics, name, role, and keyboard operation.",
+        "The output does not claim screen-reader or focus-trap verification without runtime evidence.",
+        "Every reported failure includes a concrete fix and verification step."
+      ]
+    },
+    {
+      "id": "focus-criterion-precision",
+      "prompt": "Our focus ring is visible but partly covered by a sticky footer. Is that a WCAG 2.2 AA focus appearance failure? Give the exact criterion and do not overstate legal compliance.",
+      "expected_output": "A technically precise distinction between focus visibility, focus not obscured at AA, and focus appearance at AAA, with evidence requirements.",
+      "assertions": [
+        "The response identifies 2.4.11 Focus Not Obscured (Minimum) as the relevant AA criterion when applicable.",
+        "The response does not mislabel 2.4.13 Focus Appearance as AA.",
+        "The response avoids a universal legal-compliance conclusion."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Can you keyboard-test this signup flow and check its screen-reader labels?", "should_trigger": true },
+    { "query": "The text is #777 on #fff; calculate whether it passes WCAG AA.", "should_trigger": true },
+    { "query": "Make this dashboard feel more premium and improve the visual hierarchy.", "should_trigger": false },
+    { "query": "Fix the React query cache so the component stops showing stale data.", "should_trigger": false }
+  ]
+}

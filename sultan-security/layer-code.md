@@ -2,8 +2,10 @@
 
 ## A01 — Broken Access Control (#1, most exploited in practice)
 - BOLA/IDOR: does every endpoint reading/writing a specific object ID verify the requester owns/is-authorized-for it, not just that they're authenticated?
+- **Horizontal privilege escalation**: user A accessing user B's resources without elevation — distinct from vertical (low → admin). Check: is the ownership check `resource.user_id == request.user.id`, or just `request.user.is_authenticated`?
 - Missing function-level authorization: admin-only action reachable by a regular authenticated user because the check exists only in the UI.
 - Mass assignment: does a write serializer/model accept fields the client shouldn't control (`role`, `is_admin`, `approval_status`, `price`) without stripping/role-gating them?
+- **Forced browsing**: are there endpoints accessible by authenticated users that should be restricted to a specific role? (List all endpoints, check each for an authorization decorator/middleware, not just the ones the UI links to.)
 
 ## A02 — Security Misconfiguration
 - Debug mode / verbose error pages reachable in production (stack traces leak internals).
@@ -20,6 +22,8 @@ See `layer-supply-chain.md` for the full treatment — flag here only if a speci
 - Command injection: user input reaching a shell command or subprocess argument.
 - Template injection: user input rendered as template markup instead of passed as context data.
 - Path traversal: user-controlled filename/path reaching filesystem I/O without normalization + allowlist.
+- **GraphQL injection**: user-controlled arguments in a raw GraphQL query string; check for `graphql(query=f"{{ user(id: {user_input}) }}")`.
+- **gRPC field injection**: user-controlled data reaching a proto field that's then used in a downstream SQL/shell operation without sanitization.
 
 ## A06 — Insecure Design
 - Missing rate limit on auth/OTP/password-reset or any brute-forceable endpoint.

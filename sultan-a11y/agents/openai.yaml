@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Accessibility"
+  short_description: "Audit and build accessible interfaces"
+  default_prompt: "Use $sultan-a11y to audit this interface with verified WCAG evidence."

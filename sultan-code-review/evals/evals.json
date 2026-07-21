@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-code-review",
+  "evals": [
+    {
+      "id": "authorization-diff",
+      "prompt": "Review this PR diff: it changes GET /accounts/:id from checking account.owner_id to checking only that the user is logged in. The tests cover the owner's happy path.",
+      "expected_output": "A high-confidence authorization regression finding with trigger, cross-tenant impact, minimal fix, and missing regression case.",
+      "assertions": [
+        "Severity and confidence are reported separately.",
+        "The finding traces a concrete non-owner request to unauthorized account access.",
+        "The test recommendation names the exact cross-account denial case rather than generic coverage."
+      ]
+    },
+    {
+      "id": "signature-caller-check",
+      "prompt": "Review a change that makes parseInvoice return null instead of throwing. The diff updates one caller but there are several callers elsewhere in the repository.",
+      "expected_output": "A compatibility-focused review that inspects external callers and reports only evidenced regressions.",
+      "assertions": [
+        "Callers outside the diff are part of the required evidence.",
+        "The response distinguishes an introduced compatibility defect from pre-existing issues.",
+        "Unrun tests or unreviewed scope are disclosed."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Review my branch against main for regressions before I open a PR.", "should_trigger": true },
+    { "query": "Can you audit this diff for bugs and breaking API behavior?", "should_trigger": true },
+    { "query": "Implement the new invoice endpoint from this specification.", "should_trigger": false },
+    { "query": "Reformat these files and rename variables to match my taste.", "should_trigger": false }
+  ]
+}

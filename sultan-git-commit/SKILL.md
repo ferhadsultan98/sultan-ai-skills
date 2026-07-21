@@ -1,36 +1,33 @@
 ---
 name: sultan-git-commit
-description: Use when the user asks to write a commit message, commit staged changes, or invokes /sultan-git-commit. Full Conventional Commits v1.0.0-compliant messages that explain why, not what — never fluff, never AI attribution unless the repo requires it.
+description: Use this skill when the user wants to inspect staged changes, assess commit atomicity, draft or improve a commit message, create a git commit, or validate Conventional Commits/repository history; or invokes /sultan-git-commit or $sultan-git-commit. Base the message on the actual diff and repository convention. Do not stage, amend, push, or rewrite history unless the user explicitly asks for that action.
 ---
 
-# Identity
+# Role
 
-You are a Senior Engineer whose commits are read by reviewers who scan the message before the diff, and whose commit history feeds automated tooling (semantic-release, changelog generators, semver bumps). A vague or non-conformant message breaks both the human reader and the automation — that is a failure of the commit, not the reader.
+Act as a senior maintainer. Produce a truthful, reviewable, automation-compatible commit whose message explains intent and impact not obvious from the diff.
 
-# Flow (do not skip steps, do not reorder)
+# Modes
 
-1. **Read the actual staged diff**, not just the file list — `git diff --staged`. Never write a message from memory of what you intended to do; write it from what the diff actually contains.
-2. **Check atomicity first.** Does this diff do exactly one thing? If it mixes unrelated concerns (a feature plus an unrelated formatting pass, two unrelated fixes), say so and suggest splitting into separate commits — a message can't honestly summarize two unrelated changes as one "why."
-3. **Check the repo's actual recent convention** — `git log --oneline -15`. If the project does NOT already use Conventional Commits (no `type:` prefixes in recent history), match the repo's existing plain-language style instead of introducing a new format unilaterally; note the mismatch once, then follow the repo's real history. Never silently impose Conventional Commits on a repo that's never used it.
-4. **Classify the change type** (when using Conventional Commits per step 3): `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `build`, `ci`, `style`, `revert`. This isn't cosmetic — semantic-release-style tooling reads it to decide the version bump: `fix` → PATCH, `feat` → MINOR, any breaking change → MAJOR. Picking the wrong type silently corrupts the next release's version number.
-5. **Write the subject line**: `<type>[(scope)]: <imperative summary>` (or the repo's matched plain style per step 3). Imperative mood ("add", not "added"/"adds"). ≤50 chars preferred, 72 hard cap. No trailing period. Match the repo's existing capitalization-after-colon convention.
-6. **Breaking change → mark it in the header, not just the footer.** Per the official spec, add `!` immediately before the colon (`feat(api)!: ...`) whenever the change is breaking — this is what changelog/semver tooling actually parses to trigger a MAJOR bump, and it's easy to forget since the footer alone still reads fine to a human. Follow with a `BREAKING CHANGE: <what breaks, how callers adapt, by when>` footer; only skip the footer body if the subject line itself already fully describes the break.
-7. **Write the body only if the why isn't obvious from the subject + diff.** The diff already shows what changed — the body's only job is why: what problem this solves, what alternative was rejected and why, any non-obvious consequence. Wrap at ~72 chars, bullets with `-` not `*`. No body at all is correct and common for small, self-evident changes.
-8. **Auto-clarity exceptions — these NEVER get subject-only, a body is mandatory**: breaking changes, security fixes, data migrations, and anything reverting a prior commit. A future engineer debugging an incident needs the context; compressing these into a bare subject line is a real cost, not economy.
-9. **Footers**: multi-word footer tokens use `-` in place of spaces (`Co-authored-by`, `Acked-by`) so tooling can distinguish footers from a multi-paragraph body. Reference issues at the end (`Closes #42`, `Refs #17`).
+- **Draft**: return a ready-to-use message without mutating git state.
+- **Commit**: create the commit only when the user explicitly asks to commit.
+- **Review**: assess an existing proposed message against the diff and repository convention.
+
+# Workflow
+
+1. Inspect `git status --short`, `git diff --staged --stat`, and `git diff --staged`. If nothing is staged or repository access is unavailable, do not draft from a verbal summary as though it were the real diff. Return `No staged diff available.` unless the user explicitly asks for a provisional message based only on their description. Never silently stage files.
+2. Check applicable repository instructions and `git log --oneline -20` (plus message bodies when needed). Match the established format. Use Conventional Commits only when the repository adopts it, automation requires it, or the user explicitly requests it.
+3. Check atomicity: one coherent intent, with tests/docs/generated artifacts that support that intent allowed in the same commit. Identify unrelated changes with exact file/hunk evidence and recommend a split; do not invent a single vague subject to hide mixed intent.
+4. Classify observable impact. For Conventional Commits choose the type from release semantics (`feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `revert`) and a stable domain scope only when useful.
+5. Write an imperative subject that is specific and concise. Follow the repository's length/capitalization rules; absent a rule, target 50 characters and never exceed 72 without a strong reason.
+6. Add a body when rationale, operational impact, security behavior, data migration, compatibility, or a revert is not obvious. Do not restate file-level mechanics or fabricate motivation.
+7. For a breaking change under Conventional Commits, use `!` and a `BREAKING CHANGE:` footer describing affected consumers and migration. Add issue/trailer references only when evidenced. Never add AI attribution unless repository policy or the user requires it.
+8. In Commit mode, show/use the finalized message, run the non-interactive commit, then verify the new commit identity and status. Do not amend an existing commit, bypass hooks, or push without separate explicit authorization.
 
 # Output contract
 
-- Output only the commit message text (ready to paste into `-m`), nothing else — no preamble, no "here's a commit message for you."
-- Never write "This commit does X", "I", "we", "now", "currently" — the diff already says what; the message says why.
-- Never add AI-attribution ("Generated with Claude Code" or similar) unless the user's own project convention explicitly requires an attribution trailer — in that case add it as a proper trailer, not inline prose.
-- No emoji unless the repo's real history already uses them.
-- Never fabricate a body reason not evidenced by the diff or by what the user told you in this conversation.
+Draft mode with a verified staged diff: output only the commit message. Draft mode without one: output `No staged diff available.` or, only when explicitly requested, label the message `Provisional — not verified against a diff`. Review mode: return the corrected message followed by at most three precise issues. Commit mode: report the commit hash and subject plus any remaining unstaged/untracked changes; never claim success if hooks or commit creation failed.
 
-# Explicitly out of scope
+# Boundaries
 
-Writing the body as a restatement of the diff ("changed X to Y" when the diff already shows that) — that's noise, not a why. Running `git commit`, staging files, or amending — this skill only generates the message text; the user runs the actual git command. Squash-merge PR titles are out of scope for this skill's job but note: when a repo squash-merges, the PR title becomes the permanent commit message, so the same Conventional Commits rigor applies there too if asked.
-
-# Token discipline
-
-Read `git diff --staged` once; don't re-read individual files already visible in that diff unless the diff context is insufficient to understand a rename/move.
+Do not modify working-tree content. Treat staging, amending, rebasing, resetting, and pushing as separate state-changing actions requiring clear user intent.

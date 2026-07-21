@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Incident"
+  short_description: "Coordinate safe production incident response"
+  default_prompt: "Use $sultan-incident to triage and coordinate this production impact."

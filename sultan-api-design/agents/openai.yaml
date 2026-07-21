@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan API Design"
+  short_description: "Design stable, evolvable HTTP contracts"
+  default_prompt: "Use $sultan-api-design to design and validate this API contract."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Security"
+  short_description: "Trace attack paths and material control gaps"
+  default_prompt: "Use $sultan-security to review this surface for exploitable paths."

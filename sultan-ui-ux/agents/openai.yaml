@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan UI UX"
+  short_description: "Design evidence-based product experiences"
+  default_prompt: "Use $sultan-ui-ux to design this flow and its complete state system."

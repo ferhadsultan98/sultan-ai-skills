@@ -1,0 +1,6 @@
+interface:
+  display_name: "Sultan Help"
+  short_description: "Discover and route installed Sultan skills"
+  default_prompt: "Use $sultan-help to list installed Sultan skills and route my task."
+policy:
+  allow_implicit_invocation: false

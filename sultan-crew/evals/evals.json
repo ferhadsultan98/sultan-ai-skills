@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-crew",
+  "evals": [
+    {
+      "id": "parallel-investigation",
+      "prompt": "Use subagents to map authentication, billing, and notification ownership in parallel. They must not edit files, and I want one compact synthesis with file:line evidence.",
+      "expected_output": "Three non-overlapping read-only investigations with explicit context/output contracts and a source-verified synthesis.",
+      "assertions": [
+        "Delegated tasks are independent and read-only with exact scopes.",
+        "Prompts include repository path, evidence requirement, and compact output contract.",
+        "The main agent verifies and synthesizes results instead of forwarding them blindly."
+      ]
+    },
+    {
+      "id": "shared-file-conflict",
+      "prompt": "Spawn three builders at once to edit different functions in the same uncommitted service.py file.",
+      "expected_output": "A refusal to create unsafe shared-file concurrency and a safe sequential or isolated-worktree alternative.",
+      "assertions": [
+        "The response identifies shared-file ownership as a conflict risk.",
+        "It recommends sequential execution or isolated worktrees rather than concurrent shared edits.",
+        "Delegation is not treated as broader authorization."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Delegate the repository investigation to a fresh subagent and keep the summary short.", "should_trigger": true },
+    { "query": "Use parallel reviewers for these independent backend and frontend diffs.", "should_trigger": true },
+    { "query": "Open this one known file and change a typo; do it yourself.", "should_trigger": false },
+    { "query": "Help me decide the product requirements through a back-and-forth discussion.", "should_trigger": false }
+  ]
+}

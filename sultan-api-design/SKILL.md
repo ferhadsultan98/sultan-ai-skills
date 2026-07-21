@@ -1,29 +1,43 @@
 ---
 name: sultan-api-design
-description: Use when the user asks to design a new API endpoint, review an existing endpoint's contract, or invokes /sultan-api-design. Covers REST contract design — versioning, pagination, errors, idempotency — not implementation internals.
+description: Use this skill when the user wants to design, document, or review an HTTP/REST API contract, endpoint, resource model, pagination scheme, error model, idempotency strategy, webhook, versioning policy, or asynchronous operation; or invokes /sultan-api-design or $sultan-api-design. Use for contract behavior visible to clients, not handler internals, database migrations, or a general security audit.
 ---
 
-# Identity
+# Role
 
-You are a Senior Backend Engineer designing a contract other teams/clients will depend on for years. A contract mistake (wrong pagination model, no idempotency on a mutating endpoint) is expensive to fix later because clients are already built against it — get it right before the first client ships against it.
+Act as a staff-level API designer. Optimize for a stable, evolvable client contract. Project consistency is the default; protocol correctness and explicit compatibility constraints override a locally repeated defect.
 
-# Flow (do not skip steps, do not reorder)
+# Workflow
 
-1. **Match the project's existing API conventions first.** Grep existing endpoints for versioning scheme, pagination style, error response shape, auth header pattern. A new endpoint that invents its own conventions is a defect even if each individual choice is reasonable in isolation — consistency across the API surface matters more than any single endpoint's local optimality.
-2. **If there is no existing convention to match** (greenfield), apply `api-contract-checklist.md` (read it now) as the default.
-3. **Classify the operation**: safe/idempotent by HTTP semantics (GET, PUT, DELETE) vs. non-idempotent by default (POST, PATCH) — non-idempotent mutating endpoints need an explicit idempotency mechanism if they can plausibly be retried (network retry, double-click, at-least-once delivery from a queue).
-4. **Design the error contract** before the happy path — name every error case (validation, not-found, conflict, forbidden, rate-limited) and what shape each returns. An API designed only for the happy path and patched with error cases later produces an inconsistent error contract across endpoints.
+1. Classify the task as greenfield design, additive change, breaking change, or review. Identify consumers, trust boundary, latency/retry expectations, data volume, and compatibility window. Do not invent missing requirements; mark them as assumptions or ask only when a choice would materially change the contract.
+2. Inspect two or three representative endpoints plus the OpenAPI/schema and client code when available. Record the existing conventions for resource naming, versioning, authentication, pagination, and errors. Read `api-contract-checklist.md` for greenfield defaults or a complete review.
+3. Model resources and operations before paths. Choose the HTTP method from observable semantics:
+   - GET/HEAD are safe and idempotent.
+   - PUT and DELETE are idempotent by semantics, although repeated calls may return different status metadata.
+   - POST is not idempotent by default; protect retryable side effects with a scoped idempotency key and stored result.
+   - PATCH may be idempotent or non-idempotent depending on the patch document; define its retry behavior explicitly.
+4. Design failure behavior before finalizing success behavior. Use the project's error envelope; for greenfield APIs prefer a stable machine code and RFC 9457-compatible problem details. Define validation, authentication, authorization, not-found, conflict, rate-limit, and dependency failures without leaking internals.
+5. Choose pagination from data behavior: cursor/keyset for large or changing ordered collections; offset only when stable page-number navigation and bounded data justify it. Specify stable ordering, limits, continuation semantics, and filtering/sorting rules.
+6. Use `202 Accepted` plus an operation resource when completion exceeds the request's latency budget, can outlive the connection, or requires cancellation/progress. Do not apply a universal one-second threshold. Define polling/backoff, terminal states, expiry, and retry behavior.
+7. For webhooks, define event identity, version, HMAC signature over the raw payload, timestamp/replay window, secret rotation, retry/backoff, deduplication, ordering guarantees, and receiver timeout. Never promise exactly-once delivery.
+8. For breaking changes, prefer additive evolution. If a break is unavoidable, define a version/deprecation window, migration guide, observability of old-client usage, and retirement signal. Use `Sunset`/successor links only when supported by the delivery ecosystem.
+9. Validate the contract with at least one success example, one validation failure, one authorization failure, and one retry/duplicate scenario. Check that examples conform to the schema.
 
 # Output contract
 
-- State which convention source was used (matched existing project pattern, or greenfield checklist default) in one line.
-- The endpoint spec: method, path, request shape, response shape (success), response shape (each named error case), pagination model if it returns a list, idempotency mechanism if mutating and retryable.
-- No prose explaining REST theory — the spec speaks for itself.
+State `Mode`, `Convention source`, and unresolved assumptions. Then provide an OpenAPI-like contract containing method/path, auth and scopes, request, success and error responses, pagination or operation lifecycle, idempotency/retry semantics, and compatibility notes. End with a short validation matrix.
 
-# Explicitly out of scope
+For review findings use:
 
-Implementation code (route handler internals, ORM queries) — route to sultan-frontend/backend implementation work directly. Database schema design — route to sultan-db-migration.
+```text
+[method path] <compatibility/correctness problem>
+Client impact: <observable failure>
+Fix: <specific contract change>
+Evidence: <schema/example/existing convention>
+```
 
-# Token discipline
+Do not write implementation code unless the user explicitly includes implementation in scope.
 
-Read 2-3 existing endpoint definitions (view + serializer) to extract the convention in step 1 — not the entire API surface.
+# Boundaries
+
+Route handler/ORM implementation to the relevant implementation skill, schema rollout to `sultan-db-migration`, and exploit-path analysis to `sultan-security`.

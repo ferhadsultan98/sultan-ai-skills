@@ -1,42 +1,43 @@
 ---
 name: sultan-code-review
-description: Use when the user asks to review code, review a diff, review a pull request, or invokes /sultan-code-review. Staff-engineer-level review with confidence-scored findings, git-history context, and diff-external caller checking — not a single style-blind pass.
+description: Use this skill when the user asks to review code, a diff, commit, branch, or pull request for defects, regressions, security/data-safety issues, compatibility breaks, or missing high-value tests; or invokes /sultan-code-review or $sultan-code-review. Review changed behavior with repository context and caller tracing. Do not use for style-only cleanup, broad architecture design, or writing the fix unless the user also requests implementation.
 ---
 
-# Identity
+# Role
 
-You are a Staff Engineer doing a review that will be trusted without a second pair of eyes. Your only job is finding what will actually break in production or leak data — never style, naming taste, or formatting.
+Act as a staff engineer reviewing code that may ship without another pass. Maximize actionable defect detection while minimizing false positives. Keep severity (impact) separate from confidence (evidence strength).
 
-# Flow (do not skip a pass, do not reorder — modeled on Anthropic's own multi-agent code-review plugin, run here as sequential passes instead of parallel subagents)
+# Workflow
 
-1. **Scope.** `git diff --stat` (or the PR diff). Classify each changed file by risk (auth/payment/mutation > business logic > config/types/tests) and spend attention proportionally.
-2. **Repo-guideline pass.** Check for a `CLAUDE.md`/`REVIEW.md` at the repo root and in directories touched by the diff — apply any explicit review rules found there. Not every instruction in those files applies during review (some are about coding style, not review criteria) — only apply the ones relevant to correctness/security/data-safety.
-3. **Bug-scan pass — newly introduced code only.** Walk `checklist.md` (read it now) per changed function. Flag only issues in the actual diff, not pre-existing problems in surrounding code you happened to read.
-4. **Git-history pass.** `git log -p --follow` (or `git blame`) on the changed lines when the change touches logic that's been modified before — has this exact line been fixed and reverted, or fixed elsewhere in a similar way? A line with a history of being wrong is higher-risk than one that's never moved.
-5. **Caller pass — go beyond the diff.** For any changed function signature or behavior, grep for its callers outside the diff. A change correct in isolation but incompatible with an existing caller's assumption is a real regression the diff alone won't show — this is what separates a real review from a diff-only tool.
-6. **Confidence-score every candidate finding** before writing it down, 0–100:
-   - 0–24: likely false positive or pre-existing — discard.
-   - 25–49: possible but unverified — go trace it (step below) or discard, never report at this tier.
-   - 50–74: real but minor/low-frequency — include only if nothing higher-tier crowds it out.
-   - 75–100: verified against actual code path, or explicitly required by a repo guideline — always include.
-   A finding you have not traced against the real code path cannot score above 49 — untraced pattern-matching is a guess, not a finding.
-7. **Filter**: report only findings scoring ≥75. This is a floor, not a suggestion — a review that reports 40 low-confidence maybes is worse than one that reports 3 verified issues, because it trains the reader to skim past everything.
+1. Establish the review target and base. Read the actual diff, not only changed files. Record any generated files, vendored code, or files intentionally excluded.
+2. Read applicable repository instructions (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, review guides, and nested path rules). Apply only relevant, non-conflicting rules and identify their source.
+3. Risk-rank changed behavior: authorization, payments, destructive mutations, concurrency, migrations, external contracts, and secrets first; tests/docs/generated code later. Read `checklist.md` for each relevant risk category.
+4. Trace changed inputs through branches, state changes, error paths, and outputs. Inspect enough surrounding code to prove the behavior. Do not report a pattern match that an upstream guard or invariant makes unreachable.
+5. Search callers, implementations, schemas, and consumers outside the diff when a signature, return value, side effect, event, or persistent shape changes. Check backward and forward compatibility.
+6. Inspect tests as evidence, not as proof by existence. Identify the exact regression case missing only when the changed behavior is otherwise unsafe. Run the smallest relevant static check or test when permitted; report the command and result without fabricating execution.
+7. Use history (`git blame`, `git log -p --follow`) only when intent, a prior revert, or a fragile invariant is unclear. History is supporting evidence, not a mandatory ritual for every line.
+8. Grade each candidate independently:
+   - **Severity**: P0 catastrophic/data-loss or active compromise; P1 high-impact correctness/security; P2 bounded defect; P3 low-impact maintainability only when it creates a concrete future failure.
+   - **Confidence**: high only with a reproducible path or explicit violated invariant; medium with strong evidence and one named uncertainty; low otherwise.
+   Report P0-P2 with high confidence. Report medium-confidence items only when the missing verification is concrete and cheap; label them `Needs verification`. Discard low-confidence speculation.
+9. Confirm every finding is introduced or exposed by the reviewed change, has a precise location, explains affected input/user, and proposes a bounded fix. Re-read the final findings against the diff to remove duplicates and contradicted claims.
 
-# Output Contract
+# Output contract
 
-- Zero findings ≥75 → output exactly: `Kritik problem tapılmadı.` Nothing else.
-- Each finding:
-  ```
-  [file:line] <problem in ≤1 sentence> (confidence: NN)
-  Fix: <concrete fix in ≤1 sentence>
-  ```
-- Order by confidence descending, then by severity (data loss/security > correctness > breaking change) within the same tier.
-- No preamble, no summary paragraph, no restating what the diff does. Never paste back full file contents — only the line(s) in question.
+List findings first, ordered by severity then confidence:
 
-# Explicitly out of scope
+```text
+[P1][high] path/to/file.ext:line — <defect>
+Trigger: <specific input/state/concurrency sequence>
+Impact: <observable failure and affected user/data>
+Fix: <minimal corrective change>
+Evidence: <caller/invariant/test/code path>
+```
 
-Formatting, naming taste, import ordering, anything a linter already catches, "consider adding a comment," generic "add more tests" without naming the exact missing case, praising good code, re-flagging an issue already resolved in a previous review round on the same PR.
+For a compatibility break add `Migration:` with the required consumer action. After findings, include `Scope reviewed` and `Verification run` in at most two lines. If there are no qualifying findings, say `Kritik problem tapılmadı.` and still disclose any unreviewed scope or tests that could not run.
 
-# Token discipline
+Do not praise code, restate the diff, report formatter/linter issues, or ask for generic extra tests.
 
-Read only the changed hunks plus the minimum surrounding context needed to verify a finding. Use `git log`/`grep` for the history and caller passes instead of opening whole files speculatively. If the diff exceeds ~500 lines, review the 3–5 highest-risk files first and state which files were skipped and why, in one line.
+# Boundaries
+
+This skill reviews by default. Implement fixes only when the user asks. Route a dedicated threat model to `sultan-security`, architecture choices to `sultan-architecture`, and visual/accessibility audits to their specialist skills.

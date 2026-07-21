@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Docs"
+  short_description: "Write source-verified technical documentation"
+  default_prompt: "Use $sultan-docs to update these docs from the current source of truth."

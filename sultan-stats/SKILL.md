@@ -1,18 +1,25 @@
 ---
 name: sultan-stats
-description: Show real token usage for the current session. Reads directly from the Claude Code session transcript — no AI estimation. Triggers on /sultan-stats. The numbers come from hooks/sultan-stats.js, not from the model.
+description: Use this skill only when the user asks for real token usage from a Claude Code session transcript or invokes /sultan-stats or $sultan-stats. Run the bundled parser against an explicitly verified Claude Code JSONL transcript and report recorded usage fields without estimation. Do not invoke implicitly for general performance/cost questions, and do not claim compatibility with platforms that do not expose this transcript format.
 ---
 
-Real numbers only, straight from `hooks/sultan-stats.js`, which reads this session's own `.jsonl` transcript and sums the `usage` fields Claude Code already recorded on every turn (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`).
+# Workflow
 
-The model does not compute or estimate anything here — run the script and print its output verbatim:
+1. Confirm the environment is Claude Code and obtain the active `transcript_path` from hook input or an explicit user-provided path. Verify that the exact file exists. Do not choose the most recently modified transcript because it may belong to another concurrent session.
+2. Run from the skill directory:
 
+```text
+node hooks/sultan-stats.js --file <verified-transcript.jsonl>
 ```
-node hooks/sultan-stats.js --file <path to the current session's transcript>
-```
 
-The current transcript path is available as `transcript_path` in hook input, or can be located under `~/.claude/projects/<project-slug>/<session-id>.jsonl` (most recently modified file for the active project). Do not guess the path — verify it exists before running.
+Use `--json` when machine-readable output is requested.
+3. Print the parser result verbatim. The values are recorded API usage fields; they are not a billing estimate and should not be described as cost or savings.
+4. If no verified transcript is available or malformed records prevent a complete read, say so exactly. Never infer token counts from message length.
 
-If the script reports no transcript found, say exactly that — never substitute a plausible-sounding number of your own.
+# Output contract
 
-Sultan Skills do not shorten output the way caveman does — they add rigor (extra tracing, verification passes), so there is no "% shorter" claim to make here. This command reports raw usage, not savings.
+Return only the script output plus, when relevant, one line clarifying that cache/input fields and billing treatment depend on the provider's accounting.
+
+# Boundaries
+
+This skill is intentionally Claude Code-specific. On Codex or another platform, use that platform's own usage interface if available rather than adapting transcript assumptions silently.

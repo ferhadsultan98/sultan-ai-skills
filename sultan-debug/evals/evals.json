@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-debug",
+  "evals": [
+    {
+      "id": "intermittent-cache-leak",
+      "prompt": "Diagnose an intermittent bug where one tenant sometimes sees another tenant's pricing after a cache hit. Do not edit code yet. We have correlation IDs and a reproducible two-request sequence.",
+      "expected_output": "A diagnosis-only controlled investigation that proves the cache-key or state mechanism and preserves the reproducer.",
+      "assertions": [
+        "The tenant-isolation symptom, trigger sequence, and expected behavior are stated precisely.",
+        "A ranked hypothesis queue is allowed but only one falsifiable experiment runs at a time.",
+        "No code fix is applied because the user requested diagnosis only."
+      ]
+    },
+    {
+      "id": "distributed-timeout",
+      "prompt": "The client times out creating an invoice, retries, and later sees two invoices. The API log says timeout but the worker log says success. Find the causal chain and propose a regression test.",
+      "expected_output": "A cross-service trace from client timeout through server completion and retry, with root-cause evidence and duplicate-prevention test.",
+      "assertions": [
+        "Client-visible failure is distinguished from server-side completion.",
+        "The same correlation/event identity is followed across boundaries.",
+        "The proposed fix targets retry/idempotency semantics and includes a failing-before regression case."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "This stack trace started after yesterday's deploy; reproduce and find the root cause.", "should_trigger": true },
+    { "query": "A test flakes only under concurrency—help me prove why.", "should_trigger": true },
+    { "query": "Production is completely down right now and customers cannot pay.", "should_trigger": false },
+    { "query": "Add metrics so we can diagnose unknown failures in the future.", "should_trigger": false }
+  ]
+}

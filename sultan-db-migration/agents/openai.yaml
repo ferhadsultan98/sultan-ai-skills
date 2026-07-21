@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan DB Migration"
+  short_description: "Plan safe, compatible database migrations"
+  default_prompt: "Use $sultan-db-migration to review this production migration plan."

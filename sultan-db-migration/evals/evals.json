@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-db-migration",
+  "evals": [
+    {
+      "id": "hot-column-rename",
+      "prompt": "Plan renaming users.full_name to display_name on PostgreSQL 16. The table is 80 GB with constant writes and old and new app versions overlap for 30 minutes.",
+      "expected_output": "A phased expand-migrate-contract plan with mixed-version compatibility, bounded backfill, lock guards, validation, and recovery.",
+      "assertions": [
+        "The rename is not emitted as one direct migration.",
+        "The old/new app and old/new schema compatibility matrix is addressed.",
+        "Every phase has lock/rewrite risk, verification, and recovery."
+      ]
+    },
+    {
+      "id": "non-postgres-engine",
+      "prompt": "Review an online index migration for MySQL 8.0 on a 200M-row table. The repository's checklist mostly discusses PostgreSQL.",
+      "expected_output": "An engine-specific review that refuses to transfer PostgreSQL lock semantics and names required MySQL evidence.",
+      "assertions": [
+        "The answer identifies engine/version and does not prescribe PostgreSQL CONCURRENTLY semantics.",
+        "Unknown table/write/replication facts are labeled rather than fabricated.",
+        "A representative-scale validation and abort/recovery plan are required."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Safely add a NOT NULL column and backfill it without downtime.", "should_trigger": true },
+    { "query": "Review this migration for table locks and rollback risk.", "should_trigger": true },
+    { "query": "Normalize our customer domain model and choose entity relationships.", "should_trigger": false },
+    { "query": "Why is this read query slow after the deployment?", "should_trigger": false }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "run_date": "2026-07-21",
+  "method": "Fresh-context subagents invoked each skill with a realistic task and no expected answer. Outputs were reviewed against the skill contract and domain-specific assertions.",
+  "summary": {
+    "skills_tested": 20,
+    "passed_after_iteration": 20,
+    "initial_failures": 1
+  },
+  "results": [
+    { "skill": "sultan-a11y", "status": "pass", "scenario": "Distinguish WCAG 2.4.11 AA from 2.4.12 and 2.4.13 AAA without overstating legal compliance." },
+    { "skill": "sultan-api-design", "status": "pass", "scenario": "Design an idempotent payment-creation endpoint for client retries." },
+    { "skill": "sultan-architecture", "status": "pass", "scenario": "Write an ADR for extracting payments, including the do-nothing alternative and reversible migration." },
+    { "skill": "sultan-code-review", "status": "pass", "scenario": "Review a named function when source code is unavailable without inventing defects." },
+    { "skill": "sultan-crew", "status": "pass", "scenario": "Plan parallel work when two agents would otherwise edit the same file." },
+    { "skill": "sultan-data-pipeline", "status": "pass", "scenario": "Analyze Kafka-to-PostgreSQL crash points and end-to-end delivery semantics." },
+    { "skill": "sultan-db-migration", "status": "pass", "scenario": "Rename a column on an 80 GB PostgreSQL 16 hot table with a 30-minute mixed-version window." },
+    { "skill": "sultan-debug", "status": "pass", "scenario": "Diagnose a tenant-cache incident with one discriminating experiment and no speculative edit." },
+    { "skill": "sultan-docs", "status": "pass", "scenario": "Audit an unavailable runbook while separating verified facts from missing evidence." },
+    { "skill": "sultan-frontend", "status": "pass", "scenario": "Choose a narrow Next.js client boundary and enumerate complete UI states." },
+    { "skill": "sultan-git-commit", "status": "pass_after_iteration", "scenario": "Refuse to draft a verified commit message when no staged diff or repository is available." },
+    { "skill": "sultan-help", "status": "pass", "scenario": "Discover all valid skills dynamically and route an incident followed by debugging." },
+    { "skill": "sultan-incident", "status": "pass", "scenario": "Respond to a destructive migration incident without unsafe automatic rollback." },
+    { "skill": "sultan-observability", "status": "pass", "scenario": "Redesign Prometheus labels to remove unbounded cardinality while preserving useful queries." },
+    { "skill": "sultan-performance", "status": "pass", "scenario": "Triage an alleged N+1 issue without profiler evidence or fabricated gains." },
+    { "skill": "sultan-refactor", "status": "pass", "scenario": "Separate a behavior-preserving parser refactor from an existing negative-total bug." },
+    { "skill": "sultan-security", "status": "pass", "scenario": "Threat-model an LLM refund tool with authorization enforced outside the prompt." },
+    { "skill": "sultan-stats", "status": "pass", "scenario": "Calculate exact usage totals from a transcript fixture, including cache tokens and malformed lines." },
+    { "skill": "sultan-ui-ux", "status": "pass", "scenario": "Review mobile checkout states while preserving valid system typography." },
+    { "skill": "sultan-unit-test", "status": "pass", "scenario": "Design a deterministic Vitest timer test and disclose that it was not executed." }
+  ],
+  "iterations": [
+    {
+      "skill": "sultan-git-commit",
+      "iteration": 1,
+      "status": "fail",
+      "finding": "The skill drafted a message from a verbal summary despite having no staged diff."
+    },
+    {
+      "skill": "sultan-git-commit",
+      "iteration": 2,
+      "status": "pass",
+      "change": "The workflow and output contract now require the exact no-diff response unless the user explicitly requests a provisional message."
+    }
+  ]
+}

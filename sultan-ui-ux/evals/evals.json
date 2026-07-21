@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-ui-ux",
+  "evals": [
+    {
+      "id": "checkout-flow-design",
+      "prompt": "Design a mobile checkout confirmation flow for returning users. Payment can fail, inventory can change, names localize, and the existing product uses native system typography.",
+      "expected_output": "An implementable flow/state specification that respects the existing typography and covers failure/recovery/localization.",
+      "assertions": [
+        "The primary user job and assumptions are stated before visual choices.",
+        "Loading, validation, payment failure, inventory change, submitting, success, and recovery states are covered.",
+        "System typography is not rejected merely for being system-native."
+      ]
+    },
+    {
+      "id": "screenshot-review-evidence",
+      "prompt": "Review this dashboard screenshot. We have no analytics or usability research, so separate observed hierarchy issues from hypotheses about user behavior.",
+      "expected_output": "A scoped evidence-aware critique with concrete visual/interaction fixes and no fabricated behavioral data.",
+      "assertions": [
+        "Observed screen evidence is separated from hypotheses requiring research.",
+        "Findings describe user impact and a specific layout/content/token fix.",
+        "The response does not claim formal accessibility compliance from a screenshot."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Design the onboarding flow, responsive layout, and all empty/error states.", "should_trigger": true },
+    { "query": "Critique this screen's information hierarchy and interaction flow.", "should_trigger": true },
+    { "query": "Implement the React state machine for this already approved design.", "should_trigger": false },
+    { "query": "Perform criterion-level WCAG testing with a screen reader.", "should_trigger": false }
+  ]
+}

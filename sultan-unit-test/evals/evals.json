@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-unit-test",
+  "evals": [
+    {
+      "id": "async-race-regression",
+      "prompt": "Write a focused test for a search service where response A starts first, response B starts second, B completes first, and A must not overwrite B. The project uses Vitest fake timers.",
+      "expected_output": "A deterministic behavior-level race regression test using repository timing controls and no sleeps.",
+      "assertions": [
+        "The exact out-of-order sequence is represented deterministically.",
+        "The test asserts newest-request-wins behavior rather than private call order.",
+        "The exact test command and actual result are reported or explicitly marked not run."
+      ]
+    },
+    {
+      "id": "test-level-honesty",
+      "prompt": "Add a unit test for a repository method, but the only meaningful behavior requires a real PostgreSQL unique constraint and the existing suite uses a database fixture.",
+      "expected_output": "A focused integration-level test correctly labeled and aligned with repository infrastructure.",
+      "assertions": [
+        "The response explains why the behavior cannot be proven as a pure unit test.",
+        "The existing real database fixture is reused rather than mocked away.",
+        "The unique-constraint boundary and error/transaction outcome are asserted."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Write deterministic regression tests for this function's boundaries and failures.", "should_trigger": true },
+    { "query": "Fix this flaky component test without adding sleeps or blind retries.", "should_trigger": true },
+    { "query": "Find the production root cause before we decide what test to add.", "should_trigger": false },
+    { "query": "Build a full cross-browser end-to-end checkout suite.", "should_trigger": false }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "skill_name": "sultan-api-design",
+  "evals": [
+    {
+      "id": "payment-idempotency",
+      "prompt": "Design POST /payments for mobile clients that retry after timeouts. We use an existing problem-details error envelope. Include duplicate-request behavior and examples.",
+      "expected_output": "A client-visible contract with scoped idempotency, stable errors, retry behavior, and schema-conforming examples.",
+      "assertions": [
+        "The contract defines idempotency-key scope, persistence, conflict behavior, and replayed response semantics.",
+        "Timeout and duplicate scenarios are validated explicitly.",
+        "The output does not drift into ORM or handler implementation."
+      ]
+    },
+    {
+      "id": "async-export",
+      "prompt": "Review our CSV export endpoint. Jobs can take 30 seconds to 20 minutes, clients need cancellation, and exported files expire after a day.",
+      "expected_output": "An asynchronous operation resource contract with lifecycle, polling, cancellation, expiry, and errors.",
+      "assertions": [
+        "The design uses 202 based on connection/task lifecycle rather than a universal one-second rule.",
+        "Terminal and non-terminal operation states are specified.",
+        "Polling/backoff, cancellation, file expiry, and retry semantics are covered."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    { "query": "Please define pagination and error responses for our new orders endpoint.", "should_trigger": true },
+    { "query": "Is this PATCH contract safely retryable by clients?", "should_trigger": true },
+    { "query": "Optimize the SQL inside this existing endpoint; its contract must not change.", "should_trigger": false },
+    { "query": "Write the migration that adds payment_status to PostgreSQL.", "should_trigger": false }
+  ]
+}

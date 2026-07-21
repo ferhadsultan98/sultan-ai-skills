@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Refactor"
+  short_description: "Restructure code without changing behavior"
+  default_prompt: "Use $sultan-refactor to make this behavior-preserving structural change."

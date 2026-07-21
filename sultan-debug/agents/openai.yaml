@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Debug"
+  short_description: "Prove root causes with controlled evidence"
+  default_prompt: "Use $sultan-debug to reproduce and prove the root cause of this bug."
