@@ -5,9 +5,9 @@
 Make Claude Code work like a staff engineer on every task — not just when you remind it to.
 Same requests, real-code-verified output. Brain already big. Now it proves it.
 
-`13 skills` · `1 shared design pattern` · `MIT`
+`13 discipline skills` · `1 subagent crew` · `1 stats + 1 help` · `MIT`
 
-[See it](#before--after) · [Install](#install) · [The 13 skills](#the-13-skills) · [Verification log](#real-world-verification-log) · [How it works](#how-it-works)
+[See it](#before--after) · [Install](#install) · [The 13 skills](#the-13-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Verification log](#real-world-verification-log) · [How it works](#how-it-works)
 
 Sultan Skills is a set of senior/staff-level Claude Code skills — one per engineering discipline (code review, debugging, testing, UI/UX, security, migrations, and more). Install once. Claude stops giving generic advice and starts running a fixed, senior-engineer flow per discipline: trace before claiming, measure before optimizing, verify before shipping — the same discipline a staff engineer applies whether or not someone's watching.
 
@@ -54,6 +54,23 @@ Turn it on: just describe the task ("review this PR", "debug this error") — ea
 | [sultan-security](sultan-security/SKILL.md) | `/sultan-security` | Layer-routed: `layer-code.md` (OWASP Top 10:2025), `layer-client.md` (XSS/CSRF/token storage), `layer-infra.md` (containers/secrets/network), `layer-supply-chain.md` (deps/CI) — not one flat checklist for everything. |
 | [sultan-docs](sultan-docs/SKILL.md) | `/sultan-docs` | Verifies every documented command/endpoint against the real repo before writing it down. Writes for humans first — examples over exhaustive tables. |
 | [sultan-a11y](sultan-a11y/SKILL.md) | `/sultan-a11y` | WCAG 2.2 AA — keyboard operability, screen-reader semantics, computed (not eyeballed) contrast ratios. |
+
+## Sultan Crew — subagent delegation
+
+Three subagents in `sultan-crew/agents/`, plus a decision-guide skill (`sultan-crew`) that tells the main thread when to use each instead of doing the work inline:
+
+| Subagent | Job | Model | Output |
+|---|---|---|---|
+| `sultan-crew-investigator` | Read-only code locator — "where is X", "what calls Y" | haiku | `file:line — symbol — note` table only |
+| `sultan-crew-builder` | Surgical edit, ≤2 files, target already known | sonnet | Change summary + verification status |
+| `sultan-crew-reviewer` | Diff/file review, same confidence standard as `sultan-code-review` | haiku | One line per finding: `L<line>: 🔴/🟡/⚪ <problem>. <fix>.` |
+
+A subagent's tool result gets injected into the main thread's context verbatim — a compressed table costs a fraction of what a prose explanation would. Across a long session with many delegations, that's the difference between finishing the task and running out of context.
+
+## Utility skills
+
+- **`sultan-help`** — one-shot reference card listing every skill and command. Verifies against the real installed `sultan-*` folders before printing, never recites a stale list from memory.
+- **`sultan-stats`** — `/sultan-stats` reads the current session's real `.jsonl` transcript (via `sultan-stats/hooks/sultan-stats.js`) and sums the token-usage fields Claude Code already recorded. No estimation — if there's no transcript, it says so instead of inventing a number.
 
 ## Design philosophy
 
