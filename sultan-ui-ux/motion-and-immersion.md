@@ -1,26 +1,45 @@
-# Motion & Immersive Scroll (read when the design calls for scroll storytelling, smooth transitions, or 3D/WebGL)
+# Motion and Immersive Interaction
 
-Award-tier sites in this category are not "more animation" — they are motion with a director: every transition carries meaning or paces a story, nothing moves just to prove it can. The whole discipline is "beauty at 60fps" — a stutter breaks the illusion faster than plain HTML would have.
+Read this reference only when motion, scroll storytelling, canvas, or 3D materially supports the primary user job. Treat motion as an interaction system with measurable budgets, not as a prestige layer.
 
-## The standard stack (name this explicitly in the spec, don't invent a custom scroll engine)
+## Decision gate
 
-- **Lenis** (`darkroomengineering/lenis`, ~3kB gzipped) — smooth/inertial scroll. It keeps WebGL and the DOM in sync frame-for-frame, which is why it's the base layer under nearly every award-winning immersive site.
-- **GSAP + ScrollTrigger** — drives what happens AT each scroll position (pin a section, scrub a timeline, reveal on enter). Lenis handles the *feel* of scrolling, ScrollTrigger handles the *choreography*. Sync them: feed Lenis's `raf` into GSAP's ticker so both stay on the same frame clock.
-- **Three.js / WebGL layer** (only if the design calls for 3D) — used for atmosphere and framing, not spectacle. The bar in 2026 is restraint: a 3D element that supports the story (subtle floating object, depth-of-field background) reads as premium; a 3D element that exists to show off reads as dated.
+Specify the following before choosing a library or effect:
 
-## Image/media transitions
+- narrative or interaction purpose;
+- input methods and navigation semantics;
+- supported devices/browsers and low-power constraints;
+- reduced-motion behavior and no-canvas/no-WebGL fallback;
+- loading, memory, main-thread, frame-time, and bundle budgets;
+- success measure such as comprehension, completion, or interaction latency.
 
-- Animated masks that progressively reveal an image/illustration/text as it scrolls into view read as premium; a flat fade-in does not.
-- Shape morphing between states (image A becomes image B, not a hard cut) is a current signature move — implement via GSAP timeline or a WebGL shader crossfade, not a CSS `transition` cross-fade (too flat for this register).
-- Video/canvas/WebGL inside a scroll-pinned section is common — but every such section MUST have a static-image fallback for reduced-motion and low-power devices (see below).
+If a static composition or restrained transition satisfies the goal, prefer it. Reuse the repository's established motion stack when it meets the contract; do not introduce Lenis, GSAP, Three.js, or another runtime solely because it is fashionable.
 
-## Non-negotiable technical constraints (skipping these turns "immersive" into "broken")
+## Choreography contract
 
-- **Respect `prefers-reduced-motion`.** Full stop — disable scroll-hijacking, parallax, and auto-playing motion for users who request it. This is both an accessibility requirement and standard practice on every real award-winning implementation.
-- **Scroll-jank is a Core Web Vital problem.** Janky scroll directly hurts INP (Interaction to Next Paint). Test the actual frame rate, don't assume smoothness from reading the code.
-- **Mobile gets a lighter version, not the same scene.** Lower shape/particle counts, disable expensive post-processing, consider swapping WebGL for a static hero image entirely below a viewport-width threshold — immersive desktop sites that port 1:1 to mobile usually fail there.
-- **Always ship a no-WebGL fallback** (see `type-and-icons.md` sibling principle in the main SKILL — same rule applies to motion: a design that only works when everything loads perfectly is unfinished).
+- Assign every transition one purpose: orient, preserve continuity, explain causality, confirm state, or direct attention.
+- Define trigger, initial/final state, duration/range, interruption behavior, reverse navigation, and input ownership.
+- Keep native scrolling and focus order intact unless a documented product requirement justifies a different model.
+- Never make timed animation the only way to access information or complete an action.
+- Keep DOM, canvas, and scroll timelines synchronized through one explicit clock when multiple renderers must coordinate.
 
-## When NOT to reach for this stack
+## Media and 3D
 
-If the primary goal (stated in Design Mode step 1) is a fast, high-conversion marketing/checkout page, immersive scroll is often the wrong tool — 2026 data also shows a countertrend toward faster, lighter pages with restrained micro-interactions over auto-play video and heavy animation for pure conversion contexts. Reserve the full Lenis+GSAP+WebGL treatment for brand/portfolio/flagship-story screens where the experience itself is part of the product; don't apply it by default just because it's available.
+- Use masks, morphs, pinned media, shaders, and parallax only when they communicate structure or story.
+- Provide semantic DOM content alongside canvas/WebGL; a visual scene is not an accessible document tree.
+- Define asset loading, cancellation, error, memory pressure, tab-backgrounding, context-loss, and resume behavior.
+- Avoid autoplay audio. Gate consequential or high-bandwidth media behind clear user intent when appropriate.
+
+## Non-negotiable fallbacks
+
+- Respect `prefers-reduced-motion`: remove scroll hijacking, parallax, and non-essential autoplay while preserving content and task flow.
+- Provide a no-WebGL/no-canvas path with equivalent information and actions.
+- Design a lighter mobile/low-power variant from capability and measured budgets, not viewport width alone.
+- Preserve keyboard navigation, focus visibility, zoom/reflow, readable text, and browser back/forward behavior.
+
+## Verification loop
+
+1. Test the representative low-end and target devices, not only a development machine.
+2. Record frame-time distribution, long tasks, INP, memory, bundle/asset transfer, and layout stability where relevant.
+3. Test keyboard, touch, wheel/trackpad, reduced motion, no-WebGL, slow network, asset failure, and interrupted navigation.
+4. Compare task completion and comprehension with the simpler baseline. Keep the immersive version only when its value justifies its measured cost and fallback complexity.

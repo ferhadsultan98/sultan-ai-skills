@@ -20,12 +20,51 @@
         "Evaluation windows control noise while detecting fast burn.",
         "Owner, runbook action, and recovery condition are explicit."
       ]
+    },
+    {
+      "id": "trace-privacy-and-sampling",
+      "prompt": "Instrument an AI support request across HTTP, queue, and worker boundaries. Prompts may contain PII, failures are rare, and full tracing is too expensive.",
+      "expected_output": "A privacy-bounded tracing design with end-to-end context propagation, stable attributes, source redaction, cost-aware sampling, and controlled success/failure verification.",
+      "assertions": [
+        "Raw prompts, model output, user identity, and request IDs are not placed in unbounded labels or exported by default.",
+        "Trace context propagates through the queue while business correlation remains stable and policy-compliant.",
+        "Sampling retains rare errors or high latency within a stated budget and does not claim exact rates from sampled traces."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Add OpenTelemetry traces and propagate context through our Kafka worker.", "should_trigger": true },
-    { "query": "Design low-noise logs, metrics, dashboards, and alerts for this service.", "should_trigger": true },
-    { "query": "Production is down; coordinate rollback and customer communication now.", "should_trigger": false },
-    { "query": "This one test crashes with a stack trace; prove the root cause.", "should_trigger": false }
-  ]
+    {
+      "query": "Add OpenTelemetry traces and propagate context through our Kafka worker.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Design low-noise logs, metrics, dashboards, and alerts for this service.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Production is down; coordinate rollback and customer communication now.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "This one test crashes with a stack trace; prove the root cause.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Add temporary trace fields to prove one reproducible failure, then remove them after diagnosis.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The goal is diagnosis of one defect; temporary instrumentation belongs inside the debugging experiment."
+    },
+    {
+      "query": "Create durable traces, SLOs, dashboards, and alerts for this customer journey.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The request is for lasting operational telemetry rather than one causal investigation."
+    }
+  ],
+  "schema_version": 2
 }

@@ -1,5 +1,12 @@
 # Database Migration Checklist
 
+## Contents
+
+- Change classification and PostgreSQL lock matrix
+- Timeout guards and bounded backfills
+- Expand-migrate-contract sequences
+- ORM-specific traps, recovery, duration evidence, and pre-deploy gates
+
 ## Step 1 — Classify the Change
 
 | Type | Examples | Default approach |

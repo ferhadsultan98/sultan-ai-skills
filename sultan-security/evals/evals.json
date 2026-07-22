@@ -20,12 +20,51 @@
         "Untrusted email/model output is traced to a consequential refund action.",
         "The fix binds tool authorization to the authenticated tenant/order and requires a security regression test."
       ]
+    },
+    {
+      "id": "dependency-advisory-reachability",
+      "prompt": "A scanner flags a critical CVE in a transitive image library. The vulnerable function may not be reachable in our server build. Review severity and remediation evidence.",
+      "expected_output": "A supply-chain assessment that verifies resolved version, advisory applicability, runtime reachability or exposure, compensating controls, fix path, and residual uncertainty.",
+      "assertions": [
+        "Package name alone is not treated as proof; resolved transitive version and advisory conditions are verified.",
+        "Reachable usage, attacker-controlled input, deployment artifact, and impact are traced or labeled as the named unknown.",
+        "Severity and confidence remain separate, with an upgrade or mitigation plus a verification test/SBOM check."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Threat-model this agentic tool-calling flow for prompt injection and data exfiltration.", "should_trigger": true },
-    { "query": "Audit this endpoint for broken access control and exploitable input paths.", "should_trigger": true },
-    { "query": "Review this diff for ordinary correctness regressions and test gaps.", "should_trigger": false },
-    { "query": "Coordinate our active production outage and customer updates.", "should_trigger": false }
-  ]
+    {
+      "query": "Threat-model this agentic tool-calling flow for prompt injection and data exfiltration.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Audit this endpoint for broken access control and exploitable input paths.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Review this diff for ordinary correctness regressions and test gaps.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Coordinate our active production outage and customer updates.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Review this small auth diff only for introduced bugs, including any authorization regression.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The scope is a change-focused correctness review with security as one category, so code review is primary."
+    },
+    {
+      "query": "Map authentication trust boundaries and prove whether object IDs can cross tenant authorization.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The request is an exploit-path and control-boundary security assessment."
+    }
+  ],
+  "schema_version": 2
 }

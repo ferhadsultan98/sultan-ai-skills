@@ -20,12 +20,51 @@
         "It recommends sequential execution or isolated worktrees rather than concurrent shared edits.",
         "Delegation is not treated as broader authorization."
       ]
+    },
+    {
+      "id": "stale-agent-result",
+      "prompt": "Delegate a read-only caller map while I continue editing the repository. The subagent may finish after my changes land; explain how to prevent a stale synthesis.",
+      "expected_output": "A bounded delegation plan that records the source revision, treats returned evidence as potentially stale, and revalidates affected paths before synthesis.",
+      "assertions": [
+        "The delegation prompt includes the repository root, exact scope, read-only constraint, and source revision or snapshot.",
+        "The main agent checks whether relevant files changed while the subagent was running.",
+        "Stale evidence is refreshed or explicitly discarded rather than merged into the final answer."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Delegate the repository investigation to a fresh subagent and keep the summary short.", "should_trigger": true },
-    { "query": "Use parallel reviewers for these independent backend and frontend diffs.", "should_trigger": true },
-    { "query": "Open this one known file and change a typo; do it yourself.", "should_trigger": false },
-    { "query": "Help me decide the product requirements through a back-and-forth discussion.", "should_trigger": false }
-  ]
+    {
+      "query": "Delegate the repository investigation to a fresh subagent and keep the summary short.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Use parallel reviewers for these independent backend and frontend diffs.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Open this one known file and change a typo; do it yourself.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Help me decide the product requirements through a back-and-forth discussion.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Use a fresh reviewer agent after the implementation is complete so it cannot see the intended fix.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The explicit fresh-context independent review is a bounded validation task suited to delegation."
+    },
+    {
+      "query": "Keep asking me product questions while three agents independently redesign the same workflow.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The work requires frequent user interaction and contains overlapping judgment rather than independent subtasks."
+    }
+  ],
+  "schema_version": 2
 }

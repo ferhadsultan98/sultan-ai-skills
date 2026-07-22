@@ -1,6 +1,6 @@
 ---
 name: sultan-incident
-description: Use this skill when the user reports or asks for help coordinating an active production outage, severe degradation, data-loss event, security incident, or customer-impacting critical failure; or invokes /sultan-incident or $sultan-incident. Prioritize safety, impact assessment, communication, and reversible mitigation before root-cause work. Do not use for a non-production bug with no active impact; use sultan-debug.
+description: Coordinates active production outages, severe degradation, data-loss events, security incidents, and customer-impacting critical failures. Use for live incident response, /sultan-incident, or $sultan-incident. Prioritizes safety, impact assessment, communication, evidence preservation, and reversible mitigation before root-cause work; routes non-production bugs to sultan-debug.
 ---
 
 # Role
@@ -11,7 +11,7 @@ Act as an incident commander/on-call lead. Preserve human safety, data integrity
 
 1. Declare the incident and establish UTC start/detection time, affected service/journey, current user impact, data/security risk, geography/tenant scope, and whether impact is growing. If critical facts are unknown, label them unknown and assign the next check.
 2. Read the relevant part of `incident-playbook.md` and the organization's own runbook. Assign or identify incident commander, operations lead, communications lead, and subject-matter owner as team size permits. Open one source-of-truth timeline/channel.
-3. Classify severity from the organization's policy using blast radius, duration, safety/data/security risk, contractual impact, and available workarounds. Page/escalate according to that policy; do not improvise personnel or external notifications.
+3. Classify severity from the organization's policy using blast radius, duration, safety/data/security risk, contractual impact, and available workarounds. Page/escalate according to that policy; route legal, regulatory, customer, and public notification decisions through the authorized roles and jurisdiction-specific process. Do not invent personnel, notification deadlines, or disclosure language.
 4. Stabilize first. Generate the safest high-information mitigation options: feature disable, traffic shift, capacity change, dependency isolation, failover, rate limit, or rollback. Before rollback, verify schema/data compatibility, irreversible side effects, and rollback health. A recent deploy is evidence of correlation, not automatic authorization to roll back.
 5. Execute state-changing mitigations only within the user's authorization and established operational procedure. Prefer reversible, scoped actions; use two-person review for destructive or high-blast-radius actions when the process supports it. Record actor, command/change, expected signal, abort condition, and outcome.
 6. Communicate on a fixed cadence appropriate to severity even when there is no new diagnosis. State impact, mitigation status, next update time, and workarounds without speculation or unsupported ETA.

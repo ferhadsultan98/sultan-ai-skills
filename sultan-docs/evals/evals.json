@@ -20,12 +20,51 @@
         "Unsafe or stale commands are tied to current source/config evidence.",
         "Owner, rollback, escalation, and verification signals are checked."
       ]
+    },
+    {
+      "id": "generated-reference-drift",
+      "prompt": "Our API reference is generated from OpenAPI but developers hand-edited the generated Markdown. Update the docs without creating a change that the next generation run erases.",
+      "expected_output": "A source-of-truth documentation fix that updates the schema or generator input, regenerates safely, preserves intentional prose in the proper layer, and verifies drift.",
+      "assertions": [
+        "Generated output is not treated as the canonical edit location.",
+        "The schema, generator configuration, and supported hand-written extension point are identified from the repository.",
+        "Regeneration or a dry verification is reported with exact executed and unexecuted evidence."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Rewrite our setup guide and verify every command against package scripts.", "should_trigger": true },
-    { "query": "Document this already accepted ADR in our standard template.", "should_trigger": true },
-    { "query": "Decide whether we should adopt Kafka or RabbitMQ for this architecture.", "should_trigger": false },
-    { "query": "Design the response schema for a new API endpoint.", "should_trigger": false }
-  ]
+    {
+      "query": "Rewrite our setup guide and verify every command against package scripts.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Document this already accepted ADR in our standard template.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Decide whether we should adopt Kafka or RabbitMQ for this architecture.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Design the response schema for a new API endpoint.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Write the ADR after the architecture group has accepted the option and supplied the rationale.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The decision already exists; the remaining task is source-grounded documentation."
+    },
+    {
+      "query": "Choose the winning architecture option and then document why it should be accepted.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The material task is still architecture decision-making, not merely documenting an accepted decision."
+    }
+  ],
+  "schema_version": 2
 }

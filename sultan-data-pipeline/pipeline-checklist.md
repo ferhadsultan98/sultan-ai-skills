@@ -1,5 +1,13 @@
 # Data Pipeline Checklist
 
+## Contents
+
+- Delivery semantics and idempotent-consumer patterns
+- Kafka offsets, partitioning, lag, and crash boundaries
+- Schema evolution and compatibility
+- Quarantine/DLQ policy, replay, and data-quality checks
+- Batch and streaming completion gates
+
 ## Delivery Semantics — Implementation Patterns
 
 ### At-Least-Once with Idempotent Consumer (recommended default)

@@ -1,11 +1,11 @@
 ---
 name: sultan-help
-description: Use this skill when the user asks what Sultan Skills are installed, wants a current command/catalog list, asks which Sultan skill fits a task, or invokes /sultan-help or $sultan-help. Discover the installed folders instead of reciting a hard-coded catalog. This is a one-shot routing aid, not a persistent mode.
+description: Discovers installed Sultan Skills and routes a described task to the current catalog. Use when the user asks which skills or commands are installed, which Sultan skill fits a task, or invokes /sultan-help or $sultan-help. Reads real folders instead of a hard-coded list and operates only as an explicit one-shot utility.
 ---
 
 # Workflow
 
-1. Run `node scripts/list-skills.js --root <skills-root>` from this skill directory. Use the actual installed skills root (`~/.claude/skills`, `$CODEX_HOME/skills`, or the repository root supplied by the user). Verify the root exists; do not guess installed skills.
+1. Run `node scripts/list-skills.js --root <skills-root> --json` from this skill directory. Use an explicit existing installed skills root (`~/.claude/skills`, `$CODEX_HOME/skills`, the current repository root, or the fixture/path supplied by the user). Resolve repository-relative paths against the current repository; never substitute a different root. Treat malformed `sultan-*` folders as invalid entries, keep unrelated directories out of the catalog, and surface each invalid directory and its error separately.
 2. Print the generated catalog. If the user described a task, recommend one primary skill and at most one supporting skill based on the discovered descriptions.
 3. If discovery fails, report the exact path/error and do not fall back to a stale embedded list.
 

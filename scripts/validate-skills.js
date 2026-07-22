@@ -6,6 +6,7 @@ const path = require('path');
 const root = path.resolve(process.argv[2] || process.cwd());
 const errors = [];
 const warnings = [];
+const seenEvalPrompts = new Map();
 
 function problem(skill, message) {
   errors.push(`${skill}: ${message}`);
@@ -35,29 +36,56 @@ function validateEval(skill, evalFile) {
   } catch (error) {
     return problem(skill, `invalid eval JSON: ${error.message}`);
   }
+  if (data.schema_version !== 2) problem(skill, 'eval schema_version must be 2');
   if (data.skill_name !== skill) problem(skill, 'eval skill_name does not match directory');
-  if (!Array.isArray(data.evals) || data.evals.length < 2) {
-    problem(skill, 'evals must contain at least two output-quality cases');
+  if (!Array.isArray(data.evals) || data.evals.length < 3) {
+    problem(skill, 'evals must contain at least three output-quality cases');
   } else {
     const ids = new Set();
     for (const item of data.evals) {
       if (!item.id || ids.has(item.id)) problem(skill, 'eval IDs must be present and unique');
       ids.add(item.id);
       if (!item.prompt || !item.expected_output) problem(skill, `eval ${item.id || '?'} lacks prompt/expected_output`);
+      if (typeof item.prompt === 'string') {
+        const normalized = item.prompt.trim().toLowerCase();
+        const owner = seenEvalPrompts.get(normalized);
+        if (owner) problem(skill, `eval ${item.id || '?'} duplicates prompt from ${owner}`);
+        else seenEvalPrompts.set(normalized, `${skill}/${item.id || '?'}`);
+      }
+      if (typeof item.expected_output !== 'string' || item.expected_output.trim().length < 40) {
+        problem(skill, `eval ${item.id || '?'} needs a specific expected_output of at least 40 characters`);
+      }
       if (!Array.isArray(item.assertions) || item.assertions.length < 3) {
         problem(skill, `eval ${item.id || '?'} needs at least three assertions`);
+      } else if (item.assertions.some((assertion) => typeof assertion !== 'string' || assertion.trim().length < 20)) {
+        problem(skill, `eval ${item.id || '?'} assertions must be specific strings of at least 20 characters`);
       }
     }
   }
-  if (!Array.isArray(data.trigger_evals) || data.trigger_evals.length < 4) {
-    problem(skill, 'trigger_evals must contain at least four near-match cases');
+  if (!Array.isArray(data.trigger_evals) || data.trigger_evals.length < 6) {
+    problem(skill, 'trigger_evals must contain at least six positive, negative, and ambiguous cases');
   } else {
     const positives = data.trigger_evals.filter((item) => item.should_trigger === true).length;
     const negatives = data.trigger_evals.filter((item) => item.should_trigger === false).length;
     if (positives < 2 || negatives < 2) problem(skill, 'trigger_evals need at least two positive and two negative cases');
+    const categories = new Set(data.trigger_evals.map((item) => item.case));
+    for (const required of ['positive', 'negative', 'ambiguous']) {
+      if (!categories.has(required)) problem(skill, `trigger_evals need a ${required} case`);
+    }
+    if (data.trigger_evals.filter((item) => item.case === 'ambiguous').length < 2) {
+      problem(skill, 'trigger_evals need at least two ambiguous boundary cases');
+    }
     for (const item of data.trigger_evals) {
       if (typeof item.query !== 'string' || typeof item.should_trigger !== 'boolean') {
         problem(skill, 'trigger eval entries need query:string and should_trigger:boolean');
+      }
+      if (!['positive', 'negative', 'ambiguous'].includes(item.case)) {
+        problem(skill, 'trigger eval entries need case: positive|negative|ambiguous');
+      }
+      if (item.case === 'positive' && item.should_trigger !== true) problem(skill, 'positive trigger case must trigger');
+      if (item.case === 'negative' && item.should_trigger !== false) problem(skill, 'negative trigger case must not trigger');
+      if (item.case === 'ambiguous' && (typeof item.rationale !== 'string' || item.rationale.length < 20)) {
+        problem(skill, 'ambiguous trigger cases need a boundary rationale of at least 20 characters');
       }
     }
   }
@@ -94,8 +122,13 @@ for (const skill of skillDirs) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill) || skill.length > 64) problem(skill, 'invalid skill name');
   const description = parsed.fields.description || '';
   if (description.length === 0 || description.length > 1024) problem(skill, `description length is ${description.length}, expected 1..1024`);
+  if (/[<>]/.test(description)) problem(skill, 'description must not contain XML-like tags');
+  if (/^(?:use this skill|i\b|you\b)/i.test(description)) {
+    problem(skill, 'description must start with a third-person capability statement, not reader-directed wording');
+  }
   const lineCount = text.split(/\r?\n/).length;
   if (lineCount > 500) problem(skill, `SKILL.md is ${lineCount} lines; maximum is 500`);
+  if (/`[^`\r\n]*\\[^`\r\n]*`/.test(parsed.body)) problem(skill, 'use forward slashes in paths shown in SKILL.md');
 
   const metadataFile = path.join(dir, 'agents', 'openai.yaml');
   if (!fs.existsSync(metadataFile)) {
@@ -105,14 +138,24 @@ for (const skill of skillDirs) {
     const display = yamlQuotedValue(metadata, 'display_name');
     const short = yamlQuotedValue(metadata, 'short_description');
     const prompt = yamlQuotedValue(metadata, 'default_prompt');
+    const implicit = metadata.match(/^\s*allow_implicit_invocation:\s*(true|false)\s*$/m)?.[1];
     if (!display) problem(skill, 'openai.yaml display_name must be a quoted string');
     if (!short || short.length < 25 || short.length > 64) problem(skill, 'short_description must be a quoted 25..64 character string');
-    if (!prompt || !prompt.includes(`$${skill}`)) problem(skill, `default_prompt must mention $${skill}`);
+    if (!prompt || !prompt.startsWith(`Use $${skill} `)) problem(skill, `default_prompt must start with "Use $${skill} "`);
+    if (implicit && !['sultan-help', 'sultan-stats'].includes(skill)) {
+      problem(skill, 'only explicit utility skills may disable implicit invocation');
+    }
   }
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isFile() || entry.name === 'SKILL.md' || !entry.name.endsWith('.md')) continue;
     if (!text.includes(entry.name)) warnings.push(`${skill}: support file is not named in SKILL.md: ${entry.name}`);
+    const supportText = fs.readFileSync(path.join(dir, entry.name), 'utf8');
+    const supportLines = supportText.split(/\r?\n/).length;
+    if (supportLines > 100 && !/^## (?:Contents|Table of contents|Mündəricat)\s*$/mi.test(supportText)) {
+      problem(skill, `${entry.name} is ${supportLines} lines and needs a top-level contents section`);
+    }
+    if (/`[^`\r\n]*\\[^`\r\n]*`/.test(supportText)) problem(skill, `${entry.name} contains a Windows-style path`);
   }
   validateEval(skill, path.join(dir, 'evals', 'evals.json'));
 }

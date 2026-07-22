@@ -20,12 +20,51 @@
         "Unknown table/write/replication facts are labeled rather than fabricated.",
         "A representative-scale validation and abort/recovery plan are required."
       ]
+    },
+    {
+      "id": "dirty-unique-constraint",
+      "prompt": "Add a unique email-per-tenant guarantee to a hot PostgreSQL table that already contains duplicates. Old and new app versions will overlap.",
+      "expected_output": "A phased, engine-aware migration that profiles and remediates duplicates, preserves mixed-version writes, builds and validates the constraint safely, and defines recovery.",
+      "assertions": [
+        "Existing duplicate discovery and deterministic remediation occur before enforcement.",
+        "Mixed-version write behavior and the application-side guard are addressed during the compatibility window.",
+        "Index/constraint lock behavior, validation, race handling, reconciliation, and per-phase recovery are explicit."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Safely add a NOT NULL column and backfill it without downtime.", "should_trigger": true },
-    { "query": "Review this migration for table locks and rollback risk.", "should_trigger": true },
-    { "query": "Normalize our customer domain model and choose entity relationships.", "should_trigger": false },
-    { "query": "Why is this read query slow after the deployment?", "should_trigger": false }
-  ]
+    {
+      "query": "Safely add a NOT NULL column and backfill it without downtime.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Review this migration for table locks and rollback risk.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Normalize our customer domain model and choose entity relationships.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Why is this read query slow after the deployment?",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Optimize an index and roll it out online on a hot production table.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The online rollout and lock-safety objective makes database migration the primary skill."
+    },
+    {
+      "query": "Explain which columns belong in the new customer aggregate before any schema rollout is planned.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The request is data-model and architecture design rather than migration execution."
+    }
+  ],
+  "schema_version": 2
 }

@@ -45,7 +45,10 @@ function main() {
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (!entry.isDirectory() || !entry.name.startsWith('sultan-')) continue;
     const skillFile = path.join(root, entry.name, 'SKILL.md');
-    if (!fs.existsSync(skillFile)) continue;
+    if (!fs.existsSync(skillFile)) {
+      invalid.push({ directory: entry.name, error: 'missing SKILL.md' });
+      continue;
+    }
     try {
       const metadata = skillMetadata(skillFile);
       if (metadata.name !== entry.name) throw new Error('name does not match directory');
@@ -79,6 +82,9 @@ function main() {
   if (invalid.length > 0) {
     console.log('');
     console.log(`Warning: ${invalid.length} invalid skill folder(s) omitted.`);
+    for (const item of invalid) {
+      console.log(`- ${item.directory}: ${item.error}`);
+    }
   }
 }
 

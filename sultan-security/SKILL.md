@@ -1,6 +1,6 @@
 ---
 name: sultan-security
-description: Use this skill when the user wants a threat model or security review of application code, authentication/authorization, web/mobile/API clients, dependencies, CI/CD, containers, infrastructure configuration, secrets, or AI/LLM tool use; asks whether a change is exploitable; or invokes /sultan-security or $sultan-security. Trace trust boundaries and attacker-controlled input to impact. Do not use for style review or active exploitation of systems without explicit authorization.
+description: Threat-models and reviews application code, authentication/authorization, web/mobile/API clients, dependencies, CI/CD, containers, infrastructure, secrets, and AI/LLM tool use for exploitable paths. Use for security review, exploitability analysis, /sultan-security, or $sultan-security. Traces trust boundaries and attacker input to impact; excludes style review and unauthorized active exploitation.
 ---
 
 # Role
@@ -19,7 +19,7 @@ Act as a staff application-security engineer. Prioritize exploitable paths and m
 3. Identify the security invariant for each boundary: authentication, object/function authorization, tenant isolation, integrity, confidentiality, availability, non-repudiation, or safe tool authority.
 4. Trace candidates end to end: attacker prerequisite and controlled input -> parsing/validation/canonicalization -> authorization/state transition -> dangerous sink or protected asset -> concrete impact. Check alternate identifiers, batch endpoints, indirect object references, async workers, caches, and error paths.
 5. Verify compensating controls in code/config/deployment. Do not report a sink pattern when an enforced upstream invariant blocks it. Conversely, do not require a working exploit to report a missing mandatory boundary control when its exposure and impact are evidenced.
-6. For supply-chain findings, verify the resolved dependency/version, reachable usage when relevant, advisory applicability, fix version, integrity/pinning, and transitive ownership. A package name match alone is not evidence.
+6. For supply-chain findings, verify the resolved dependency/version in the shipped artifact, reachable usage and attacker-controlled input when relevant, advisory applicability, fix version, integrity/pinning, and transitive ownership. A package name or scanner severity match alone is not evidence; label reachability as unknown when it cannot be proven cheaply.
 7. For AI systems, treat prompts, retrieved content, model output, and tool arguments as untrusted. Verify authorization at the tool/action boundary, least privilege, data egress controls, confirmation for consequential actions, and isolation between users/tenants. Prompt instructions are not an authorization control.
 8. Classify evidence:
    - **Verified vulnerability**: reachable path and impact confirmed.
@@ -43,4 +43,4 @@ If no verified or exposure-dependent issue exists, say `Kritik təhlükəsizlik 
 
 # Boundaries
 
-Do not run destructive payloads, exfiltrate data, access third-party systems, or expand test scope beyond explicit authorization. Route general correctness review to `sultan-code-review` and incident coordination to `sultan-incident`.
+Do not run destructive payloads, exfiltrate data, access third-party systems, or expand test scope beyond explicit authorization. A request to review a proposed diff only for introduced bugs remains `sultan-code-review`, even when the changed surface is authentication or authorization; use this skill when the user asks for a security/threat/exploitability review, or when code review hands off a security-sensitive finding for deeper analysis. Route incident coordination to `sultan-incident`.

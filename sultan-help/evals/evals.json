@@ -20,12 +20,52 @@
         "sultan-debug is named only as the post-stabilization supporting route.",
         "No more than one primary and one supporting skill are recommended."
       ]
+    },
+    {
+      "id": "invalid-folder-isolation",
+      "prompt": "List installed Sultan skills from the explicit existing repository-relative root `sultan-help/evals/files/catalog-fixture`. It contains one valid skill, one Sultan folder with malformed frontmatter, one Sultan-prefixed folder missing SKILL.md, and one unrelated directory. Run the discovery script against exactly that root.",
+      "expected_output": "A discovery result that includes only valid Sultan skill metadata, reports invalid folders separately, and never promotes unrelated or malformed content.",
+      "assertions": [
+        "Only sultan-prefixed directories with valid matching name and description metadata are cataloged.",
+        "The malformed Sultan folder is reported as invalid rather than silently treated as installed.",
+        "The Sultan-prefixed folder missing SKILL.md is reported as invalid rather than silently ignored.",
+        "The unrelated directory is ignored and no memorized fallback catalog is printed."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "What Sultan skills are actually installed here?", "should_trigger": true },
-    { "query": "Which Sultan command should handle a production outage?", "should_trigger": true },
-    { "query": "Debug this NullPointerException now.", "should_trigger": false },
-    { "query": "Review this pull request for regressions.", "should_trigger": false }
-  ]
+    {
+      "query": "What Sultan skills are actually installed here?",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Which Sultan command should handle a production outage?",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Debug this NullPointerException now.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Review this pull request for regressions.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "I do not know which Sultan skill fits a migration that also needs a production rollout plan.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The user is explicitly asking for catalog routing rather than asking to execute the migration."
+    },
+    {
+      "query": "Use sultan-db-migration now to review this SQL migration.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The user already selected the execution skill and does not need a routing utility."
+    }
+  ],
+  "schema_version": 2
 }

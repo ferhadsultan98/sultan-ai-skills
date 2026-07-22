@@ -20,12 +20,51 @@
         "Findings describe user impact and a specific layout/content/token fix.",
         "The response does not claim formal accessibility compliance from a screenshot."
       ]
+    },
+    {
+      "id": "destructive-action-recovery",
+      "prompt": "Design bulk deletion for a localized mobile admin app. Some deletes are reversible for 30 days, others are legally irreversible, and offline requests may sync later.",
+      "expected_output": "A state-complete destructive-action design that distinguishes undo from confirmation, handles offline synchronization and conflicts, localizes content, and exposes recovery limits.",
+      "assertions": [
+        "Reversible and irreversible delete classes receive different confirmation, undo, and recovery behavior.",
+        "Selection scope, item counts, permissions, offline queueing, partial failure, conflict, and final status states are specified.",
+        "Localized copy avoids color-only warnings and communicates exact consequences without dark patterns."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Design the onboarding flow, responsive layout, and all empty/error states.", "should_trigger": true },
-    { "query": "Critique this screen's information hierarchy and interaction flow.", "should_trigger": true },
-    { "query": "Implement the React state machine for this already approved design.", "should_trigger": false },
-    { "query": "Perform criterion-level WCAG testing with a screen reader.", "should_trigger": false }
-  ]
+    {
+      "query": "Design the onboarding flow, responsive layout, and all empty/error states.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Critique this screen's information hierarchy and interaction flow.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Implement the React state machine for this already approved design.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Perform criterion-level WCAG testing with a screen reader.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Design the interaction and visual system, then leave an accessibility handoff for implementation.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The primary outcome is product design; accessibility is a design constraint and handoff."
+    },
+    {
+      "query": "Audit the implemented flow against exact WCAG criteria with keyboard and screen-reader evidence.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The request is formal accessibility verification rather than design critique."
+    }
+  ],
+  "schema_version": 2
 }

@@ -1,0 +1,2 @@
+{"message":{"usage":{"input_tokens":100,"output_tokens":20,"cache_creation_input_tokens":{"ephemeral_5m_input_tokens":10},"cache_read_input_tokens":5}}}
+{"usage":{"input_tokens":-3,"output_tokens":2.5,"cache_creation_input_tokens":-1,"cache_read_input_tokens":"7"}}

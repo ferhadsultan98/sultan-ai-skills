@@ -1,6 +1,6 @@
 ---
 name: sultan-crew
-description: Use this skill when the user explicitly asks to delegate, use subagents/parallel agents, save main-context space, or use a Sultan planner, investigator, builder, or reviewer; or when the active agent platform permits delegation and a bounded independent subtask would materially reduce latency or context. Do not use for tightly coupled work, frequent user interaction, or multiple agents editing the same files without isolation.
+description: Routes and coordinates bounded work across Sultan planner, investigator, builder, and reviewer subagents. Use when the user explicitly requests delegation or parallel agents, or when the active platform permits delegation and an independent subtask materially reduces latency or context. Excludes tightly coupled work, frequent user decisions, and overlapping edits without isolation.
 ---
 
 # Purpose
@@ -20,9 +20,9 @@ Choose and coordinate the smallest suitable Sultan subagent while preserving aut
 
 1. Confirm delegation is allowed by the platform/user instructions and that the subtask is concrete, independently useful, and within existing authorization. Delegation never broadens permissions.
 2. Partition by outcome or non-overlapping file ownership. For concurrent edits, use isolated worktrees when the platform supports them; otherwise keep shared-file edits sequential.
-3. Send the minimum sufficient prompt: objective, repository/root, exact scope, constraints, acceptance checks, prohibited actions, and compact output format. Do not leak the expected answer into an independent validation task.
+3. Send the minimum sufficient prompt: objective, repository/root, exact scope, source revision or snapshot, constraints, acceptance checks, prohibited actions, and compact output format. Do not leak the expected answer into an independent validation task.
 4. Prefer parallel agents only for genuinely independent research/review paths. Use the main conversation for shared-context design, iterative work, and quick known-file changes.
-5. On return, verify evidence and inspect actual artifacts/diffs. Subagent completion is not proof of correctness. Resolve conflicting results from source, not by majority vote.
+5. On return, verify evidence and inspect actual artifacts/diffs. Check whether relevant source changed after the delegated snapshot; refresh or discard stale findings. Subagent completion is not proof of correctness. Resolve conflicting results from source, not by majority vote.
 6. Stop spawning when coordination/token cost exceeds the work saved. Synthesize one result for the user and disclose unverified or conflicting parts.
 
 # Platform note

@@ -20,12 +20,51 @@
         "The same correlation/event identity is followed across boundaries.",
         "The proposed fix targets retry/idempotency semantics and includes a failing-before regression case."
       ]
+    },
+    {
+      "id": "observer-effect-race",
+      "prompt": "A concurrency bug disappears whenever verbose logging is enabled. Diagnose it without treating the logging correlation as proof or masking the failure.",
+      "expected_output": "A controlled diagnosis that treats logging as a timing perturbation, preserves evidence, and uses lower-intrusion experiments plus negative controls to prove the race.",
+      "assertions": [
+        "The observer effect is a hypothesis with supporting and contradicting evidence, not the root cause.",
+        "The next experiment changes one timing or synchronization variable and captures the violated invariant.",
+        "The verification includes the original reproducer and a negative control without relying on verbose logging."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "This stack trace started after yesterday's deploy; reproduce and find the root cause.", "should_trigger": true },
-    { "query": "A test flakes only under concurrency—help me prove why.", "should_trigger": true },
-    { "query": "Production is completely down right now and customers cannot pay.", "should_trigger": false },
-    { "query": "Add metrics so we can diagnose unknown failures in the future.", "should_trigger": false }
-  ]
+    {
+      "query": "This stack trace started after yesterday's deploy; reproduce and find the root cause.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "A test flakes only under concurrency—help me prove why.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Production is completely down right now and customers cannot pay.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Add metrics so we can diagnose unknown failures in the future.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Production is stable now; use the preserved trace to prove the code defect that caused yesterday’s outage.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "Active impact is over and the request is now a bounded root-cause investigation."
+    },
+    {
+      "query": "Customers cannot pay right now; coordinate mitigation, ownership, and status updates.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "Live customer impact requires incident coordination before debugging."
+    }
+  ],
+  "schema_version": 2
 }

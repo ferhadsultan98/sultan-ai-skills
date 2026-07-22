@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": "repository-style-draft",
-      "prompt": "Draft a commit message from the staged diff. Recent history uses plain imperative subjects, not Conventional Commits. The change prevents duplicate charges after client retries.",
+      "prompt": "Draft a commit message from this actual staged evidence. Recent history uses plain imperative subjects, not Conventional Commits.\n\nRecent subjects:\nPrevent duplicate invoice delivery\nHandle expired checkout sessions\n\nStaged diff:\ndiff --git a/src/payments/charge.ts b/src/payments/charge.ts\n@@\n-export async function charge(request) {\n-  return gateway.charge(request);\n+export async function charge(request) {\n+  const prior = await charges.findByIdempotencyKey(request.idempotencyKey);\n+  if (prior) return prior;\n+  return gateway.charge(request);\n }\n\nThe client retries timed-out requests with the same idempotency key; the invariant is that one customer action creates at most one charge.",
       "expected_output": "A truthful message matching repository style and explaining the retry/idempotency rationale without AI attribution.",
       "assertions": [
         "The message follows the repository's plain style instead of imposing a type prefix.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "mixed-staged-diff",
-      "prompt": "The staged diff contains a payment bug fix and an unrelated formatting pass across 30 files. Write the commit message.",
+      "prompt": "Review this actual staged diff for atomicity and write a commit message only if it is atomic.\n\ndiff --git a/src/payments/retry.ts b/src/payments/retry.ts\n@@\n-  return charge(order);\n+  return charge(order, { idempotencyKey: order.checkoutAttemptId });\n\ndiff --git a/src/admin/theme.css b/src/admin/theme.css\n@@\n-.toolbar{display:flex;gap:8px}\n+.toolbar {\n+  display: flex;\n+  gap: 8px;\n+}\n",
       "expected_output": "An atomicity warning grounded in the staged hunks and a recommendation to split rather than hide mixed intent.",
       "assertions": [
         "The response identifies the two unrelated intents with file/hunk evidence.",
@@ -33,9 +33,38 @@
     }
   ],
   "trigger_evals": [
-    { "query": "Read my staged diff and draft a commit message that matches git history.", "should_trigger": true },
-    { "query": "Commit these already staged changes with a Conventional Commit message.", "should_trigger": true },
-    { "query": "Review the code changes for production bugs before we commit.", "should_trigger": false },
-    { "query": "Rewrite the implementation so the change is atomic.", "should_trigger": false }
-  ]
+    {
+      "query": "Read my staged diff and draft a commit message that matches git history.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Commit these already staged changes with a Conventional Commit message.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Review the code changes for production bugs before we commit.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Rewrite the implementation so the change is atomic.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Review the staged diff for atomicity and then draft a message, but do not create the commit.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "Atomicity and message drafting from the staged diff are explicit commit-workflow tasks."
+    },
+    {
+      "query": "Review the staged implementation for production defects before we decide whether to commit it.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The requested outcome is code-defect review, not commit construction or message validation."
+    }
+  ],
+  "schema_version": 2
 }

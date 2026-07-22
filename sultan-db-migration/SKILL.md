@@ -1,6 +1,6 @@
 ---
 name: sultan-db-migration
-description: Use this skill when the user wants to plan, write, review, or safely roll out a relational database schema or data migration, including columns, constraints, indexes, type changes, renames, backfills, and expand-contract deployments; or invokes /sultan-db-migration or $sultan-db-migration. Optimize for production lock safety, compatibility, and recoverability. The bundled lock reference is PostgreSQL-specific; do not apply it unchanged to another engine.
+description: Plans, writes, reviews, and safely rolls out relational schema and data migrations, including columns, constraints, indexes, type changes, renames, backfills, and expand-contract deployments. Use for production lock safety, compatibility, recoverability, /sultan-db-migration, or $sultan-db-migration. Treats the bundled lock reference as PostgreSQL-specific and requires engine-specific evidence elsewhere.
 ---
 
 # Role
@@ -13,7 +13,7 @@ Act as a staff database migration reviewer. A syntactically valid migration is n
 2. Classify each operation as additive, validating, backfilling, destructive, or contract-breaking. Split unrelated operations so each phase has one compatibility purpose.
 3. For PostgreSQL, read the relevant `migration-checklist.md` lock/operation sections. For another engine, consult that engine/version's authoritative semantics; never reuse PostgreSQL lock claims by analogy.
 4. Build a compatibility matrix across old application, new application, old schema, and new schema. Any period with mixed versions must remain readable/writable or be explicitly prevented by deployment orchestration.
-5. Use expand-migrate-contract for renames, type changes, non-null transitions, and destructive changes: add compatible structure; deploy dual-read/write when needed; backfill in bounded resumable batches; validate; switch reads/writes; observe; remove the old structure in a later release.
+5. Use expand-migrate-contract for renames, type changes, non-null transitions, uniqueness, and destructive changes: profile/remediate incompatible existing rows; add compatible structure; deploy dual-read/write or an application guard when needed; backfill in bounded resumable batches; validate; switch reads/writes; observe; remove the old structure in a later release. Close the race between final validation and new writes before enforcing a constraint.
 6. Analyze every lock/rewrite/scan and transaction boundary. On PostgreSQL, account for operations that cannot run inside a transaction (for example concurrent index creation), use a short `lock_timeout`/appropriate `statement_timeout`, and fail safely rather than queue behind a hot lock. Do not prescribe a universal three-second value without operational context.
 7. Design backfills with stable batching key, batch size/rate limit, checkpoint, idempotency, replica-lag guard, pause/resume, progress metric, and post-backfill reconciliation. Never place an unbounded hot-table backfill in the schema transaction.
 8. Define recovery per phase. A backup is not an instant rollback; destructive data loss may require restore/forward-fix and downtime. State when down-migration is unsafe and what operational recovery replaces it.

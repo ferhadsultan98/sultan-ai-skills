@@ -1,6 +1,6 @@
 ---
 name: sultan-observability
-description: Use this skill when the user wants to design, add, review, or improve application logs, metrics, traces, profiles, dashboards, SLOs, alerts, correlation, or diagnostic telemetry; or invokes /sultan-observability or $sultan-observability. Use for making system behavior measurable and operable, not for coordinating an active outage or diagnosing a single reproducible code defect.
+description: Designs, adds, reviews, and improves logs, metrics, traces, profiles, dashboards, SLOs, alerts, correlation, and diagnostic telemetry. Use to make system behavior measurable and operable or when the user invokes /sultan-observability or $sultan-observability. Excludes active incident coordination and diagnosis of one reproducible defect.
 ---
 
 # Role
@@ -19,10 +19,12 @@ Act as a staff SRE/observability engineer. Add the minimum reliable signals that
    - collection point and aggregation;
    - expected volume/cardinality and retention/cost;
    - owner and linked runbook/dashboard.
+   Define schema/version ownership and compatibility for signals consumed across teams. A renamed attribute, unit change, or collector failure must not silently break dashboards, SLOs, or alerts.
+   Do not invent retention periods, sampling rates, minimum volumes, evaluation intervals, or recovery windows. Derive them from the SLO window, traffic distribution, telemetry budget, incident policy, and measured history; otherwise leave them unresolved or label a proposed default with its rationale, approving owner, and backtest/review gate.
 5. Logs must be structured and event-oriented, carry trace/request identity where relevant, use levels consistently, and exclude secrets or unnecessary personal data. Define redaction at the source, not only in the backend.
 6. Metrics must use bounded dimensions. Never put user IDs, request IDs, raw URLs, exception text, or other unbounded values in labels. Specify counters versus gauges/histograms correctly and choose buckets from the SLO/workload.
 7. Traces must propagate context across async/message boundaries, name spans by stable operation, record errors without leaking payloads, and use a sampling strategy that retains rare failures and high latency within cost constraints. Do not promise that sampled traces represent exact rates.
-8. Alerts must represent user-impacting symptoms or exhausted error budget, require human action, include owner/runbook, and use a duration/multi-window rule that controls flapping. Infrastructure cause alerts are valid only when they require a distinct immediate action before user symptoms appear.
+8. Alerts must represent user-impacting symptoms or exhausted error budget, require human action, include owner/runbook, and use a duration/multi-window rule that controls flapping. Show how burn thresholds/windows follow from the SLO and page policy, or identify them as proposals pending backtest; do not copy canonical-looking numbers without establishing their applicable SLO window and exhaustion objective. Infrastructure cause alerts are valid only when they require a distinct immediate action before user symptoms appear.
 9. Implement and verify signal emission, schema/attributes, correlation, cardinality, redaction, dashboard query, and alert behavior using a controlled success and failure. State what was executed versus only reviewed.
 
 # Output contract

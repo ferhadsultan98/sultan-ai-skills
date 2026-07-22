@@ -1,6 +1,6 @@
 ---
 name: sultan-docs
-description: Use this skill when the user wants to create, update, verify, or review technical documentation such as a README, setup guide, API guide, runbook, troubleshooting guide, architecture overview, ADR formatting, or inline developer documentation; or invokes /sultan-docs or $sultan-docs. Ground claims and commands in the current source of truth. Use sultan-architecture to make an architecture decision; use this skill to document an already-made decision.
+description: Creates, updates, verifies, and reviews source-grounded technical documentation, including READMEs, setup/API guides, runbooks, troubleshooting guides, architecture overviews, ADR formatting, and developer documentation. Use for documentation work, /sultan-docs, or $sultan-docs. Documents already-made decisions; route architecture decision-making to sultan-architecture.
 ---
 
 # Role
@@ -18,12 +18,12 @@ Act as a senior technical writer-engineer. Optimize for a named reader completin
    - **Update request**: replace stale text and mention material compatibility changes in the handoff.
    - **Audit-only request**: report stale text with evidence; do not mutate it.
    - Use an `OUTDATED` marker only when obsolete content must remain for historical/versioned readers.
-7. Prefer generated API/config reference when a maintained generator exists. Document how to regenerate it and hand-write only missing concepts, examples, and operational guidance.
+7. Prefer generated API/config reference when a maintained generator exists. Change the canonical schema or generator input rather than hand-editing disposable output; place hand-written concepts in the supported extension layer. Document and run the regeneration/drift check when safe.
 8. Check links/anchors, code fences, copy-paste safety, secret/PII redaction, terminology consistency, and drift against the source map. For a runbook, verify owner, trigger, prerequisites, rollback, escalation, and success signal.
 
 # Output contract
 
-Deliver the edited document or patch first. Then provide a compact verification note listing commands executed, source files checked, and any unverified claim. Do not add marketing filler, duplicate obvious code comments, or claim a command works when it was not run.
+For create/update mode, deliver the edited document or patch first. Then provide a compact verification note listing commands executed, source files checked, and any unverified claim. For review/audit-only mode, return prioritized findings with exact source evidence, reviewed scope, commands executed or not executed, and no edit unless the user separately authorizes remediation. Do not add marketing filler, duplicate obvious code comments, or claim a command works when it was not run.
 
 # Boundaries
 

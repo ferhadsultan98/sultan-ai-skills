@@ -20,12 +20,51 @@
         "The response distinguishes an introduced compatibility defect from pre-existing issues.",
         "Unrun tests or unreviewed scope are disclosed."
       ]
+    },
+    {
+      "id": "generated-and-config-diff",
+      "prompt": "Review a PR that changes source code, a generated OpenAPI client, and deployment config. The generator was not run in CI and the config changes a timeout default.",
+      "expected_output": "A risk-ranked review that traces generated artifacts and operational configuration to observable compatibility or runtime defects without reporting noise.",
+      "assertions": [
+        "Generated output is compared with its source/generator contract instead of reviewed as unrelated handwritten code.",
+        "The timeout change is traced to affected environments and behavior before any finding is raised.",
+        "Skipped generated volume, commands not run, and any medium-confidence verification item are disclosed precisely."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Review my branch against main for regressions before I open a PR.", "should_trigger": true },
-    { "query": "Can you audit this diff for bugs and breaking API behavior?", "should_trigger": true },
-    { "query": "Implement the new invoice endpoint from this specification.", "should_trigger": false },
-    { "query": "Reformat these files and rename variables to match my taste.", "should_trigger": false }
-  ]
+    {
+      "query": "Review my branch against main for regressions before I open a PR.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Can you audit this diff for bugs and breaking API behavior?",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Implement the new invoice endpoint from this specification.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Reformat these files and rename variables to match my taste.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Review this authentication diff for correctness and exploitable authorization regressions.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "A change-focused defect review remains primary even though security is one risk category."
+    },
+    {
+      "query": "Threat-model the entire authentication architecture, including trust boundaries outside this diff.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The task is a broad security threat model rather than review of changed behavior."
+    }
+  ],
+  "schema_version": 2
 }

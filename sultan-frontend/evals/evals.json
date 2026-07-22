@@ -20,12 +20,51 @@
         "The exact out-of-order response sequence and user impact are described.",
         "Verification covers loading, error, empty, and newest-query-wins behavior."
       ]
+    },
+    {
+      "id": "optimistic-mutation-recovery",
+      "prompt": "Implement optimistic quantity updates in the cart. Requests can fail or finish out of order, and duplicate clicks must not create duplicate orders.",
+      "expected_output": "A repository-aligned optimistic state design with authoritative server reconciliation, ordering identity, rollback, complete user states, and duplicate-submission protection.",
+      "assertions": [
+        "Optimistic state is separated from authoritative server state and reconciled by mutation identity or version.",
+        "Failure, superseded response, retry, disabled/submitting, and rollback behavior are explicit.",
+        "Verification covers out-of-order responses and duplicate activation without claiming API idempotency unless the contract provides it."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Implement this form component with correct async and error states.", "should_trigger": true },
-    { "query": "Review our hydration mismatch and client/server boundary.", "should_trigger": true },
-    { "query": "Choose a premium color palette and typography direction for the landing page.", "should_trigger": false },
-    { "query": "Perform a full WCAG 2.2 screen-reader audit of this checkout.", "should_trigger": false }
-  ]
+    {
+      "query": "Implement this form component with correct async and error states.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Review our hydration mismatch and client/server boundary.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Choose a premium color palette and typography direction for the landing page.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Perform a full WCAG 2.2 screen-reader audit of this checkout.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Implement this approved responsive design and preserve all loading, error, focus, and retry states.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The visual direction is already approved and the request is code-level frontend behavior."
+    },
+    {
+      "query": "Redesign the checkout hierarchy and decide which information users should see first.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The task is product and interaction design before implementation."
+    }
+  ],
+  "schema_version": 2
 }

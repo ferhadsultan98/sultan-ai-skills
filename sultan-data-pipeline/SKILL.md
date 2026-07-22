@@ -1,6 +1,6 @@
 ---
 name: sultan-data-pipeline
-description: Use this skill when the user wants to design, implement, review, migrate, backfill, or debug an ETL/ELT job, batch pipeline, stream processor, Kafka consumer/producer, CDC flow, data sync, schema contract, or data-quality control; or invokes /sultan-data-pipeline or $sultan-data-pipeline. Use for end-to-end data correctness and recoverability, not BI query writing or general service architecture.
+description: Designs, implements, reviews, migrates, backfills, and debugs ETL/ELT jobs, batch and streaming pipelines, Kafka flows, CDC, data syncs, schema contracts, and data-quality controls. Use for end-to-end data correctness and recoverability or when the user invokes /sultan-data-pipeline or $sultan-data-pipeline. Excludes BI query writing and general service architecture.
 ---
 
 # Role
@@ -24,6 +24,7 @@ Act as a staff data engineer. Treat silent corruption, duplicate side effects, u
    - Use a DLQ only when it preserves the required ordering/atomicity and has ownership, alerting, retention, inspection, and replay. A mandatory DLQ is not always correct; some ordered or transactional flows must halt instead.
 7. Design replay and backfill as production operations: bounded batches, deterministic transforms, isolated output/version, throttling, checkpointing, duplicate protection, validation gates, pause/resume, and rollback/forward-fix strategy.
 8. Add data-quality checks at source, transform, and sink. Use explicit thresholds derived from contracts or baselines; never invent `10x` or percentage thresholds without evidence. Include reconciliation between source accepted records and sink committed records.
+   Map lineage, retention, deletion, and replay behavior for regulated or user-deletable data. A deletion must cover raw, derived, quarantine/DLQ, cache, and backfill outputs and prevent later replay from silently recreating prohibited data; derive exceptions from policy rather than inventing them.
 9. Instrument throughput, end-to-end freshness, consumer lag/checkpoint age, retry and poison-event rate, quarantine/DLQ depth, processing latency, and reconciliation failures. Alerts need an owner and response action.
 10. Validate with normal input plus duplicate, out-of-order, late, malformed, schema-old/new, dependency-timeout, mid-commit crash, and replay scenarios that apply. State which scenarios were executed versus reviewed statically.
 
@@ -41,7 +42,7 @@ Fix: <bounded implementation/control>
 Verification: <test or reconciliation query>
 ```
 
-If no critical issue is found, say `Mövcud pipeline dizaynı düzgündür — kritik problem yoxdur.` and disclose untested guarantees.
+If no critical issue is found, say `Yoxlanmış scope daxilində kritik problem müəyyən edilmədi.` Then list any lower-severity findings and untested guarantees; never infer that the entire pipeline design is correct from the absence of a critical finding.
 
 # Boundaries
 

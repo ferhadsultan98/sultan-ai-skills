@@ -1,5 +1,12 @@
 # Refactor Patterns Reference
 
+## Contents
+
+- Extract, inline, and explanatory-variable transformations
+- Parameter objects and named constants
+- Conditional polymorphism and ownership moves
+- Strangler evolution and refactoring anti-patterns
+
 A refactor is a behavior-preserving structural change. Every pattern below comes with its risk level, minimum safety net requirement, and rollback strategy. Apply the smallest pattern that solves the problem — never use a larger-scope pattern when a smaller one is sufficient.
 
 ---

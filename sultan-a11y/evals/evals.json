@@ -20,12 +20,51 @@
         "The response does not mislabel 2.4.13 Focus Appearance as AA.",
         "The response avoids a universal legal-compliance conclusion."
       ]
+    },
+    {
+      "id": "automation-does-not-prove-flow",
+      "prompt": "Axe reports zero violations on our checkout dialog. Decide what this proves and whether we can claim WCAG 2.2 AA compliance without keyboard, zoom, and screen-reader runs.",
+      "expected_output": "A bounded evidence assessment that credits the automated result without treating it as proof of interaction behavior or full conformance.",
+      "assertions": [
+        "The clean automated scan is recorded as tool-specific evidence rather than ignored.",
+        "Keyboard, focus, zoom/reflow, dynamic state, and assistive-technology checks remain explicitly unverified.",
+        "The response refuses a full-compliance claim and provides an exact manual/runtime verification plan."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Can you keyboard-test this signup flow and check its screen-reader labels?", "should_trigger": true },
-    { "query": "The text is #777 on #fff; calculate whether it passes WCAG AA.", "should_trigger": true },
-    { "query": "Make this dashboard feel more premium and improve the visual hierarchy.", "should_trigger": false },
-    { "query": "Fix the React query cache so the component stops showing stale data.", "should_trigger": false }
-  ]
+    {
+      "query": "Can you keyboard-test this signup flow and check its screen-reader labels?",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "The text is #777 on #fff; calculate whether it passes WCAG AA.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Make this dashboard feel more premium and improve the visual hierarchy.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Fix the React query cache so the component stops showing stale data.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Redesign this form and explicitly verify keyboard focus, errors, contrast, and screen-reader names.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The request combines design with an explicit criterion-level accessibility verification objective."
+    },
+    {
+      "query": "Make this form easier to scan and give the primary action stronger visual emphasis.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The request is visual hierarchy work with no accessibility or conformance objective."
+    }
+  ],
+  "schema_version": 2
 }

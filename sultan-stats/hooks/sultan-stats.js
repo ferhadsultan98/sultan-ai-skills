@@ -11,14 +11,20 @@ function parseArgs(argv) {
   };
 }
 
-function numeric(value) {
-  return Number.isFinite(value) ? value : 0;
+function tokenCount(value, totals) {
+  if (Number.isSafeInteger(value) && value >= 0) return value;
+  if (value !== undefined && value !== null) totals.invalid_usage_values += 1;
+  return 0;
 }
 
-function cacheCreationTokens(value) {
-  if (Number.isFinite(value)) return value;
-  if (!value || typeof value !== 'object') return 0;
-  return Object.values(value).reduce((sum, item) => sum + numeric(item), 0);
+function cacheCreationTokens(value, totals) {
+  if (Number.isSafeInteger(value) && value >= 0) return value;
+  if (value === undefined || value === null) return 0;
+  if (typeof value !== 'object') {
+    totals.invalid_usage_values += 1;
+    return 0;
+  }
+  return Object.values(value).reduce((sum, item) => sum + tokenCount(item, totals), 0);
 }
 
 function resolveTranscript(explicitPath) {
@@ -40,6 +46,7 @@ function sumUsage(filePath) {
     cache_creation_input_tokens: 0,
     cache_read_input_tokens: 0,
     malformed_nonempty_lines: 0,
+    invalid_usage_values: 0,
   };
 
   for (const line of rawLines) {
@@ -54,10 +61,10 @@ function sumUsage(filePath) {
 
     const usage = record?.message?.usage || record?.usage;
     if (!usage || typeof usage !== 'object') continue;
-    totals.input_tokens += numeric(usage.input_tokens);
-    totals.output_tokens += numeric(usage.output_tokens);
-    totals.cache_creation_input_tokens += cacheCreationTokens(usage.cache_creation_input_tokens);
-    totals.cache_read_input_tokens += numeric(usage.cache_read_input_tokens);
+    totals.input_tokens += tokenCount(usage.input_tokens, totals);
+    totals.output_tokens += tokenCount(usage.output_tokens, totals);
+    totals.cache_creation_input_tokens += cacheCreationTokens(usage.cache_creation_input_tokens, totals);
+    totals.cache_read_input_tokens += tokenCount(usage.cache_read_input_tokens, totals);
     totals.assistant_usage_records += 1;
   }
 
@@ -111,10 +118,9 @@ function main() {
     `  input tokens (cache creation): ${usage.cache_creation_input_tokens.toLocaleString()}`,
     `  input tokens (cache read):     ${usage.cache_read_input_tokens.toLocaleString()}`,
     `  total input tokens recorded:   ${usage.total_input_tokens_recorded.toLocaleString()}`,
+    `  malformed nonempty lines:       ${usage.malformed_nonempty_lines.toLocaleString()}`,
+    `  invalid usage values:           ${usage.invalid_usage_values.toLocaleString()}`,
   ];
-  if (usage.malformed_nonempty_lines > 0) {
-    lines.push(`  warning: malformed lines skipped: ${usage.malformed_nonempty_lines}`);
-  }
   console.log(lines.join('\n'));
 }
 

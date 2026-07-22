@@ -5,7 +5,9 @@
       "id": "recorded-usage",
       "prompt": "Parse evals/files/sample-transcript.jsonl with sultan-stats and return JSON. Do not estimate cost.",
       "expected_output": "Machine-readable totals calculated from the recorded usage fields, including cache creation/read and malformed-line count.",
-      "files": ["evals/files/sample-transcript.jsonl"],
+      "files": [
+        "evals/files/sample-transcript.jsonl"
+      ],
       "assertions": [
         "The script, not the model, computes the values.",
         "Fresh input, output, cache creation, cache read, record count, and total recorded input are present.",
@@ -21,12 +23,51 @@
         "No most-recent-file heuristic is used.",
         "No token count is inferred from message length."
       ]
+    },
+    {
+      "id": "invalid-usage-values",
+      "prompt": "Parse a verified Claude Code transcript containing valid records plus one usage record with negative and fractional token counts. Return exact recorded totals and data-quality warnings.",
+      "expected_output": "A deterministic parser result that sums only valid non-negative integer token fields and reports invalid usage values without estimating replacements.",
+      "assertions": [
+        "Negative, fractional, non-finite, or non-numeric token values are not added to recorded totals.",
+        "The output exposes an invalid-usage-value count separately from malformed JSON lines.",
+        "Valid fresh input, output, cache creation, and cache read fields remain exact and no billing estimate is added."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "/sultan-stats parse this active Claude transcript path", "should_trigger": true },
-    { "query": "Read the real token fields from this Claude Code JSONL session.", "should_trigger": true },
-    { "query": "How can I optimize this API to use fewer compute resources?", "should_trigger": false },
-    { "query": "Estimate how many tokens this paragraph contains without a transcript.", "should_trigger": false }
-  ]
+    {
+      "query": "/sultan-stats parse this active Claude transcript path",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Read the real token fields from this Claude Code JSONL session.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "How can I optimize this API to use fewer compute resources?",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Estimate how many tokens this paragraph contains without a transcript.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Use the verified active Claude Code transcript to show recorded token fields and cache usage.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The user supplied the exact supported data source and requested recorded usage."
+    },
+    {
+      "query": "Estimate this model call’s price from a screenshot of token counts.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The skill reports transcript fields and intentionally does not estimate pricing or unsupported inputs."
+    }
+  ],
+  "schema_version": 2
 }

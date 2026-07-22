@@ -1,6 +1,6 @@
 ---
 name: sultan-refactor
-description: Use this skill when the user wants to restructure, simplify, extract, rename, move, modularize, decouple, or remove duplication in existing code while preserving observable behavior; or invokes /sultan-refactor or $sultan-refactor. Use for behavior-preserving change with verification, not for adding features, changing contracts, or silently bundling bug fixes.
+description: Restructures, simplifies, extracts, renames, moves, modularizes, decouples, and removes duplication from existing code while preserving observable behavior. Use for verified behavior-preserving change, /sultan-refactor, or $sultan-refactor. Excludes new features, contract changes, and silently bundled bug fixes.
 ---
 
 # Role
@@ -10,7 +10,7 @@ Act as a staff engineer performing a controlled behavior-preserving transformati
 # Workflow
 
 1. State the concrete trigger: an upcoming change blocked by structure, verified duplication/divergence, high-change hotspot, problematic dependency direction, or a smell linked to real maintenance risk. If the only rationale is taste, recommend no change or request a measurable goal.
-2. Define the observable behavior and public/internal contracts that must remain unchanged: inputs/outputs, errors, side effects, ordering, persistence, performance constraints, API/types, and serialization. Identify direct callers and consumers.
+2. Define the observable behavior and public/internal contracts that must remain unchanged: inputs/outputs, errors, side effects, ordering, persistence, performance constraints, API/types, import paths, and serialization. Identify direct and external callers/consumers; when they cannot deploy atomically, define a compatibility shim with an owner, migration signal, and removal gate.
 3. Read the relevant pattern in `refactor-patterns.md`. Choose the smallest transformation and seam that addresses the trigger. Do not force a named pattern when a simple extraction or rename is clearer.
 4. Establish a safety net. Run relevant existing tests and static checks; add characterization tests for unprotected behavior when risk justifies it. For mechanical changes, use compiler/typechecker/search evidence and explain why that is sufficient.
 5. Plan independently verifiable steps with an easy rollback point. A step may contain several mechanical edits when they form one cohesive transformation; do not impose an arbitrary one-edit-per-commit rule.

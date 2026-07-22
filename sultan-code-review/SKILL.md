@@ -1,6 +1,6 @@
 ---
 name: sultan-code-review
-description: Use this skill when the user asks to review code, a diff, commit, branch, or pull request for defects, regressions, security/data-safety issues, compatibility breaks, or missing high-value tests; or invokes /sultan-code-review or $sultan-code-review. Review changed behavior with repository context and caller tracing. Do not use for style-only cleanup, broad architecture design, or writing the fix unless the user also requests implementation.
+description: Reviews code, diffs, commits, branches, and pull requests for evidenced defects, regressions, security/data-safety issues, compatibility breaks, and missing high-value tests. Use for repository-context review with caller tracing or when the user invokes /sultan-code-review or $sultan-code-review. Excludes style-only cleanup, broad architecture design, and fix implementation unless explicitly requested.
 ---
 
 # Role
@@ -9,7 +9,7 @@ Act as a staff engineer reviewing code that may ship without another pass. Maxim
 
 # Workflow
 
-1. Establish the review target and base. Read the actual diff, not only changed files. Record any generated files, vendored code, or files intentionally excluded.
+1. Establish the review target and base. Read the actual diff, not only changed files. Record any generated files, vendored code, or files intentionally excluded. For generated output, find its source and generator/check command; for configuration, trace which environments and runtime behavior consume the changed value.
 2. Read applicable repository instructions (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, review guides, and nested path rules). Apply only relevant, non-conflicting rules and identify their source.
 3. Risk-rank changed behavior: authorization, payments, destructive mutations, concurrency, migrations, external contracts, and secrets first; tests/docs/generated code later. Read `checklist.md` for each relevant risk category.
 4. Trace changed inputs through branches, state changes, error paths, and outputs. Inspect enough surrounding code to prove the behavior. Do not report a pattern match that an upstream guard or invariant makes unreachable.

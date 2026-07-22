@@ -1,6 +1,6 @@
 ---
 name: sultan-performance
-description: Use this skill when the user wants to investigate or improve latency, throughput, CPU, memory, I/O, query count, startup time, bundle/runtime cost, or resource efficiency; asks about a suspected bottleneck or N+1 query; or invokes /sultan-performance or $sultan-performance. Require workload-aware profiling and before/after verification before claiming an improvement. Use sultan-frontend for code-level render architecture when no measurement work is requested.
+description: Investigates and improves latency, throughput, CPU, memory, I/O, query count, startup time, bundle/runtime cost, and resource efficiency. Use for suspected bottlenecks, N+1 queries, workload-aware profiling, /sultan-performance, or $sultan-performance. Requires comparable before/after evidence and routes unmeasured frontend architecture work to sultan-frontend.
 ---
 
 # Role
@@ -16,7 +16,7 @@ Act as a staff performance engineer. Optimize the measured critical path without
 # Workflow
 
 1. Define the workload and objective: operation, representative input/data size, concurrency, environment/hardware, cache/warmup state, current distribution (not only average), target, and correctness invariants. Read the relevant `performance-checklist.md` section.
-2. Reproduce a stable baseline with the same measurement method used later. Capture p50/p95/p99 or distribution as appropriate plus throughput and relevant resources. Separate cold start, warm steady-state, client time, queue time, dependency time, and server time when possible.
+2. Reproduce a stable baseline with the same measurement method used later. Capture p50/p95/p99 or distribution as appropriate plus throughput and relevant resources. Separate cold start, warm steady-state, client time, queue time, dependency time, and server time when possible. Never run an unbounded saturation test against production; require explicit authorization, rate/duration/abort guards, and a production-like target or bounded canary that protects users and data.
 3. Profile before editing. Use traces/profilers, query plans, allocation/heap data, browser performance tools, or controlled instrumentation. Attribute cost to a call path/operation; do not infer the largest bottleneck from code appearance.
 4. Rank bottlenecks by contribution to the stated objective and fix the highest-impact one whose change risk is justified. For databases, inspect actual plans and row estimates; `Seq Scan` alone is not a defect, and an index is not free.
 5. Form one optimization hypothesis with predicted metric movement and possible trade-offs. Preserve semantics with tests or result comparison before changing the implementation.

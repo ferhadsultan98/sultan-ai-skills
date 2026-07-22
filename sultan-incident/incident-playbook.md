@@ -1,81 +1,87 @@
 # Incident Playbook
 
+## Contents
+
+- Organization-defined severity and escalation
+- Reversible mitigation decision cards
+- Internal/external communication templates
+- Blameless post-incident review
+- False-recovery checks
+
 ## Severity Classification
 
-| Severity | Definition | Response time | Wake people up? |
-|---|---|---|---|
-| SEV-1 | Total service outage, data loss, security breach, payment failure | Immediate | Yes, 24/7 |
-| SEV-2 | Partial outage >5min, >10% users affected, major feature broken | <15 min | Yes, 24/7 |
-| SEV-3 | Minor degradation, <5% users, workaround exists | <4 hours | Business hours only |
-| SEV-4 | Cosmetic issue, single-user report, no data impact | Next sprint | No |
+Use the organization's severity policy, paging rules, and regulatory process. Do not replace them with universal percentages or response-time promises. Record the evidence used for each dimension:
+
+| Dimension | Evidence to capture |
+|---|---|
+| User impact | Blocked/degraded journey, affected count or percentage, geography/tenant scope |
+| Data/security/safety | Loss, corruption, exposure, integrity risk, or credible suspected compromise |
+| Duration and trajectory | Start/detection time, current duration, stable/growing/recovering |
+| Workaround | Availability, safety, capacity, and discoverability of the workaround |
+| Contractual impact | Applicable SLA/SLO, notification, or compliance requirement from policy |
+| Operational response | Required page/escalation, roles, and communication cadence from policy |
 
 ---
 
-## Mitigation Options (fastest to slowest — try in order)
+## Mitigation Options
 
-### 1. Rollback Last Deploy (2–5 min)
-**When**: A recent deploy (within ~2 hours) correlates with when the issue started.
-**Risk**: Low — reverting to a known-good version.
-**How**:
-```bash
-# Most CI/CD platforms:
-git revert HEAD --no-edit && git push
-# Or trigger the previous build in your CD pipeline
-# Or Kubernetes: kubectl rollout undo deployment/<name>
-```
-**Verify**: Check metrics 2–3 minutes after rollback. If not recovering, the deploy may not be the cause — proceed to next option.
+Compare options by expected user impact, reversibility, evidence, blast radius, time-to-signal, and abort condition. Do not apply them in a universal order.
 
-### 2. Feature Flag Off (1–2 min)
+### 1. Roll Back a Deployment
+**When**: A recent deploy correlates with the impact and the previous version is compatible with current schema, data, messages, flags, and dependencies.
+**Risk**: Can be high after destructive migrations, irreversible writes, protocol changes, or dependency upgrades. Correlation alone does not establish cause.
+**How**: Use the established deployment rollback procedure with the required authorization and review. Record target version, actor, expected recovery signal, and abort condition.
+**Verify**: Observe representative user and system signals against baseline for a justified window. If impact persists, reassess the hypothesis instead of repeatedly rolling back.
+
+### 2. Disable a Feature
 **When**: The failing behavior is behind a feature flag that can be toggled.
-**Risk**: Minimal — doesn't change code, only configuration.
+**Risk**: Configuration propagation may be partial; disabling the feature may strand in-flight work or violate a dependent workflow.
 **How**: Toggle off in LaunchDarkly, Flipt, or your feature flag system.
 **Verify**: Confirm the flag is off across all instances (check flag state in the dashboard + spot-check in logs).
 
-### 3. Scale Out (3–5 min)
+### 3. Add Capacity
 **When**: Latency is high, CPU/memory is saturated, but the service is functionally correct.
-**Risk**: Low — adds capacity, doesn't change behavior.
+**Risk**: Can amplify pressure on databases/dependencies or hide a leak until a larger failure.
 **How**: Increase replica count, trigger auto-scaling, or temporarily raise HPA max.
 **Verify**: Watch CPU/memory normalize, then watch P95 latency recover.
 
-### 4. Circuit Breaker / Degraded Mode (5–10 min)
+### 4. Enable Circuit Breaker or Degraded Mode
 **When**: A specific downstream dependency (external API, DB, cache) is failing and causing cascading failures upstream.
 **Risk**: Medium — you're disabling functionality, not fixing the root cause. Users will see degraded experience.
 **How**: Enable the circuit breaker for the failing dependency (if implemented), or deploy a temporary fallback (empty cache, cached stale response, "service unavailable" for the specific feature).
 **Verify**: Confirm the upstream service has stopped cascading the error. Monitor the downstream dependency separately.
 
-### 5. Traffic Shift (5–10 min)
+### 5. Shift Traffic
 **When**: One deployment environment or region is healthy, the other is not.
 **Risk**: Low-medium — all traffic goes to one region, which may not handle the full load.
 **How**: Update the load balancer weights, shift traffic away from the failing region/AZ.
 **Verify**: Confirm the healthy region is handling the traffic increase without its own latency spike.
 
-### 6. Database Connection / Query Kill (5–10 min)
+### 6. Terminate a Verified Database Blocker
 **When**: A long-running query or connection pool exhaustion is blocking all other queries.
-**Risk**: Medium — killing a query may leave partial state, but blocking state is usually worse.
-**How**:
+**Risk**: High when the session owns an open transaction, migration, backfill, or business-critical write. Termination can trigger rollback load or leave external side effects inconsistent.
+**How**: First identify the exact session and transaction with a read-only query. Terminate only the verified PID under the database runbook and explicit operational authorization.
 ```sql
--- PostgreSQL: find and kill blocking queries
+-- PostgreSQL: inspect candidate sessions; this does not prove which PID is safe to terminate
 SELECT pid, query, state, wait_event, now() - query_start as duration
 FROM pg_stat_activity
 WHERE state != 'idle' AND query_start < now() - interval '30 seconds'
 ORDER BY duration DESC;
-
-SELECT pg_terminate_backend(<pid>); -- terminate specific query
 ```
-**Verify**: Check `pg_stat_activity` — blocking queries should clear, new queries should complete.
+**Verify**: Confirm the lock/blocking chain clears, the transaction outcome is understood, new queries complete, and replicas/dependencies remain healthy.
 
 ---
 
 ## Communication Templates
 
-### Initial Acknowledgment (post within 5 min of paging)
+### Initial Acknowledgment
 ```
 [INCIDENT SEV-X] <brief description>
 Status: Investigating
 Started: <HH:MM UTC>
 Impacted: <what is broken / who is affected>
 On-call: @<name>
-Next update: in 15 min or when status changes
+Next update: <HH:MM UTC, selected from the severity policy>
 ```
 
 ### Mitigation Announcement
@@ -85,7 +91,7 @@ Status: Mitigated (monitoring)
 Mitigation: <what was done, e.g. "rolled back payments-service to v2.3.0">
 Impact duration: <started> → <mitigated> (~N minutes)
 Root cause: Under investigation
-Next update: Postmortem within 24h
+Next update: <HH:MM UTC or policy-defined review milestone>
 ```
 
 ### Resolution Announcement

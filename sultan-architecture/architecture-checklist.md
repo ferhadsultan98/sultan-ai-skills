@@ -1,5 +1,12 @@
 # Architecture Checklist
 
+## Contents
+
+- Decision prerequisites and measurable drivers
+- Premature microservices, distributed-monolith, caching, and event-driven failure modes
+- Technology selection and C4 view guidance
+- Monolith-first default and exception evidence
+
 ## Before Any Architectural Change
 
 Ask these questions before proceeding with any architectural change. If you can't answer them, find out before proposing anything:

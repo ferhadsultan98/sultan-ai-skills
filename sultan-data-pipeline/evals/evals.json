@@ -20,12 +20,61 @@
         "The response evaluates halt/quarantine/remediation rather than mandating skip-and-DLQ.",
         "Ownership, alerting, replay, and recovery are defined for the chosen approach."
       ]
+    },
+    {
+      "id": "erasure-versus-replay",
+      "prompt": "Our event lake retains seven years for replay, but a verified deletion request must remove one customer across raw, derived, quarantine, and backfill outputs. Design the control.",
+      "expected_output": "An end-to-end deletion and replay design that maps lineage, retention, tombstones or suppression, derived-state cleanup, verification, and future reprocessing behavior.",
+      "assertions": [
+        "Raw, transformed, sink, cache, quarantine/DLQ, backup, and replay surfaces are included in the lineage scope.",
+        "Future replay cannot silently recreate deleted customer data from an older retained source.",
+        "The plan defines authorization, audit evidence, reconciliation, exceptions, and failure recovery without inventing policy."
+      ]
+    },
+    {
+      "id": "no-critical-scope-qualification",
+      "prompt": "Review this pipeline summary. You found no critical issue in the provided happy-path design, but retry behavior and replay guarantees were not tested. Give the conclusion.",
+      "expected_output": "A scope-qualified no-critical-finding conclusion that keeps untested guarantees and any lower-severity risks visible.",
+      "assertions": [
+        "The response says no critical issue was identified only in the reviewed scope.",
+        "It does not claim the entire pipeline design is correct.",
+        "Untested retry and replay guarantees remain explicit."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Design idempotency, schema evolution, and replay for this CDC pipeline.", "should_trigger": true },
-    { "query": "Our daily ETL silently drops late records; help me debug and backfill it.", "should_trigger": true },
-    { "query": "Write a dashboard SQL query that calculates monthly revenue.", "should_trigger": false },
-    { "query": "Should the whole company move from a monolith to event-driven microservices?", "should_trigger": false }
-  ]
+    {
+      "query": "Design idempotency, schema evolution, and replay for this CDC pipeline.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Our daily ETL silently drops late records; help me debug and backfill it.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Write a dashboard SQL query that calculates monthly revenue.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Should the whole company move from a monolith to event-driven microservices?",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Backfill this warehouse table and prove source-to-sink reconciliation without duplicate side effects.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The task is an operational data-pipeline backfill with end-to-end correctness guarantees."
+    },
+    {
+      "query": "Choose whether our product should use one database or split into services and event streams.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The task is a cross-system architecture decision rather than a concrete pipeline workflow."
+    }
+  ],
+  "schema_version": 2
 }

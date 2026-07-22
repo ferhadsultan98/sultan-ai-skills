@@ -1,5 +1,12 @@
 # Observability Checklist
 
+## Contents
+
+- Structured logging, levels, privacy, and redaction
+- RED/USE metrics, naming, dimensions, and cardinality
+- Distributed tracing, context propagation, and sampling
+- Alert quality, SLO alignment, and correlation
+
 ## Logging
 
 ### Structure

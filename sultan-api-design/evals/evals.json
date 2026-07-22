@@ -20,12 +20,51 @@
         "Terminal and non-terminal operation states are specified.",
         "Polling/backoff, cancellation, file expiry, and retry semantics are covered."
       ]
+    },
+    {
+      "id": "lost-update-precondition",
+      "prompt": "Design an update contract for shared documents where two clients may edit the same version and silent last-write-wins is unacceptable. Include retry and conflict behavior.",
+      "expected_output": "A client-visible optimistic concurrency contract using version or validator preconditions with deterministic conflict and retry semantics.",
+      "assertions": [
+        "The contract identifies the resource version or ETag supplied and checked by the client.",
+        "A stale write returns a defined conflict or precondition response without silently overwriting newer state.",
+        "Examples cover a successful update, stale precondition, client refresh, and safe retry."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Please define pagination and error responses for our new orders endpoint.", "should_trigger": true },
-    { "query": "Is this PATCH contract safely retryable by clients?", "should_trigger": true },
-    { "query": "Optimize the SQL inside this existing endpoint; its contract must not change.", "should_trigger": false },
-    { "query": "Write the migration that adds payment_status to PostgreSQL.", "should_trigger": false }
-  ]
+    {
+      "query": "Please define pagination and error responses for our new orders endpoint.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Is this PATCH contract safely retryable by clients?",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Optimize the SQL inside this existing endpoint; its contract must not change.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Write the migration that adds payment_status to PostgreSQL.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Implement a new orders endpoint and first define its public errors, pagination, and retry semantics.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The request includes implementation but materially requires a client-visible API contract first."
+    },
+    {
+      "query": "Keep the endpoint contract unchanged and replace the ORM query with a faster join.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The requested work is handler performance with an explicitly unchanged client contract."
+    }
+  ],
+  "schema_version": 2
 }

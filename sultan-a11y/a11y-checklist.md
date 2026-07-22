@@ -1,5 +1,12 @@
 # Accessibility Checklist — WCAG 2.2 AA
 
+## Contents
+
+- Non-text content, structure, sensory cues, contrast, resize, and reflow
+- Keyboard operation, traps, focus order, visibility, and obscuration
+- Name/role/value, status messages, touch targets, and mobile screen readers
+- Evidence-based priority ordering
+
 Walk every category against the component/screen in scope. "Looks fine" is not a check — each item requires a specific verification action.
 
 ---

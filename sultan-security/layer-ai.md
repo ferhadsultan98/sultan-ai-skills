@@ -1,5 +1,13 @@
 # Layer: AI / LLM Security
 
+## Contents
+
+- Direct and indirect prompt injection
+- Memorization and sensitive-data extraction
+- Tool/function authorization and model-output handling
+- Context leakage and resource-exhaustion controls
+- Evidence-based priority ordering
+
 Apply this layer when the codebase includes any of:
 - An LLM/AI API call (OpenAI, Anthropic, Gemini, local model)
 - A prompt assembly function (building prompts from user input, database values, or external data)

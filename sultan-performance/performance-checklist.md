@@ -1,5 +1,13 @@
 # Performance Checklist
 
+## Contents
+
+- Representative baselines and measurement tools
+- Backend, query-plan, cache, and result-set bottlenecks
+- Database locks, pools, and statistics
+- Frontend Core Web Vitals and bundle cost
+- Comparable before/after reporting
+
 ## Step 1 — Get a Real Measurement First
 
 For Optimize mode, do not change code before a representative baseline. In static Triage mode, the categories below may identify candidates, but label every candidate unmeasured and name the profiler/benchmark needed.

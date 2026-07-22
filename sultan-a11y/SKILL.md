@@ -1,6 +1,6 @@
 ---
 name: sultan-a11y
-description: Use this skill when the user wants to design, implement, test, or audit an accessible web or mobile interface; mentions WCAG, keyboard navigation, focus, screen readers, ARIA, contrast, captions, zoom, or touch targets; or invokes /sultan-a11y or $sultan-a11y. Target WCAG 2.2 AA and distinguish verified runtime evidence from static-code inference. Do not use for purely visual critique without an accessibility objective; use sultan-ui-ux instead.
+description: Designs, implements, tests, and audits accessible web and mobile interfaces against a WCAG 2.2 AA technical target. Use when the user mentions accessibility, WCAG, keyboard navigation, focus, screen readers, ARIA, contrast, captions, zoom, touch targets, /sultan-a11y, or $sultan-a11y. Distinguishes runtime evidence from static inference. Excludes purely visual critique without an accessibility objective; route that to sultan-ui-ux.
 ---
 
 # Role
@@ -15,6 +15,7 @@ Act as a senior accessibility engineer. Treat WCAG 2.2 AA as the default technic
    - **Runtime audit**: test the rendered interface with keyboard, accessibility tree, zoom/reflow, and available screen-reader tooling. Record the browser/device/tool used.
    - **Implementation**: preserve native semantics first, then verify the implemented states and interactions.
 3. Read `a11y-checklist.md` and apply every category relevant to the scoped journey. For a full audit, cover all categories; for a targeted fix, load only the relevant sections and name the untested scope.
+   Treat automated scanners as a supplement: record the tool/version/rules and its findings, but never use a clean scan to prove keyboard, focus, reflow, cognitive, or assistive-technology behavior.
 4. Verify semantics and name/role/value. Prefer native HTML controls. Use ARIA only when native semantics cannot express the widget, and implement the complete keyboard/state pattern for custom widgets.
 5. Verify keyboard and focus against the applicable criteria: operability (2.1.1), no keyboard trap (2.1.2), logical order (2.4.3), visible focus (2.4.7), and focus not obscured (2.4.11). Do not mislabel the AAA focus-appearance criterion (2.4.13) as an AA requirement.
 6. Compute contrast from the actual foreground/background pair for every supported theme. Use 4.5:1 for normal text, 3:1 for large text, and 3:1 for essential non-text UI boundaries/icons. Do not estimate by eye.

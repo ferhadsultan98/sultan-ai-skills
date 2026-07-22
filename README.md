@@ -9,7 +9,7 @@ Same requests, real-code-verified output. Brain already big. Now it proves it.
 
 [See it](#before--after) · [Install](#install) · [The 20 skills](#the-20-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Quality gates](#quality-gates) · [Verification log](#real-world-verification-log)
 
-Sultan Skills is a set of senior/staff-level Claude Code skills — one per engineering discipline (code review, debugging, testing, UI/UX, security, migrations, and more). Install once. Claude stops giving generic advice and starts running a fixed, senior-engineer flow per discipline: trace before claiming, measure before optimizing, verify before shipping — the same discipline a staff engineer applies whether or not someone's watching.
+Sultan Skills is a set of senior/staff-level Agent Skills — one per engineering discipline (code review, debugging, testing, UI/UX, security, migrations, and more). The core `sultan-*` folders follow the portable Agent Skills structure; the bundled installers and four Crew agent definitions currently target Claude Code, while `agents/openai.yaml` carries Codex/OpenAI UI metadata. Each discipline enforces the same core behavior: trace before claiming, measure before optimizing, and verify before shipping.
 
 ## Before / After
 
@@ -89,17 +89,20 @@ A subagent's tool result gets injected into the main thread's context verbatim �
 Every skill includes:
 
 - `agents/openai.yaml` with a human-facing name, concise description, and `$skill-name` default prompt.
-- `evals/evals.json` with at least two realistic output-quality cases, objective assertions, and four trigger/near-miss cases.
-- A frontmatter/body validator that checks names, trigger-description limits, metadata, progressive-disclosure size, eval structure, and support-file references.
+- `evals/evals.json` schema v2 with at least three realistic output-quality cases, objective assertions, and six positive/negative/ambiguous trigger cases.
+- A strict validator that checks third-person discovery descriptions, metadata, progressive-disclosure size, long-reference contents maps, cross-platform paths, support-file references, and eval quality.
+- A security audit that inventories executable content and rejects embedded credentials or symbolic-link escapes while surfacing network, destructive-command, and parent-path patterns for review.
+- A cross-skill routing corpus that covers every primary skill and records supporting and explicitly excluded neighbors for coexistence testing.
 
 Run the full dependency-free validation suite:
 
 ```bash
 node scripts/validate-skills.js .
+node scripts/audit-skills.js .
 node scripts/test-skills.js .
 ```
 
-The first command validates structure, metadata, references, and eval schemas for all 20 skills. The second also executes the dynamic help catalog, the stats transcript fixture, and installer syntax checks. Fresh-context scenario results and iteration history are recorded in `evals/forward-tests.json`.
+The first command validates structure, metadata, references, and eval schemas for all 20 skills. The audit performs the static security review. The full suite also validates routing coexistence, executes the dynamic help catalog, runs valid and invalid stats-transcript fixtures, and checks both installer syntaxes. Fresh-context scenario results and iteration history are recorded in `evals/forward-tests.json`.
 
 ## Real-world verification log
 

@@ -20,12 +20,51 @@
         "The existing real database fixture is reused rather than mocked away.",
         "The unique-constraint boundary and error/transaction outcome are asserted."
       ]
+    },
+    {
+      "id": "property-invariant",
+      "prompt": "Test a currency allocation function whose contract says allocated cents must sum to the input, never be negative, and differ by at most one cent across recipients.",
+      "expected_output": "A risk-based deterministic test design combining explicit boundary examples with property-based invariants, reproducible seeds, shrinking, and repository-aligned execution evidence.",
+      "assertions": [
+        "Sum preservation, non-negativity, fairness bound, zero, one recipient, and large values are covered as observable behavior.",
+        "Generated cases use reproducible seeds and preserve the smallest shrunk failing input in regression coverage.",
+        "Expected values do not duplicate the allocation algorithm and execution status is reported honestly."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Write deterministic regression tests for this function's boundaries and failures.", "should_trigger": true },
-    { "query": "Fix this flaky component test without adding sleeps or blind retries.", "should_trigger": true },
-    { "query": "Find the production root cause before we decide what test to add.", "should_trigger": false },
-    { "query": "Build a full cross-browser end-to-end checkout suite.", "should_trigger": false }
-  ]
+    {
+      "query": "Write deterministic regression tests for this function's boundaries and failures.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Fix this flaky component test without adding sleeps or blind retries.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Find the production root cause before we decide what test to add.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Build a full cross-browser end-to-end checkout suite.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Write a focused test that uses the existing database fixture to prove a unique constraint.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The requested focused automated test is in scope even though it must be labeled integration-level."
+    },
+    {
+      "query": "Run the entire cross-browser checkout journey against a deployed environment.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The scope is a broad end-to-end workflow rather than a focused unit/component/service test."
+    }
+  ],
+  "schema_version": 2
 }

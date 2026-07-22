@@ -20,12 +20,51 @@
         "The structural move preserves the current public behavior.",
         "No false claim of preservation is made without evidence."
       ]
+    },
+    {
+      "id": "external-consumer-move",
+      "prompt": "Move a public parser into a new package without changing behavior. Two external repositories import the old path and cannot deploy atomically.",
+      "expected_output": "A compatibility-preserving package move with verified consumers, a temporary shim and deprecation path, staged rollout, cleanup signal, and behavior evidence.",
+      "assertions": [
+        "The old import path remains compatible until external consumers migrate.",
+        "The shim has a documented owner, deprecation signal, and removal gate instead of becoming permanent accidental API.",
+        "Tests or static evidence cover old and new imports plus identical inputs, outputs, errors, and side effects."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Extract this duplicated logic without changing any observable behavior.", "should_trigger": true },
-    { "query": "Restructure this module behind the same public API and prove tests still pass.", "should_trigger": true },
-    { "query": "Fix the incorrect tax calculation and change its output contract.", "should_trigger": false },
-    { "query": "Choose whether these domains should become separate microservices.", "should_trigger": false }
-  ]
+    {
+      "query": "Extract this duplicated logic without changing any observable behavior.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Restructure this module behind the same public API and prove tests still pass.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Fix the incorrect tax calculation and change its output contract.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Choose whether these domains should become separate microservices.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Extract this code and also change the returned error format for new clients.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The requested contract change means the task is not behavior-preserving refactoring."
+    },
+    {
+      "query": "Move this implementation behind the same public API and keep a compatibility shim for old imports.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The explicit invariants and shim make this a controlled behavior-preserving transformation."
+    }
+  ],
+  "schema_version": 2
 }

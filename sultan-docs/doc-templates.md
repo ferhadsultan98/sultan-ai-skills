@@ -1,5 +1,13 @@
 # Documentation Templates
 
+## Contents
+
+- README template
+- Architecture Decision Record template
+- API endpoint reference template
+- Operational runbook template
+- Staleness protocol
+
 Use these templates as starting structures — fill in from the actual codebase, never from memory. Every command and endpoint must be verified against the real repo before being written.
 
 ---

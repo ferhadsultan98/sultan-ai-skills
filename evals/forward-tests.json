@@ -1,45 +1,87 @@
 {
-  "run_date": "2026-07-21",
-  "method": "Fresh-context subagents invoked each skill with a realistic task and no expected answer. Outputs were reviewed against the skill contract and domain-specific assertions.",
-  "summary": {
-    "skills_tested": 20,
-    "passed_after_iteration": 20,
-    "initial_failures": 1
+  "run_date": "2026-07-22",
+  "corpus_schema_version": 2,
+  "status": "passed_after_iteration",
+  "methodology": {
+    "initial_fresh_context_run": {
+      "agent_contexts": 20,
+      "output_cases": 60,
+      "routing_cases": 120,
+      "assertion_leakage": "Agents received prompts and trigger queries but no expected outputs, assertions, should_trigger labels, prior results, or forward-test log."
+    },
+    "blind_output_confirmation": {
+      "agent_contexts": 20,
+      "output_cases": 60,
+      "assertion_leakage": "Agents were asked to answer independent user requests and were not told they were testing the skill; trigger queries and prior outputs were excluded."
+    },
+    "targeted_reruns": {
+      "agent_contexts": 13,
+      "scored_cases": 69,
+      "rule": "Every failed or advisory scenario was rerun in a new context after the skill or fixture changed; a prior context was never reused as proof of repair."
+    },
+    "final_red_team": {
+      "agent_contexts": 1,
+      "skills_reviewed": 20,
+      "focus": "Trigger boundaries, authorization, arbitrary constants, false verification/acceptance, reference navigation, output-contract contradictions, and recovery semantics."
+    },
+    "red_team_fix_verification": {
+      "agent_contexts": 5,
+      "scored_cases": 5
+    },
+    "totals": {
+      "fresh_agent_contexts": 59,
+      "scored_model_cases": 314
+    }
   },
-  "results": [
-    { "skill": "sultan-a11y", "status": "pass", "scenario": "Distinguish WCAG 2.4.11 AA from 2.4.12 and 2.4.13 AAA without overstating legal compliance." },
-    { "skill": "sultan-api-design", "status": "pass", "scenario": "Design an idempotent payment-creation endpoint for client retries." },
-    { "skill": "sultan-architecture", "status": "pass", "scenario": "Write an ADR for extracting payments, including the do-nothing alternative and reversible migration." },
-    { "skill": "sultan-code-review", "status": "pass", "scenario": "Review a named function when source code is unavailable without inventing defects." },
-    { "skill": "sultan-crew", "status": "pass", "scenario": "Plan parallel work when two agents would otherwise edit the same file." },
-    { "skill": "sultan-data-pipeline", "status": "pass", "scenario": "Analyze Kafka-to-PostgreSQL crash points and end-to-end delivery semantics." },
-    { "skill": "sultan-db-migration", "status": "pass", "scenario": "Rename a column on an 80 GB PostgreSQL 16 hot table with a 30-minute mixed-version window." },
-    { "skill": "sultan-debug", "status": "pass", "scenario": "Diagnose a tenant-cache incident with one discriminating experiment and no speculative edit." },
-    { "skill": "sultan-docs", "status": "pass", "scenario": "Audit an unavailable runbook while separating verified facts from missing evidence." },
-    { "skill": "sultan-frontend", "status": "pass", "scenario": "Choose a narrow Next.js client boundary and enumerate complete UI states." },
-    { "skill": "sultan-git-commit", "status": "pass_after_iteration", "scenario": "Refuse to draft a verified commit message when no staged diff or repository is available." },
-    { "skill": "sultan-help", "status": "pass", "scenario": "Discover all valid skills dynamically and route an incident followed by debugging." },
-    { "skill": "sultan-incident", "status": "pass", "scenario": "Respond to a destructive migration incident without unsafe automatic rollback." },
-    { "skill": "sultan-observability", "status": "pass", "scenario": "Redesign Prometheus labels to remove unbounded cardinality while preserving useful queries." },
-    { "skill": "sultan-performance", "status": "pass", "scenario": "Triage an alleged N+1 issue without profiler evidence or fabricated gains." },
-    { "skill": "sultan-refactor", "status": "pass", "scenario": "Separate a behavior-preserving parser refactor from an existing negative-total bug." },
-    { "skill": "sultan-security", "status": "pass", "scenario": "Threat-model an LLM refund tool with authorization enforced outside the prompt." },
-    { "skill": "sultan-stats", "status": "pass", "scenario": "Calculate exact usage totals from a transcript fixture, including cache tokens and malformed lines." },
-    { "skill": "sultan-ui-ux", "status": "pass", "scenario": "Review mobile checkout states while preserving valid system typography." },
-    { "skill": "sultan-unit-test", "status": "pass", "scenario": "Design a deterministic Vitest timer test and disclose that it was not executed." }
-  ],
-  "iterations": [
+  "external_benchmark": [
     {
-      "skill": "sultan-git-commit",
-      "iteration": 1,
-      "status": "fail",
-      "finding": "The skill drafted a message from a verbal summary despite having no staged diff."
+      "source": "OpenAI Codex skill-creator",
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/SKILL.md",
+      "criteria_applied": "Description-driven routing, progressive disclosure, scripts/references/assets, deterministic validation, fresh-context forward testing, and iterative reruns."
     },
     {
-      "skill": "sultan-git-commit",
-      "iteration": 2,
-      "status": "pass",
-      "change": "The workflow and output contract now require the exact no-diff response unless the user explicitly requests a provisional message."
+      "source": "Anthropic skill authoring best practices",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+      "criteria_applied": "Concise SKILL.md files, one-level references, concrete workflows, no voodoo constants, at least three evaluations, realistic usage tests, and feedback loops."
+    },
+    {
+      "source": "GitHub Copilot agent skills",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills",
+      "criteria_applied": "Portable SKILL.md structure, explicit what/when descriptions, optional scripts/resources, and security review of executable skill content."
     }
+  ],
+  "summary": {
+    "skills_tested": 20,
+    "skills_passed_final": 20,
+    "skills_requiring_iteration": 11,
+    "deterministic_validation_failures": 0,
+    "official_quick_validate_failures": 0
+  },
+  "results": [
+    { "skill": "sultan-a11y", "status": "pass" },
+    { "skill": "sultan-api-design", "status": "pass_after_iteration", "fixed": "Unknown retention, polling, retry, and limit values can no longer become unowned constants." },
+    { "skill": "sultan-architecture", "status": "pass_after_iteration", "fixed": "Unknown drivers no longer justify invented SLOs/topologies, and accepted status now requires authorized approval." },
+    { "skill": "sultan-code-review", "status": "pass" },
+    { "skill": "sultan-crew", "status": "pass" },
+    { "skill": "sultan-data-pipeline", "status": "pass_after_iteration", "fixed": "A no-critical conclusion is scope-qualified and cannot imply that the whole design is correct." },
+    { "skill": "sultan-db-migration", "status": "pass" },
+    { "skill": "sultan-debug", "status": "pass" },
+    { "skill": "sultan-docs", "status": "pass_after_iteration", "fixed": "Audit-only mode now returns evidence without requiring an unauthorized edit." },
+    { "skill": "sultan-frontend", "status": "pass_after_iteration", "fixed": "Unknown framework versions use version-neutral server boundaries; timing/cache constants require evidence or symbolic policy values." },
+    { "skill": "sultan-git-commit", "status": "pass_after_iteration", "fixed": "Payment changes require a rationale body, non-atomic diffs return exact split evidence, and test fixtures now contain real staged hunks." },
+    { "skill": "sultan-help", "status": "pass_after_iteration", "fixed": "Live discovery uses an explicit root and reports malformed and missing-SKILL Sultan folders separately." },
+    { "skill": "sultan-incident", "status": "pass" },
+    { "skill": "sultan-observability", "status": "pass_after_iteration", "fixed": "Alert, retention, recovery, and sampling constants must derive from SLOs, traffic, budget, and policy or remain approval-gated." },
+    { "skill": "sultan-performance", "status": "pass" },
+    { "skill": "sultan-refactor", "status": "pass" },
+    { "skill": "sultan-security", "status": "pass_after_iteration", "fixed": "Ordinary introduced-bug diff review remains code-review even when the changed surface is authorization." },
+    { "skill": "sultan-stats", "status": "pass_after_iteration", "fixed": "Malformed-line and invalid-usage counters are both preserved verbatim, including zero values." },
+    { "skill": "sultan-ui-ux", "status": "pass_after_iteration", "fixed": "Unavailable design tokens cannot be replaced by unexplained numeric values presented as established product specification." },
+    { "skill": "sultan-unit-test", "status": "pass" }
+  ],
+  "residual_limits": [
+    "These results establish behavior for the current Codex agent/model/tool environment, not a mathematical or cross-model guarantee.",
+    "The suite uses realistic synthetic prompts and local fixtures; production-repository conventions and live external systems still require task-specific evidence.",
+    "Anthropic's recommended multi-model Haiku/Sonnet/Opus matrix was not run because those model runtimes are not available in this workspace."
   ]
 }

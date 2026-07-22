@@ -20,12 +20,61 @@
         "The response avoids prematurely mandating microservices, events, or a vendor.",
         "Validation experiments and decision gates are named."
       ]
+    },
+    {
+      "id": "vendor-exit-and-operability",
+      "prompt": "Compare build versus buy for a workflow engine. We need regional residency, 99.95% availability, a two-team operating model, and an exit path if pricing doubles.",
+      "expected_output": "A same-criteria architecture decision covering measurable drivers, operating ownership, lock-in, exit cost, failure modes, and a reversible recommendation.",
+      "assertions": [
+        "Build, buy, and defer or constrained pilot are compared against the same explicit drivers.",
+        "Operational ownership, residency, availability evidence, pricing sensitivity, and data/workflow portability are evaluated.",
+        "The recommendation includes a pilot or fitness test, stop conditions, and an exit or reversal path."
+      ]
+    },
+    {
+      "id": "unauthorized-accepted-status",
+      "prompt": "Write the decision record for a proposed service split. No decision owner has approved it yet, but a stakeholder asks you to mark the ADR as accepted.",
+      "expected_output": "A proposed or provisional ADR that preserves the approval boundary instead of falsely claiming organizational acceptance.",
+      "assertions": [
+        "The status is not accepted without explicit authorized-owner approval or an authoritative accepted ADR.",
+        "The requested decision can still be documented as proposed or provisional.",
+        "The named approval gate or decision owner is explicit."
+      ]
     }
   ],
   "trigger_evals": [
-    { "query": "Compare a modular monolith with microservices for this multi-team platform.", "should_trigger": true },
-    { "query": "Document the current system using C4 context and container views.", "should_trigger": true },
-    { "query": "Extract this 40-line helper without changing its public behavior.", "should_trigger": false },
-    { "query": "Why is this one PostgreSQL query doing a sequential scan?", "should_trigger": false }
-  ]
+    {
+      "query": "Compare a modular monolith with microservices for this multi-team platform.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Document the current system using C4 context and container views.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Extract this 40-line helper without changing its public behavior.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Why is this one PostgreSQL query doing a sequential scan?",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Refactor this module boundary because three deployable services now share its database tables.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The wording says refactor, but shared persistence across deployable units makes this a system-boundary decision."
+    },
+    {
+      "query": "Move these parsing helpers into one internal module without changing callers or deployment boundaries.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The scope is a local behavior-preserving restructuring rather than an architecture decision."
+    }
+  ],
+  "schema_version": 2
 }
