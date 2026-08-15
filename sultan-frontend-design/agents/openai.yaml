@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Frontend Design"
+  short_description: "Generate polished production UI from a short prompt"
+  default_prompt: "Use $sultan-frontend-design to build this UI to a professional visual standard."

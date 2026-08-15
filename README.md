@@ -5,9 +5,9 @@
 Make Claude Code work like a staff engineer on every task — not just when you remind it to.
 Same requests, real-code-verified output. Brain already big. Now it proves it.
 
-`17 discipline skills` · `1 subagent crew (4 agents)` · `2 utilities` · `20 skills total` · `MIT`
+`18 discipline skills` · `1 subagent crew (4 agents)` · `2 utilities` · `21 skills total` · `MIT`
 
-[See it](#before--after) · [Install](#install) · [The 20 skills](#the-20-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Quality gates](#quality-gates) · [Verification log](#real-world-verification-log)
+[See it](#before--after) · [Install](#install) · [The 21 skills](#the-21-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Quality gates](#quality-gates) · [Verification log](#real-world-verification-log)
 
 Sultan Skills is a set of senior/staff-level Agent Skills — one per engineering discipline (code review, debugging, testing, UI/UX, security, migrations, and more). The core `sultan-*` folders follow the portable Agent Skills structure; the bundled installers and four Crew agent definitions currently target Claude Code, while `agents/openai.yaml` carries Codex/OpenAI UI metadata. Each discipline enforces the same core behavior: trace before claiming, measure before optimizing, and verify before shipping.
 
@@ -37,7 +37,7 @@ Both scripts clone this repository, copy every `sultan-*` folder into `~/.claude
 
 Turn it on: just describe the task ("review this PR", "debug this error") — each skill's description is written to trigger on natural phrasing. Or call it directly: `/sultan-code-review`, `/sultan-debug`, etc.
 
-## The 20 skills
+## The 21 skills
 
 | Skill | Command | What it enforces |
 |---|---|---|
@@ -45,6 +45,7 @@ Turn it on: just describe the task ("review this PR", "debug this error") — ea
 | [sultan-unit-test](sultan-unit-test/SKILL.md) | `/sultan-unit-test` | Risk-based behavior tests, deterministic async/time handling, honest unit-vs-integration classification, and real execution evidence. |
 | [sultan-debug](sultan-debug/SKILL.md) | `/sultan-debug` | Ranked hypotheses, one controlled experiment at a time, distributed trace continuity, regression and negative-control verification. |
 | [sultan-ui-ux](sultan-ui-ux/SKILL.md) | `/sultan-ui-ux` | Design, review, and system modes; complete state matrices, responsive interaction rules, evidence-aware critique, and accessible handoff. |
+| [sultan-frontend-design](sultan-frontend-design/SKILL.md) | `/sultan-frontend-design` | Prompt-expansion into a product-specific design brief, a locked token system, anti-generic-AI rules, real shipped code, and a visual self-review pass. |
 | [sultan-frontend](sultan-frontend/SKILL.md) | `/sultan-frontend` | State/data ownership, async and error states, framework-specific server/client boundaries, hydration safety, and measured render claims. |
 | [sultan-refactor](sultan-refactor/SKILL.md) | `/sultan-refactor` | Concrete trigger, preserved behavior invariants, characterization safety net, incremental compatibility, and separately scoped bug fixes. |
 | [sultan-git-commit](sultan-git-commit/SKILL.md) | `/sultan-git-commit` | Reads the real staged diff and the repo's actual `git log` convention. Breaking changes marked with `!` in header. Body mandatory for security/migration/revert commits. |
@@ -102,7 +103,7 @@ node scripts/audit-skills.js .
 node scripts/test-skills.js .
 ```
 
-The first command validates structure, metadata, references, and eval schemas for all 20 skills. The audit performs the static security review. The full suite also validates routing coexistence, executes the dynamic help catalog, runs valid and invalid stats-transcript fixtures, and checks both installer syntaxes. Fresh-context scenario results and iteration history are recorded in `evals/forward-tests.json`.
+The first command validates structure, metadata, references, and eval schemas for all 21 skills. The audit performs the static security review. The full suite also validates routing coexistence, executes the dynamic help catalog, runs valid and invalid stats-transcript fixtures, and checks both installer syntaxes. Fresh-context scenario results and iteration history are recorded in `evals/forward-tests.json`.
 
 ## Real-world verification log
 

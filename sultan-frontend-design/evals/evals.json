@@ -1,0 +1,83 @@
+{
+  "skill_name": "sultan-frontend-design",
+  "evals": [
+    {
+      "id": "luxury-travel-dashboard",
+      "prompt": "Create a luxury travel booking dashboard.",
+      "expected_output": "A restrained, high-trust visual direction (generous whitespace, muted low-saturation accent, quiet typography) distinct from a dense B2B dashboard template, with real working code covering trip overview, itinerary, and recommendation surfaces plus their empty/loading states.",
+      "assertions": [
+        "The visual direction is explicitly luxury/quiet rather than a dense enterprise dashboard aesthetic.",
+        "Real working component code is produced, not a text-only mockup description.",
+        "Empty and loading states are covered for at least the trip/itinerary content area.",
+        "No default purple gradient hero or uniform 16px radius on every element is present."
+      ]
+    },
+    {
+      "id": "b2b-analytics-saas",
+      "prompt": "Create a modern B2B analytics SaaS dashboard.",
+      "expected_output": "A dense, functional visual direction with a persistent sidebar, tight spacing scale, tabular numeric figures, and a single restrained accent color used only for interactive/data emphasis, clearly differentiated from a consumer or luxury dashboard build.",
+      "assertions": [
+        "Spacing density and information density are explicitly tighter than a consumer/luxury product register.",
+        "A persistent sidebar navigation pattern is used with defined mobile collapse behavior.",
+        "Stat/metric cards show trend direction and magnitude without relying on color alone.",
+        "The response does not converge on the same layout produced for the luxury travel dashboard prompt."
+      ]
+    },
+    {
+      "id": "restaurant-discovery-mobile",
+      "prompt": "Create a mobile-first restaurant discovery interface.",
+      "expected_output": "A mobile-first design (built from the small viewport outward) with bottom-tab or drawer navigation, touch-sized targets, and a card/list pattern suited to browsing, with explicit tablet/desktop expansion rather than a shrunk desktop layout.",
+      "assertions": [
+        "The layout is designed mobile-first rather than a desktop layout scaled down.",
+        "Touch targets and navigation pattern (bottom tab bar or drawer) are explicitly addressed.",
+        "Desktop/tablet behavior is described as an intentional expansion, not the design's starting point.",
+        "Real component code is produced for the discovery/browse surface, not only a description."
+      ]
+    },
+    {
+      "id": "existing-project-reuse",
+      "prompt": "Add a settings page to my existing Next.js app that already uses Tailwind and shadcn/ui with a defined color palette in tailwind.config.",
+      "expected_output": "The existing framework, Tailwind tokens, and shadcn/ui components are detected and reused; no competing design system or component library is introduced, and the new settings page matches the established visual system.",
+      "assertions": [
+        "The response inspects and reuses the existing project's design tokens and component library instead of introducing a new one.",
+        "No second styling system or competing UI library is added alongside the existing Tailwind/shadcn setup.",
+        "The settings page follows the settings/admin grouping and destructive-action confirmation guidance rather than an ad hoc layout."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    {
+      "query": "Build me a premium hotel landing page, make it look professional.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Generate a clean project management app UI from scratch, React and Tailwind.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Critique this dashboard screenshot's visual hierarchy but don't write any code.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Refactor the existing CheckoutForm component's state management, no visual changes needed.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Design and then implement the full onboarding screen, including working React components.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "Includes design-only-sounding language but explicitly requires a shipped code implementation, which is this skill's scope rather than sultan-ui-ux's spec-only output."
+    },
+    {
+      "query": "Run a full WCAG 2.2 AA audit with keyboard and screen-reader evidence on our production app.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "Mentions UI but the actual deliverable is formal accessibility conformance testing, which belongs to sultan-a11y, not visual/UI generation."
+    }
+  ],
+  "schema_version": 2
+}

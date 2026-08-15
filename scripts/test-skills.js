@@ -25,7 +25,7 @@ function runNode(script, args = []) {
 }
 
 const validation = runNode('scripts/validate-skills.js', [root]);
-if (validation.status === 0) pass('structure and eval validation', '20 skills');
+if (validation.status === 0) pass('structure and eval validation', '21 skills');
 else fail('structure and eval validation', validation.stderr || validation.stdout);
 
 const audit = runNode('scripts/audit-skills.js', [root, '--json']);
@@ -35,8 +35,8 @@ try {
   if (result.errors.length !== 0 || result.review_items.length !== 0) {
     throw new Error(`expected a clean audit, got ${result.errors.length} error(s) and ${result.review_items.length} review item(s)`);
   }
-  if (result.skills_audited !== 20) throw new Error(`expected 20 audited skills, got ${result.skills_audited}`);
-  pass('skill security audit', '20 clean skill bundles');
+  if (result.skills_audited !== 21) throw new Error(`expected 21 audited skills, got ${result.skills_audited}`);
+  pass('skill security audit', '21 clean skill bundles');
 } catch (error) {
   fail('skill security audit', error.message);
 }
@@ -83,10 +83,10 @@ const help = runNode('sultan-help/scripts/list-skills.js', ['--root', root, '--j
 try {
   const catalog = JSON.parse(help.stdout);
   if (help.status !== 0) throw new Error(help.stderr || 'non-zero exit');
-  if (catalog.skills.length !== 20 || catalog.invalid.length !== 0) {
-    throw new Error(`expected 20 valid skills, got ${catalog.skills.length} valid and ${catalog.invalid.length} invalid`);
+  if (catalog.skills.length !== 21 || catalog.invalid.length !== 0) {
+    throw new Error(`expected 21 valid skills, got ${catalog.skills.length} valid and ${catalog.invalid.length} invalid`);
   }
-  pass('sultan-help discovery', '20 valid skills');
+  pass('sultan-help discovery', '21 valid skills');
 } catch (error) {
   fail('sultan-help discovery', error.message);
 }
