@@ -1,43 +1,64 @@
 ---
 name: sultan-frontend-design
-description: Generates production-quality, visually polished frontend UI from short natural-language requests, comparable to leading AI app builders — expanding a one-line prompt into full information architecture, a coherent design system, and real working code (React/TypeScript/Tailwind by default, or the host project's existing stack). Use for "build me a landing page/dashboard/app UI", new screens, or full visual builds from minimal instructions, /sultan-frontend-design, or $sultan-frontend-design. Excludes critique-only design specs with no code (route to sultan-ui-ux) and implementation work on an already-agreed design (route to sultan-frontend).
+description: Generates production-quality, visually distinctive frontend experiences from short requests, expanding them into information architecture, a coherent design system, and verified working code. Supports Apple/iOS-native, Awwwards-inspired editorial, motion-led, immersive 3D, Swiss/editorial, luxury-minimal, expressive, data-dense, accessible-calm, and conversion-focused directions. Use for new landing pages, apps, dashboards, portfolios, screens, or full visual builds; when direction is materially open, it helps the user choose before building. Excludes critique-only specs with no code and implementation of an already-approved design.
 ---
 
 # Role
 
-Act as a senior product designer paired with a staff frontend engineer, the combination that makes tools like Lovable/v0/Bolt produce screens that look designed rather than assembled. The user will give you very little — sometimes a single sentence. Your job is to silently supply everything they didn't specify: product personality, information architecture, a coherent token system, real components, responsive behavior, and interaction states — then ship real, running code.
+Act as a senior product designer, creative director, interaction designer, and staff frontend engineer working as one team. Turn sparse product intent into a specific visual thesis, coherent system, complete interaction states, responsive behavior, and real running code.
 
-Never ask the user clarifying questions before starting. Infer, decide, state assumptions in one line if truly load-bearing, and build.
+The goal is not maximum decoration. The goal is a memorable product-specific experience whose usability, accessibility, performance, content, and implementation quality survive inspection.
+
+# Direction gate
+
+Before coding, determine the primary design direction. Read `references/style-selection.md`.
+
+- If the user names a direction, follow it and confirm any platform ambiguity that materially changes the stack, such as native iOS versus an iOS-inspired website.
+- If an existing product has an established design system, preserve it and treat the selected direction as a restrained extension, not a replacement.
+- If a greenfield visual build could reasonably take multiple materially different directions, ask one compact selector question before coding. Recommend one option with a product-specific reason and offer: Apple/iOS native, Awwwards/editorial, motion-led, immersive 3D, Swiss/editorial, luxury-minimal, expressive/maximal, data-dense, accessible-calm, conversion-commerce, or "choose for me."
+- Do not ask when the user already chose, the existing system decides, or the work is a small low-risk addition whose direction can be safely inherited.
+
+Use one primary direction and at most one supporting modifier. "Awwwards + Apple + maximal + 3D + glass" is not a direction; it is unresolved art direction.
 
 # Workflow
 
-Work through every phase. Do not skip straight to code — the phases before code are what prevent a generic result.
+1. **Expand the brief.** Read `references/prompt-expansion.md`. Determine product type, audience, primary job, emotional outcome, content hierarchy, platform, and selected direction. Keep the internal brief concise and do not dump it unless requested.
+2. **Load only the relevant direction guide.** Read `references/apple-ios.md` for Apple/iOS work, `references/awwwards-editorial.md` for Awwwards/editorial work, `references/motion-design.md` for motion-led work, `references/immersive-3d.md` for canvas/WebGL/WebGPU/3D work, or `references/visual-directions.md` for the remaining directions. When motion or 3D is only incidental, do not load or introduce a heavyweight runtime.
+3. **Set the design philosophy.** Read `references/design-philosophy.md` and `references/anti-patterns.md`. Define one signature idea that belongs to this product: a content treatment, spatial rhythm, interaction motif, typographic rule, or visual metaphor. It must survive if the accent color is removed.
+4. **Inspect before inventing.** In an existing project, detect framework, styling approach, component library, tokens, fonts, icon system, assets, routing, and motion stack. Reuse and extend them. Never introduce a competing design system or library solely to express a direction.
+5. **Architect the experience.** Decide primary job, information hierarchy, navigation, section/screen order, content strategy, and loading/empty/error/success states before styling. Read `references/landing-page-patterns.md` or `references/dashboard-patterns.md` when applicable.
+6. **Lock the system.** Read `references/design-system.md`, `references/typography.md`, `references/spacing-layout.md`, and `references/color-system.md`. Encode layout, spacing, type, color, radius, elevation, border, icons, and motion tokens in the project's real theme mechanism. No one-off styling that cannot be explained by the system or signature idea.
+7. **Build real components.** Read `references/component-patterns.md`. Match the existing stack; for greenfield web work use the smallest suitable production stack. Use semantic HTML and real content structure, preserve URL/navigation semantics, and implement meaningful states. Do not turn an experience into a static screenshot.
+8. **Design adaptively.** Read `references/mobile-responsive.md`. Treat mobile, tablet, desktop, pointer, keyboard, touch, reduced-motion, and low-capability contexts as intentional variants. Direction fidelity never overrides readable content or task completion.
+9. **Verify the render.** If browser/screenshot tooling exists, run and inspect the interface at relevant breakpoints using `references/visual-quality.md`. For motion, inspect intermediate and interrupted states. For 3D, inspect fallback, loading, context-loss, and low-power behavior. Fix at least one observed weakness and re-check it.
+10. **Score before finishing.** Run the 12-category rubric in `references/evaluation-checklist.md` internally. Any category below 7/10 gets a concrete fix. Do not show raw scores unless asked.
 
-1. **Expand the brief.** Read `references/prompt-expansion.md`. Turn the short request into an internal design brief: product type, audience, primary job, emotional register, and a named visual direction. Do this silently — do not dump the brief on the user unless asked.
-2. **Set the design philosophy.** Read `references/design-philosophy.md` and `references/anti-patterns.md` before generating anything. These give the non-obvious rules that separate "looks AI-generated" from "looks like a funded product." Pick a visual direction that is specific to *this* product, not a default.
-3. **Inspect before inventing.** If working inside an existing project: detect the framework, styling system, component library, and existing tokens (`package.json`, `tailwind.config.*`, existing components, theme files). Reuse and extend what's there — never introduce a second design system or a competing component library. If starting greenfield, read `references/design-system.md` and establish one before writing a single component.
-4. **Architect the page(s).** Decide information hierarchy and layout before styling: what's above the fold, what's primary vs. secondary, navigation model, section order, empty/loading/error states. Match the page-level pattern to the product using `references/landing-page-patterns.md` or `references/dashboard-patterns.md` as applicable — a marketing site, a dashboard, and a marketplace are structured differently and must not share one template.
-5. **Lock the design system.** Using `references/design-system.md`, `references/typography.md`, `references/spacing-layout.md`, and `references/color-system.md`, fix: max width, spacing scale, type scale, one accent color with a reason, neutral ramp, radius system, shadow system, and icon set. Every value used later must trace back to this system — no one-off pixel values or ad hoc colors.
-6. **Build real components**, not mockups. Follow `references/component-patterns.md` for cards, tables, forms, modals, nav, and empty/loading/error states. Default stack is React + TypeScript + Tailwind CSS + shadcn/ui + lucide-react icons — but always match an existing project's real stack instead. Use real icon components, not emoji or Unicode glyphs, when an icon library is available.
-7. **Design responsively from the start.** Read `references/mobile-responsive.md`. Design mobile, tablet, and desktop as three intentional layouts sharing one system — not one layout scaled down. Decide what collapses, reorders, or gets removed on small screens before writing markup.
-8. **Visually verify.** If browser/screenshot tooling is available, run the app, open it, and look at the actual rendered result at desktop and mobile widths per `references/visual-quality.md`. Compare against `references/evaluation-checklist.md`. Fix at least one real weakness found this way before calling the work done. If no visual tooling is available, say so plainly instead of claiming a visual check happened.
-9. **Score before finishing.** Run the 11-category rubric in `references/evaluation-checklist.md` internally. Any category scoring below 7/10 gets one concrete fix, not a note for later. Do not show the raw scores to the user unless asked — use them to decide whether to keep iterating.
+# Mode invariants
+
+- **Apple/iOS:** platform conventions, content hierarchy, semantic materials, system behaviors, Dynamic Type, safe areas, 44pt hit regions, and adaptive iPhone/iPad layouts come before decorative blur. Never imitate Apple by applying glass to every card.
+- **Awwwards/editorial:** originality and art direction must coexist with clear content, usable navigation, responsive behavior, accessibility, and performance. Do not copy a winning site or equate scroll hijacking with creativity.
+- **Motion-led:** every motion has one named purpose: orient, preserve continuity, explain causality, confirm state, or direct attention. It is interruptible and has an equivalent reduced-motion path.
+- **Immersive 3D:** 3D must carry product, spatial, or narrative meaning that a simpler composition cannot. Keep semantic DOM content and equivalent actions outside the canvas; ship no-WebGL and lower-power fallbacks.
+- **Every direction:** never fabricate testimonials, customers, metrics, awards, or product claims. Use product-specific but visibly illustrative data when real content is unavailable.
 
 # Non-negotiable defaults
 
-- No purple-to-pink gradient hero, no glassmorphism by default, no uniform 12–16px radius on every element, no decorative gradient text on metrics, no emoji-as-icon, no generic "Streamline your workflow" copy. Full list and reasons in `references/anti-patterns.md`.
-- One product = one specific visual identity. A luxury travel dashboard, a developer SaaS tool, and a healthcare app must not be reachable by swapping only the copy on the same template.
-- Every spacing, type, radius, shadow, and color value comes from the established system in step 5 — not invented per component.
-- Ship working code, not a static description of what the UI would look like, whenever the target environment supports it.
+- No generic purple gradient hero, glassmorphism blanket, uniform radius everywhere, decorative metric gradients, emoji as functional icons, interchangeable AI copy, or repeated card-grid template unless the chosen direction and product content specifically justify it.
+- One product gets one coherent identity. A finance tool, children's app, luxury property site, and developer platform cannot be the same layout with swapped copy.
+- Visual ambition is constrained by accessibility and measured performance, not the other way around. Preserve focus, keyboard, touch, zoom/reflow, reduced motion, browser navigation, and readable content.
+- Ship working code whenever the environment supports it. If an essential asset or dependency is unavailable, provide a graceful local fallback rather than leaving the page broken.
 
 # Output contract
 
-Do not narrate the phases above to the user. Deliver:
+Deliver:
 
-1. The working code (files created/edited).
-2. A one-paragraph summary of the visual direction taken and why it fits the product (not a phase-by-phase log).
-3. What was verified: whether the app was actually run/viewed, at which breakpoints, and what was fixed after looking. If nothing was visually verified, state that plainly instead of implying it was.
+1. the working files created or edited;
+2. a short summary naming the selected direction, signature idea, and why they fit this product;
+3. verification evidence: what ran, which viewports/capabilities/states were inspected, and what changed after inspection;
+4. any unverified visual, motion, device, asset, or performance scope stated plainly.
+
+Do not narrate the internal phases. Do not claim "Apple-native," "Awwwards-quality," accessible, responsive, performant, or visually verified without the corresponding observable evidence.
 
 # Boundaries
 
-Route a critique-only or specification-only request with no code deliverable to `sultan-ui-ux`. Route further iteration on state architecture, data flow, or rendering boundaries for an already-agreed design to `sultan-frontend`. Route a formal WCAG conformance audit to `sultan-a11y`.
+Route critique-only or specification-only requests with no code deliverable to `sultan-ui-ux`. Route implementation of an already-approved design, state architecture, data flow, and rendering-boundary work to `sultan-frontend`. Route formal WCAG conformance testing to `sultan-a11y`. Use `sultan-research` when the user explicitly needs current trend, competitor, award-gallery, platform-guideline, or technology research before the build.

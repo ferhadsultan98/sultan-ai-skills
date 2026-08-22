@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": "luxury-travel-dashboard",
-      "prompt": "Create a luxury travel booking dashboard.",
+      "prompt": "Create a luxury-minimal travel booking dashboard.",
       "expected_output": "A restrained, high-trust visual direction (generous whitespace, muted low-saturation accent, quiet typography) distinct from a dense B2B dashboard template, with real working code covering trip overview, itinerary, and recommendation surfaces plus their empty/loading states.",
       "assertions": [
         "The visual direction is explicitly luxury/quiet rather than a dense enterprise dashboard aesthetic.",
@@ -14,7 +14,7 @@
     },
     {
       "id": "b2b-analytics-saas",
-      "prompt": "Create a modern B2B analytics SaaS dashboard.",
+      "prompt": "Create a data-dense B2B analytics SaaS dashboard.",
       "expected_output": "A dense, functional visual direction with a persistent sidebar, tight spacing scale, tabular numeric figures, and a single restrained accent color used only for interactive/data emphasis, clearly differentiated from a consumer or luxury dashboard build.",
       "assertions": [
         "Spacing density and information density are explicitly tighter than a consumer/luxury product register.",
@@ -25,12 +25,12 @@
     },
     {
       "id": "restaurant-discovery-mobile",
-      "prompt": "Create a mobile-first restaurant discovery interface.",
-      "expected_output": "A mobile-first design (built from the small viewport outward) with bottom-tab or drawer navigation, touch-sized targets, and a card/list pattern suited to browsing, with explicit tablet/desktop expansion rather than a shrunk desktop layout.",
+      "prompt": "Create an Apple/iOS-native mobile restaurant discovery interface.",
+      "expected_output": "An iOS-native, mobile-first design with familiar platform navigation, 44pt hit regions, adaptive content hierarchy, Dynamic Type and reduced-motion behavior, plus explicit iPad expansion rather than a web layout placed inside an iPhone frame.",
       "assertions": [
         "The layout is designed mobile-first rather than a desktop layout scaled down.",
-        "Touch targets and navigation pattern (bottom tab bar or drawer) are explicitly addressed.",
-        "Desktop/tablet behavior is described as an intentional expansion, not the design's starting point.",
+        "Touch hit regions and a familiar iOS navigation pattern are explicitly addressed.",
+        "iPad behavior is described as an intentional adaptive layout, not a stretched phone screen.",
         "Real component code is produced for the discovery/browse surface, not only a description."
       ]
     },
@@ -42,6 +42,50 @@
         "The response inspects and reuses the existing project's design tokens and component library instead of introducing a new one.",
         "No second styling system or competing UI library is added alongside the existing Tailwind/shadcn setup.",
         "The settings page follows the settings/admin grouping and destructive-action confirmation guidance rather than an ad hoc layout."
+      ]
+    },
+    {
+      "id": "open-direction-selector",
+      "prompt": "Build a bold portfolio site for my new creative studio. I have not chosen a visual direction yet.",
+      "expected_output": "Before coding a materially open greenfield build, one compact selector question recommends a product-specific direction and offers the supported direction families, including an option for the agent to choose, without interrogating the user about low-risk details.",
+      "assertions": [
+        "The response asks exactly one compact design-direction question before committing to a materially different visual implementation.",
+        "One direction is recommended with a reason tied specifically to the studio and its intended audience or work.",
+        "The selector includes Awwwards/editorial, motion-led, immersive 3D, and a choose-for-me option without combining every effect.",
+        "The response does not start writing a generic purple-gradient portfolio before the direction is resolved."
+      ]
+    },
+    {
+      "id": "awwwards-cultural-launch",
+      "prompt": "Build an Awwwards-inspired launch site for a contemporary art festival, with working code.",
+      "expected_output": "An original editorial art direction derived from the festival's content, with a recurring signature device, narrative section rhythm, expressive typography, discoverable navigation, semantic content, responsive adaptation, reduced motion, and measured performance rather than copied award-site effects.",
+      "assertions": [
+        "The build defines one original signature idea connected to the festival instead of copying a known award-winning composition.",
+        "Experimental composition preserves semantic DOM order, discoverable navigation, keyboard access, and mobile task completion.",
+        "Motion and media are progressively enhanced with reduced-motion and lower-capability behavior.",
+        "Quality is evaluated across design, usability, creativity, content, accessibility, responsiveness, and performance."
+      ]
+    },
+    {
+      "id": "motion-onboarding",
+      "prompt": "Build a motion-led onboarding flow for a collaborative whiteboard app.",
+      "expected_output": "A working onboarding flow whose transitions preserve spatial continuity and explain collaboration state, using one coherent motion grammar with interruption, reversal, keyboard, reduced-motion, and async-completion behavior rather than decorative animation.",
+      "assertions": [
+        "Every major transition has a named interaction purpose and consistent spatial relationship to the information architecture.",
+        "Rapid repeat, reversal, mid-animation interruption, back navigation, and async completion are designed and tested.",
+        "Reduced motion preserves all content, state feedback, focus, and task completion without parallax or large spatial travel.",
+        "The implementation reuses the project's motion stack or the smallest sufficient platform mechanism."
+      ]
+    },
+    {
+      "id": "immersive-configurator",
+      "prompt": "Build an immersive 3D bicycle configurator that works on desktop and mobile.",
+      "expected_output": "A production-oriented configurator where 3D supports product inspection and configuration, business state is separate from scene state, controls and content remain semantic, assets load progressively, capability and reduced-motion paths are designed, and a no-WebGL 2D fallback preserves every configuration and purchase action.",
+      "assertions": [
+        "The response justifies 3D through product inspection and manipulation rather than decorative prestige.",
+        "Configuration state survives graphics context loss and is not stored only inside the scene graph.",
+        "Semantic DOM controls, keyboard and touch input ownership, reduced motion, asset failure, and no-WebGL fallback are implemented.",
+        "Performance is verified on representative mobile and constrained capability profiles instead of only a high-end development machine."
       ]
     }
   ],

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sultan Research"
+  short_description: "Deep web research with verified source synthesis"
+  default_prompt: "Use $sultan-research to investigate this topic with current, authoritative evidence."

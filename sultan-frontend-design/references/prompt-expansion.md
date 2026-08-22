@@ -15,7 +15,8 @@ The user will typically give you one sentence. This is the internal process that
 short request
   -> product type & category conventions
   -> audience & context of use
-  -> emotional register / visual direction
+  -> direction gate (explicit / inherited / ask once / safely infer)
+  -> emotional register + primary direction + optional modifier
   -> information hierarchy (what matters most, second, least)
   -> page architecture (which screens/sections exist and in what order)
   -> design tokens (Phase 5 in SKILL.md — spacing/type/color/radius/shadow)
@@ -26,7 +27,7 @@ short request
   -> targeted improvement pass
 ```
 
-Every arrow is a decision you make, not a question you ask the user. If a decision is genuinely ambiguous and materially changes scope (e.g., "dashboard" could mean an internal admin tool or a customer-facing analytics product), pick the more common/likely reading, build it, and name the assumption in one line in your final summary — never block on asking.
+Most arrows are internal decisions. The exception is the direction gate in `style-selection.md`: for a greenfield visual build where multiple directions would produce materially different outcomes, ask one compact selector question and recommend an option before coding. Do not ask when the user already chose a direction, an existing product system decides it, or a small low-risk addition can safely inherit context. If a non-style ambiguity materially changes product scope, ask only when a wrong assumption would waste substantial work; otherwise choose the likely reading and disclose it.
 
 ## Step detail
 
@@ -34,7 +35,7 @@ Every arrow is a decision you make, not a question you ask the user. If a decisi
 
 **Audience & context.** Who opens this, on what device, in what mental state, how often? A daily internal power-user tool tolerates density and fewer explanatory affordances than a first-time consumer signup flow. This determines information density and how much hand-holding (empty states, tooltips, onboarding copy) is warranted.
 
-**Visual direction.** Name it in a short phrase grounded in the product, e.g. "quiet, high-trust, editorial — like a private bank's client portal" or "high-energy, dense, keyboard-driven — like a trading terminal." Avoid vague adjectives like "modern" or "clean" alone; they don't constrain any decision. The direction should immediately rule out at least one common default (e.g., "editorial and quiet" rules out a loud gradient hero).
+**Visual direction.** Read `style-selection.md`, then name one primary direction and at most one modifier in a product-grounded phrase, e.g. "Swiss/editorial with accessible-calm restraint for a public research archive" or "data-dense with motion used only for causal state changes in a trading workspace." Avoid vague adjectives like "modern" or "clean" alone; they constrain nothing. The direction must change at least hierarchy, type, spacing, imagery, interaction, or implementation, and immediately rule out one tempting default.
 
 **Information hierarchy.** Before any layout: what is the single most important thing on this screen? What's the primary action? What's supporting/secondary? What can be deferred to a detail view or hidden by default? Rank everything the user asked for (explicitly or implicitly) into primary / secondary / tertiary before deciding sizes or positions.
 

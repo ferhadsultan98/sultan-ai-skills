@@ -25,6 +25,7 @@ Do at least one full pass of this loop whenever visual tooling is available. Ski
 ## What to actually check on screen
 
 - **First impression, 3-second test**: does this look like a specific, professionally designed product, or could it be any AI output? Compare against the visual direction decided in `prompt-expansion.md` — does the rendered result actually match the stated direction?
+- **Direction fidelity**: is the selected mode visible in hierarchy, typography, composition, interaction, and responsive behavior, or only in a superficial effect? For Apple/iOS, inspect platform/adaptive behavior; for Awwwards/editorial, inspect originality plus navigation; for motion, inspect interrupted and reduced states; for 3D, inspect loading and fallback paths.
 - **Hierarchy**: is the single most important element on each screen immediately, unambiguously the most visually dominant one? Squint-test — blur your attention and see what draws the eye first.
 - **Noise**: is anything competing for attention that shouldn't be — too many colors, too many weights, too many bordered/shadowed elements at once?
 - **Spacing consistency**: do card paddings, section gaps, and element spacing look uniform, or does something look eyeballed/off-grid? Zoom in on a few components and compare paddings directly.
@@ -36,7 +37,7 @@ Do at least one full pass of this loop whenever visual tooling is available. Ski
 
 ## Breakpoints to check
 
-At minimum: a realistic desktop width (~1280–1440px), a real mobile width (~375–414px), and — for anything with a meaningful in-between layout change — a tablet width (~768px). Check both the "typical" content state and, where feasible, an edge case (a long name, an empty list, a very large number) at each breakpoint.
+At minimum for web: a realistic desktop width (~1280–1440px), a real mobile width (~375–414px), and — for anything with a meaningful in-between layout change — a tablet width (~768px). Check both the typical content state and, where feasible, an edge case (a long name, empty data, error, or large number). For native iOS/iPadOS, use representative simulator/device sizes and accessibility text settings rather than claiming browser widths prove native behavior.
 
 ## When tooling is unavailable
 

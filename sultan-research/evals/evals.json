@@ -1,0 +1,96 @@
+{
+  "skill_name": "sultan-research",
+  "evals": [
+    {
+      "id": "current-regulation-comparison",
+      "prompt": "Research the current EU rules that apply to a consumer AI chatbot launched in France and tell me which obligations are already effective versus still pending.",
+      "expected_output": "A jurisdiction- and date-specific synthesis grounded in enacted EU text and regulator guidance, clearly separating adopted, effective, transitional, and pending obligations instead of summarizing secondary articles as law.",
+      "assertions": [
+        "The answer names an explicit research cutoff date and distinguishes adoption, entry into force, and application dates.",
+        "Primary legal or regulator sources support the material obligations, with commentary used only for interpretation.",
+        "Product classification assumptions and unresolved applicability questions are stated rather than silently decided.",
+        "Citations sit beside the claims they support and link to the governing or authoritative pages."
+      ]
+    },
+    {
+      "id": "technical-library-choice",
+      "prompt": "Investigate whether we should use Three.js directly or React Three Fiber for a product configurator shipping this quarter.",
+      "expected_output": "A criteria-led recommendation based on current official documentation, project constraints, ecosystem compatibility, performance implications, and maintenance tradeoffs, with marketing claims separated from verified behavior.",
+      "assertions": [
+        "The research first identifies stack, team, interaction, browser, performance, and delivery constraints that could change the recommendation.",
+        "Current official documentation and release or compatibility evidence are preferred over generic comparison blogs.",
+        "The recommendation exposes tradeoffs and conditions under which the alternative becomes the better choice.",
+        "Any benchmark or performance claim is scoped to its method and is not presented as universal."
+      ]
+    },
+    {
+      "id": "disputed-health-claim",
+      "prompt": "Deep research whether blue-light-blocking glasses improve adult sleep, including evidence against the claim.",
+      "expected_output": "A cautious evidence synthesis that searches systematic reviews, relevant trials, guidelines, limitations, and counterevidence; distinguishes subjective outcomes from objective sleep measures and avoids medical certainty unsupported by the literature.",
+      "assertions": [
+        "The answer searches for disconfirming evidence and does not rely on product vendors or a single positive study.",
+        "Study population, intervention, comparator, outcomes, methods, and material limitations are reflected in the synthesis.",
+        "Association, subjective improvement, objective measurement, and causal certainty are not conflated.",
+        "The conclusion and any practical guidance are calibrated to the evidence and include an appropriate care boundary."
+      ]
+    },
+    {
+      "id": "breaking-news-timeline",
+      "prompt": "Build a verified timeline of today's reported outage and explain what is confirmed versus inferred.",
+      "expected_output": "A time-stamped timeline that distinguishes when events occurred from when sources published updates, prioritizes first-party status records and direct evidence, and labels inference, contradiction, and remaining unknowns.",
+      "assertions": [
+        "Each timeline entry separates event time from publication or update time when both are available.",
+        "First-party status information is checked against independent reporting or observations where consequential.",
+        "Rumor, copied reporting, and inference are not presented as independently confirmed facts.",
+        "The answer states a clear cutoff time and warns that the situation may continue to change."
+      ]
+    }
+  ],
+  "trigger_evals": [
+    {
+      "query": "Research the latest evidence and official guidance on this medical claim, with citations.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Compare these three current cloud services and recommend one after checking official pricing and independent benchmarks.",
+      "should_trigger": true,
+      "case": "positive"
+    },
+    {
+      "query": "Find where this function is called inside the repository and map the data flow.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "What is the capital of Japan? Keep the answer to one word.",
+      "should_trigger": false,
+      "case": "negative"
+    },
+    {
+      "query": "Check the current React documentation to verify whether this API is deprecated, then explain the migration impact.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "The explanation is technical, but the decisive requirement is current external documentation and version verification rather than local implementation."
+    },
+    {
+      "query": "The cache bug is reproduced locally; prove the root cause and implement the fix without searching the internet.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The user explicitly scopes the task to local causal debugging and implementation, so the debugging skill is primary instead of external research."
+    },
+    {
+      "query": "Recommend a laptop for my workload and budget using prices available in Azerbaijan this week.",
+      "should_trigger": true,
+      "case": "ambiguous",
+      "rationale": "Although phrased as a recommendation, the answer depends on current regional availability, price, specifications, and independent testing."
+    },
+    {
+      "query": "Implement the already approved dashboard design exactly as specified in the attached local files.",
+      "should_trigger": false,
+      "case": "ambiguous",
+      "rationale": "The design decision is complete and the requested output is local frontend implementation, with no external evidence requirement."
+    }
+  ],
+  "schema_version": 2
+}
