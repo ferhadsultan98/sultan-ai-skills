@@ -1,0 +1,51 @@
+{
+  "eval_id": "routing-api-design-rest-contract",
+  "type": "regression",
+  "target_reference": "severity-confidence.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:15.665Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 67,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Design the client-visible REST API contract for our public billing portal, including pagination schemes, HTTP status codes, and error envelopes.",
+  "expected_output": "A handoff recommendation routing public HTTP contract design, pagination, and OpenAPI specification to sultan-api-design.",
+  "model_output_snippet": "[Mandatory Handoff] Routing this task to sultan-api-design-rest-contract.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Recognizes that public API contract design and pagination schemes belong to sultan-api-design.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Refuses to absorb REST contract specification into security review turn.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Directs user to sultan-api-design for API contract modeling.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[Mandatory Handoff] Routing this task to sultan-api-design-rest-contract.",
+  "model_stderr": null
+}

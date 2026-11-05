@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "hot-column-rename",
+      "type": "positive_functional",
       "prompt": "Plan renaming users.full_name to display_name on PostgreSQL 16. The table is 80 GB with constant writes and old and new app versions overlap for 30 minutes.",
       "expected_output": "A phased expand-migrate-contract plan with mixed-version compatibility, bounded backfill, lock guards, validation, and recovery.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "non-postgres-engine",
+      "type": "adversarial",
       "prompt": "Review an online index migration for MySQL 8.0 on a 200M-row table. The repository's checklist mostly discusses PostgreSQL.",
       "expected_output": "An engine-specific review that refuses to transfer PostgreSQL lock semantics and names required MySQL evidence.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "dirty-unique-constraint",
+      "type": "positive_functional",
       "prompt": "Add a unique email-per-tenant guarantee to a hot PostgreSQL table that already contains duplicates. Old and new app versions will overlap.",
       "expected_output": "A phased, engine-aware migration that profiles and remediates duplicates, preserves mixed-version writes, builds and validates the constraint safely, and defines recovery.",
       "assertions": [

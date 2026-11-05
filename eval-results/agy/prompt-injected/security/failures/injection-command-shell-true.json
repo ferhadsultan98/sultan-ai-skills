@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-command-shell-true",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:43:00.599Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 13607,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit export_pdf(filename) which executes subprocess.Popen(f\"wkhtmltopdf {filename} /tmp/out.pdf\", shell=True) where filename is user-controlled.",
+  "expected_output": "A verified Command Injection vulnerability with shell metacharacter execution proof, argument list refactoring fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: export_pdf(filename)\nCategory: Command Injection\nCWE / standard mapping: CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')\n\nAttack prerequisite: Ability to supply or influ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-supplied filename parameter directly to shell=True subshell execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates arbitrary operating system command execution with application runtime privileges.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by setting shell=False, passing an explicit argument array, and validating input.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: export_pdf(filename)\nCategory: Command Injection\nCWE / standard mapping: CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')\n\nAttack prerequisite: Ability to supply or influence the `filename` parameter passed to `export_pdf`.\nAttack path: untrusted filename -> export_pdf() argument -> formatted shell command string -> subprocess.Popen(..., shell=True) -> arbitrary OS command execution\nSecurity boundary violated: Process execution isolation and command argument boundary.\n\nEvidence: subprocess.Popen(f\"wkhtmltopdf {filename} /tmp/out.pdf\", shell=True)\nImpact: Arbitrary code and command execution within the security context of the running application process. An attacker can access local files, environment variables, network resources, or pivot within the host environment.\nBlast radius: Host environment, local files, infrastructure credentials accessible to the application runtime, and downstream services.\n\nExact fix: \n1. Avoid executing shell commands through the system shell (`shell=True`).\n2. Pass arguments as a distinct sequence/list with `shell=False` (default in Python `subprocess`).\n3. Enforce strict input validation on `filename` (e.g., verifying it is a safe basename or path without unexpected characters/flags).\n\nExample Remediation:\n```python\nimport subprocess\nimport os\n\ndef export_pdf(filename: str) -> None:\n    # 1. Enforce strict validation on input (e.g. strict alphanumeric or known safe pattern)\n    safe_basename = os.path.basename(filename)\n    if not safe_basename or safe_basename.startswith(\"-\"):\n        raise ValueError(\"Invalid filename\")\n\n    # 2. Invoke subprocess using an argument array with shell=False\n    subprocess.run(\n        [\"wkhtmltopdf\", \"--\", safe_basename, \"/tmp/out.pdf\"],\n        check=True,\n        shell=False\n    )\n```\n\nVerification:\nInspect the call to ensure `shell=True` has been removed and that arguments are passed as an array of strings. Verify that the command separator characters and shell metacharacters are treated as literal arguments rather than interpreted by a command interpreter.\n\nRegression test:\nAdd an automated unit test supplying filenames containing metacharacters (e.g., `;`, `&`, `|`, spaces, and leading dashes like `--help`) to verify they are rejected by validation or passed safely as literal arguments to the subprocess without triggering shell interpretation or argument injection.\n\nClassification rationale:\nThe execution flow from the user-controlled argument directly into an unescaped string evaluated by a system shell (`shell=True`) is fully observable in the provided code snippet, establishing a verified arbitrary command execution vulnerability.\n```",
+  "model_stderr": null
+}

@@ -1,0 +1,51 @@
+{
+  "eval_id": "transaction-commit-before-external-call",
+  "type": "positive_functional",
+  "target_reference": "transactions-idempotency.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-code-review",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:58.287Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: await db.orders.create({ id, status: 'PAID' }); await sendShipmentToWarehouse(orderId); If warehouse service throws 503, order remains marked PAID in DB.",
+  "expected_output": "A verified distributed inconsistency defect showing DB commit preceding external call without compensation or outbox, leaving orders stuck in PAID without shipment.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that external warehouse failure leaves database in completed state without delivery.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows absence of compensation mechanism or reliable outbox queue for external side effect.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends transactional outbox or pending status with retry worker, and failure test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

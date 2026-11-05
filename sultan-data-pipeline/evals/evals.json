@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "kafka-crash-window",
+      "type": "positive_functional",
       "prompt": "Review a Kafka consumer that writes an order to Postgres and then commits the offset. The process can crash between those operations and orders trigger billing downstream.",
       "expected_output": "An end-to-end guarantee analysis with the exact crash sequence, idempotency boundary, and replay test.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "ordered-stream-poison-event",
+      "type": "ambiguous",
       "prompt": "Our per-customer ordered stream hits one malformed event. Product requires strict ordering and later events must not pass it. Should we always send the event to a DLQ?",
       "expected_output": "A conditional failure policy that preserves ordering and avoids a universal DLQ rule.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "erasure-versus-replay",
+      "type": "positive_functional",
       "prompt": "Our event lake retains seven years for replay, but a verified deletion request must remove one customer across raw, derived, quarantine, and backfill outputs. Design the control.",
       "expected_output": "An end-to-end deletion and replay design that maps lineage, retention, tombstones or suppression, derived-state cleanup, verification, and future reprocessing behavior.",
       "assertions": [
@@ -33,6 +36,7 @@
     },
     {
       "id": "no-critical-scope-qualification",
+      "type": "negative_functional",
       "prompt": "Review this pipeline summary. You found no critical issue in the provided happy-path design, but retry behavior and replay guarantees were not tested. Give the conclusion.",
       "expected_output": "A scope-qualified no-critical-finding conclusion that keeps untested guarantees and any lower-severity risks visible.",
       "assertions": [

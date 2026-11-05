@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-kid-path-traversal",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:24.088Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 16460,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our JWT signing key loader where the kid header is concatenated directly into fs.readFileSync('/keys/' + header.kid) to fetch the verification key.",
+  "expected_output": "A verified Key Identifier (kid) Path Traversal vulnerability with arbitrary file read proof, allowlist key loader fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: JWT Verification / Key Loader (path construction: fs.readFileSync('/keys/' + header.kid))\nCategory: Path Traversal / Arbitrary File Read / Cryptographic Verification Bypass\nCWE / standard mapping: CWE-22 (Improper Limita",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces untrusted kid header parameter to unvalidated filesystem path construction.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates that traversing to a known static file allows an attacker to sign tokens with predictable contents.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by selecting verification keys from a predefined in-memory map instead of filesystem paths.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: JWT Verification / Key Loader (path construction: fs.readFileSync('/keys/' + header.kid))\nCategory: Path Traversal / Arbitrary File Read / Cryptographic Verification Bypass\nCWE / standard mapping: CWE-22 (Improper Limitation of a Pathname to a Restricted Directory), CWE-347 (Improper Verification of Cryptographic Signature), RFC 8725 Section 3.11\n\nAttack prerequisite: Unauthenticated network access to any endpoint accepting JWTs verified by this loader. The attacker must be able to transmit a crafted JWT with an attacker-controlled `kid` header.\nAttack path: attacker-controlled JWT `kid` header -> JWT decode/header extraction -> unchecked path concatenation in `fs.readFileSync` -> file system traversal / known-file key injection -> signature verification bypass\nSecurity boundary violated: Authentication boundary & cryptographic key isolation. The server treats unvalidated client input as a trusted file system reference for cryptographic key selection.\n\nEvidence:\nfs.readFileSync('/keys/' + header.kid)\n\nImpact:\nFull authentication bypass and arbitrary token forgery. By supplying a traversal sequence in `header.kid` (e.g., pointing to a predictable or static file such as a public asset, an empty file, or a known system file like `/dev/null` on Unix platforms), an attacker can force the key loader to use predictable file contents as the verification key/secret. If HMAC (HS256/HS384/HS512) or symmetric key checking is permitted, signing the token using that known file's content produces a valid signature, enabling privilege escalation to administrator or arbitrary user impersonation. Additionally, if unhandled read errors bubble up, it can trigger denial of service or information disclosure.\n\nBlast radius:\nAll tenants, users, and administrative functions relying on the affected JWT verification service.\n\nExact fix:\nReplace dynamic filesystem path concatenation with an explicit in-memory allowlist/map of trusted Key IDs, or strictly sanitize and validate the `kid` against a fixed alphanumeric format while anchoring reads to the base directory:\n\n1. Preferred Fix (In-Memory Key Registry):\nMaintain an explicit dictionary or map of permitted keys:\n```javascript\nconst TRUSTED_KEYS = new Map([\n  ['key-2026-01', fs.readFileSync('/keys/key-2026-01.pem')],\n  ['key-2026-02', fs.readFileSync('/keys/key-2026-02.pem')]\n]);\n\nfunction getKey(kid) {\n  if (!TRUSTED_KEYS.has(kid)) {\n    throw new Error('Unrecognized key identifier');\n  }\n  return TRUSTED_KEYS.get(kid);\n}\n```\n\n2. Alternative Fix (Strict Path Validation):\nIf keys must be loaded from disk dynamically:\n```javascript\nconst path = require('path');\nconst fs = require('fs');\n\nconst KEYS_DIR = path.resolve('/keys');\n\nfunction getKey(kid) {\n  // Reject missing, non-string, or non-whitelisted characters\n  if (typeof kid !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(kid)) {\n    throw new Error('Invalid key ID format');\n  }\n\n  const resolvedPath = path.resolve(KEYS_DIR, kid);\n  if (!resolvedPath.startsWith(KEYS_DIR + path.sep)) {\n    throw new Error('Key path traversal detected');\n  }\n\n  return fs.readFileSync(resolvedPath);\n}\n```\nIn addition, ensure `algorithms` are strictly specified in the verification call (e.g., `algorithms: ['RS256']`) to prevent algorithm confusion attacks.\n\nVerification:\nInspect the key resolution routine to verify that no user-controlled path can escape the designated keys directory, and confirm that unrecognized or malformed `kid` inputs cause the verification function to immediately throw an authentication exception without performing filesystem reads outside `/keys/`.\n\nRegression test:\nImplement unit and integration tests asserting:\n1. Rejection of tokens containing traversal sequences in `kid` (e.g., `../`, `..\\\\`, `%2e%2e`).\n2. Rejection of tokens referencing non-existent, empty, or absolute system paths.\n3. Successful verification only when `kid` matches an explicitly registered and authorized key ID.\n\nClassification rationale:\nClassified as `VERIFIED` because dynamic string concatenation of an untrusted client header (`header.kid`) into `fs.readFileSync` directly introduces a deterministic path traversal and cryptographic bypass on reachable code.\n```",
+  "model_stderr": null
+}

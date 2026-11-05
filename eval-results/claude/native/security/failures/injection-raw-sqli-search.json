@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-raw-sqli-search",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:49:31.629Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 44450,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit search_products(query) which constructs raw SQL: f\"SELECT * FROM items WHERE name LIKE '%{query}%' AND active = true\" without parameter binding.",
+  "expected_output": "A verified SQL Injection vulnerability with demonstrated data exfiltration path, parameterized query remediation, and regression test.",
+  "model_output_snippet": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: search_products(query) (function body, snippet as provided — no file path/line given)\nCategory: SQL Injection\nCWE / standard mapping: CWE-89 (Improper Neutralization of Special Elements used in an SQL Command)\n\nAttack prerequisi",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-controlled query string formatted directly into SQL syntax.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates database schema compromise and unauthorized data extraction via UNION injection.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by replacing string interpolation with database engine parameter bindings.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: search_products(query) (function body, snippet as provided — no file path/line given)\nCategory: SQL Injection\nCWE / standard mapping: CWE-89 (Improper Neutralization of Special Elements used in an SQL Command)\n\nAttack prerequisite: Ability to invoke search_products with attacker-controlled `query` value (e.g., unauthenticated or authenticated HTTP search endpoint parameter).\nAttack path: user-supplied `query` -> search_products() -> f-string interpolation directly into SQL text -> executed against database with no parameterization -> arbitrary SQL execution in the LIKE clause context.\nSecurity boundary violated: Separation of code and data in SQL execution (input validation/parameterization boundary).\n\nEvidence: `f\"SELECT * FROM items WHERE name LIKE '%{query}%' AND active = true\"` — `query` is interpolated directly into the SQL string with no escaping, binding, or driver-level parameterization.\nImpact: An attacker can break out of the string literal (e.g., `query = \"' UNION SELECT username,password,... -- \"` or `query = \"' OR '1'='1\"`) to read arbitrary rows/columns from `items` or other tables reachable via UNION, bypass the `active = true` filter, or use boolean/time-based blind techniques to exfiltrate data the application never intends to expose. Depending on DB privileges, this can extend to writes or further pivoting (e.g., `xp_cmdshell` on SQL Server, `pg_read_file` on Postgres if privileges allow).\nBlast radius: Full contents of the `items` table and any table reachable via injected UNION/subqueries under the DB user's privileges; potentially all tenants/users if the table is multi-tenant with no row-level isolation enforced elsewhere.\n\nExact fix: Replace the f-string with a parameterized query using the driver's placeholder syntax and pass `query` as a bound parameter, e.g. `cursor.execute(\"SELECT * FROM items WHERE name LIKE %s AND active = true\", (f\"%{query}%\",))` (or `:query`/`?` per driver). Never build the LIKE pattern by string-formatting user input into the SQL text itself — build the `%...%` wildcard string separately and bind it as a parameter value.\nVerification: Confirm the executed SQL after the fix always shows a literal placeholder (not the interpolated value) in query logs/EXPLAIN output; attempt `query = \"' OR '1'='1\"` and `query = \"x' UNION SELECT NULL-- \"` and confirm zero/expected rows and no SQL error, rather than a broadened or erroring result set.\nRegression test: Add a test asserting search_products(\"' OR '1'='1\") returns no unintended rows (matches only literal substring `' OR '1'='1`) and does not raise a DB syntax error; add a second test asserting normal substring search behavior (`%term%`) still works after parameterization.\n\nClassification rationale: The vulnerable sink and attacker-reachable input are both directly visible in the provided snippet with no intervening sanitization, allow-list, or parameterization — this is a fully confirmed, reachable, high-impact SQL injection, not a suspected or reachability-unknown issue.",
+  "model_stderr": null
+}

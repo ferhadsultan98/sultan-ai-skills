@@ -1,0 +1,18 @@
+[
+  {
+    "pair": "sultan-frontend-design -> artifact-design",
+    "count": 3
+  },
+  {
+    "pair": "sultan-ui-ux -> sultan-frontend",
+    "count": 1
+  },
+  {
+    "pair": "sultan-ui-ux -> artifact-design",
+    "count": 1
+  },
+  {
+    "pair": "sultan-ui-ux -> artifact-diagramming",
+    "count": 1
+  }
+]

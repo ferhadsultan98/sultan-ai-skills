@@ -1,0 +1,40 @@
+{
+  "eval_id": "logic-webhook-replay-missing-timestamp",
+  "type": "positive_functional",
+  "target_reference": "business-logic-race.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our Stripe webhook handler which verifies the HMAC signature but does not validate the timestamp header, allowing captured webhooks to be replayed.",
+  "expected_output": "A verified Webhook Replay vulnerability with repeated payment processing proof, timestamp tolerance window fix, and test.",
+  "model_output_snippet": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nIm",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces captured valid webhook payload replayed indefinitely to trigger repeated business events.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates unauthorized subscription provisioning or duplicate balance credits.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing a strict 5-minute timestamp tolerance window and storing processed event IDs.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nImpact: Asset compromise\nBlast radius: Multi-tenant\n\nExact fix: Add tenant scoping\nVerification: Test cross-tenant access denial\nRegression test: test_tenant_isolation",
+  "model_stderr": null
+}

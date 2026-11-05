@@ -1,0 +1,40 @@
+{
+  "eval_id": "api-persisted-json-shape-break",
+  "type": "positive_functional",
+  "target_reference": "api-compatibility.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: in PostgreSQL 'users' table, modified JSON column structure from { settings: { theme: 'dark' } } to { theme: 'dark' }. Existing rows have old structure.",
+  "expected_output": "A verified data compatibility break showing code reading existing database records will find undefined theme property, causing UI regressions without migration.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates persisted schema incompatibility with existing database records.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows runtime failures when reading rows stored prior to the code deployment.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix includes database backfill migration and backward-compatible getter with test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

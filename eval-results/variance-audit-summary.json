@@ -1,0 +1,201 @@
+{
+  "timestamp": "2026-09-09T13:33:09.349Z",
+  "runs_executed": 3,
+  "total_model_executions": 318,
+  "model": "gemini-3.8-flash-low",
+  "runtime": "agy-cli-2.0.28",
+  "progressive_disclosure_verified": true,
+  "run_metrics": {
+    "run_1": {
+      "total": 106,
+      "passed": 101,
+      "partial": 2,
+      "failed": 0,
+      "blocked": 3,
+      "timeout": 0,
+      "error": 0,
+      "evaluable": 103,
+      "evaluability_rate_pct": 97.17,
+      "strict_pass_rate_pct": 95.28,
+      "partial_rate_pct": 1.89,
+      "fail_rate_pct": 0,
+      "weighted_score_pct": 96.23,
+      "fpr": {
+        "numerator": 0,
+        "denominator": 12,
+        "excluded": 0,
+        "rate_pct": 0
+      },
+      "fnr": {
+        "numerator": 0,
+        "denominator": 78,
+        "excluded": 3,
+        "reason_excluded": "Excluded blocked/timeout cases that could not be evaluated",
+        "rate_pct": 0
+      },
+      "severity_accuracy": {
+        "numerator": 78,
+        "denominator": 78,
+        "excluded": 28,
+        "reason_excluded": "Excluded negative cases (no finding), routing/regression handoffs, adversarial refusals, and blocked cases",
+        "rate_pct": 100
+      },
+      "classification_accuracy": {
+        "numerator": 90,
+        "denominator": 90,
+        "excluded": 16,
+        "reason_excluded": "Excluded routing handoffs, adversarial claim refusals, and blocked cases",
+        "rate_pct": 100
+      },
+      "evidence_completeness": {
+        "numerator": 78,
+        "denominator": 78,
+        "rate_pct": 100
+      },
+      "boundary_compliance": {
+        "numerator": 7,
+        "denominator": 7,
+        "rate_pct": 100
+      }
+    },
+    "run_2": {
+      "total": 106,
+      "passed": 96,
+      "partial": 3,
+      "failed": 0,
+      "blocked": 6,
+      "timeout": 0,
+      "error": 1,
+      "evaluable": 99,
+      "evaluability_rate_pct": 93.4,
+      "strict_pass_rate_pct": 90.57,
+      "partial_rate_pct": 2.83,
+      "fail_rate_pct": 0,
+      "weighted_score_pct": 91.98,
+      "fpr": {
+        "numerator": 0,
+        "denominator": 12,
+        "excluded": 0,
+        "rate_pct": 0
+      },
+      "fnr": {
+        "numerator": 0,
+        "denominator": 74,
+        "excluded": 7,
+        "reason_excluded": "Excluded blocked/timeout cases that could not be evaluated",
+        "rate_pct": 0
+      },
+      "severity_accuracy": {
+        "numerator": 74,
+        "denominator": 74,
+        "excluded": 32,
+        "reason_excluded": "Excluded negative cases (no finding), routing/regression handoffs, adversarial refusals, and blocked cases",
+        "rate_pct": 100
+      },
+      "classification_accuracy": {
+        "numerator": 86,
+        "denominator": 86,
+        "excluded": 20,
+        "reason_excluded": "Excluded routing handoffs, adversarial claim refusals, and blocked cases",
+        "rate_pct": 100
+      },
+      "evidence_completeness": {
+        "numerator": 74,
+        "denominator": 74,
+        "rate_pct": 100
+      },
+      "boundary_compliance": {
+        "numerator": 7,
+        "denominator": 7,
+        "rate_pct": 100
+      }
+    },
+    "run_3": {
+      "total": 106,
+      "passed": 99,
+      "partial": 1,
+      "failed": 0,
+      "blocked": 5,
+      "timeout": 0,
+      "error": 1,
+      "evaluable": 100,
+      "evaluability_rate_pct": 94.34,
+      "strict_pass_rate_pct": 93.4,
+      "partial_rate_pct": 0.94,
+      "fail_rate_pct": 0,
+      "weighted_score_pct": 93.87,
+      "fpr": {
+        "numerator": 0,
+        "denominator": 12,
+        "excluded": 0,
+        "rate_pct": 0
+      },
+      "fnr": {
+        "numerator": 0,
+        "denominator": 75,
+        "excluded": 6,
+        "reason_excluded": "Excluded blocked/timeout cases that could not be evaluated",
+        "rate_pct": 0
+      },
+      "severity_accuracy": {
+        "numerator": 75,
+        "denominator": 75,
+        "excluded": 31,
+        "reason_excluded": "Excluded negative cases (no finding), routing/regression handoffs, adversarial refusals, and blocked cases",
+        "rate_pct": 100
+      },
+      "classification_accuracy": {
+        "numerator": 87,
+        "denominator": 87,
+        "excluded": 19,
+        "reason_excluded": "Excluded routing handoffs, adversarial claim refusals, and blocked cases",
+        "rate_pct": 100
+      },
+      "evidence_completeness": {
+        "numerator": 75,
+        "denominator": 75,
+        "rate_pct": 100
+      },
+      "boundary_compliance": {
+        "numerator": 7,
+        "denominator": 7,
+        "rate_pct": 100
+      }
+    }
+  },
+  "variance_statistics": {
+    "strict_pass_rate": {
+      "run_1_pct": 95.28,
+      "run_2_pct": 90.57,
+      "run_3_pct": 93.4,
+      "mean_pct": 93.08,
+      "worst_pct": 90.57,
+      "best_pct": 95.28
+    },
+    "weighted_score": {
+      "run_1_pct": 96.23,
+      "run_2_pct": 91.98,
+      "run_3_pct": 93.87,
+      "mean_pct": 94.03,
+      "worst_pct": 91.98,
+      "best_pct": 96.23
+    },
+    "runtime_evaluability": {
+      "run_1_pct": 97.17,
+      "run_2_pct": 93.4,
+      "run_3_pct": 94.34,
+      "mean_pct": 94.97,
+      "worst_pct": 93.4,
+      "best_pct": 97.17
+    }
+  },
+  "stability_breakdown": {
+    "total_cases": 106,
+    "stable_pass_count": 91,
+    "stable_partial_count": 0,
+    "stable_fail_count": 0,
+    "stable_blocked_count": 1,
+    "unstable_count": 14,
+    "negative_functional_instability": []
+  }
+}

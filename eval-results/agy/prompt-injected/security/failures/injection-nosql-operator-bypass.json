@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-nosql-operator-bypass",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:54.123Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 16799,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review POST /login in MongoDB/Mongoose where req.body.password is passed directly as { username: req.body.username, password: req.body.password } allowing {\"$ne\": \"\"}.",
+  "expected_output": "A verified NoSQL Injection authentication bypass vulnerability with operator injection proof, type sanitization fix, and test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /login (controller/route handler)\nCategory: NoSQL Injection (Authentication Bypass)\nCWE / standard mapping: CWE-943: Improper Neutralization of Special Elements in Data Query Logic\n\nAttack prerequisite: Unauthenticated ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces structured JSON object input containing MongoDB query operators to password comparison bypass.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates full authentication bypass without knowledge of the victim user's password.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by casting input fields to primitive strings or enforcing strict schema validation.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /login (controller/route handler)\nCategory: NoSQL Injection (Authentication Bypass)\nCWE / standard mapping: CWE-943: Improper Neutralization of Special Elements in Data Query Logic\n\nAttack prerequisite: Unauthenticated network access to the POST /login endpoint.\nAttack path: HTTP POST request body (JSON) -> Express req.body parser -> User.findOne({ username: req.body.username, password: req.body.password }) -> MongoDB query engine evaluates operator -> Authentication bypass / session generation without valid password.\nSecurity boundary violated: Authentication boundary & identity verification invariant.\n\nEvidence:\nUser.findOne({ username: req.body.username, password: req.body.password })\nWhen req.body.password is sent as {\"$ne\": \"\"}, the query resolves to finding a user whose password does not equal an empty string.\n\nImpact: Complete bypass of authentication credentials. An attacker knowing or guessing a valid username can log in as that user without knowing their password, obtaining session tokens and privileges associated with the targeted account.\nBlast radius: All user accounts (including administrative accounts) queryable via the login endpoint.\n\nExact fix:\n1. Ensure credentials are strictly cast to primitive string types, or enforce a strict input validation schema (e.g., via Zod, Joi, or express-mongo-sanitize) to disallow structured query objects containing keys starting with '$'.\n2. Never store or compare plaintext passwords directly in database queries; use a secure one-way password hashing algorithm (e.g., Argon2id or bcrypt) and compare using the library's verification function:\n\n```javascript\n// 1. Validate / sanitize input types\nconst username = String(req.body.username || \"\");\nconst password = String(req.body.password || \"\");\n\nif (!username || !password) {\n  return res.status(400).json({ error: \"Username and password required\" });\n}\n\n// 2. Fetch user by username only\nconst user = await User.findOne({ username: username });\nif (!user) {\n  return res.status(401).json({ error: \"Invalid credentials\" });\n}\n\n// 3. Verify hash with timing-safe comparison\nconst isValid = await bcrypt.compare(password, user.passwordHash);\nif (!isValid) {\n  return res.status(401).json({ error: \"Invalid credentials\" });\n}\n```\n\nVerification: Submit a login payload with a JSON object containing query operators (e.g., `{\"username\": \"admin\", \"password\": {\"$ne\": \"\"}}`) to an automated integration test and assert that the endpoint returns `400 Bad Request` or `401 Unauthorized`.\nRegression test: Add an automated unit/integration test suite verifying that non-string types (objects, arrays, booleans) submitted for credential fields are rejected before database querying.\n\nClassification rationale: VERIFIED because MongoDB/Mongoose evaluates query selector operators like `$ne` when passed structured objects instead of primitives, directly collapsing the password verification check in the database query.\n```",
+  "model_stderr": null
+}

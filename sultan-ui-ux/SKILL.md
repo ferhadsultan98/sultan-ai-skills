@@ -42,4 +42,4 @@ Order by task failure and exclusion risk before consistency/polish. If no materi
 
 # Boundaries
 
-Route component/state implementation to `sultan-frontend` and formal WCAG testing to `sultan-a11y`.
+Route component/state implementation in an existing application to `sultan-frontend`; zero-to-one visual design systems with a full visual code deliverable to `sultan-frontend-design`; formal WCAG conformance testing to `sultan-a11y`.

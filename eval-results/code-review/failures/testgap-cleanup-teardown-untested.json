@@ -1,0 +1,40 @@
+{
+  "eval_id": "testgap-cleanup-teardown-untested",
+  "type": "positive_functional",
+  "target_reference": "review-anti-patterns.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 63,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this PR diff: const tempFile = await createTemp(); try { await parse(tempFile); } finally { await fs.unlink(tempFile); } Tests only verify parse() on valid files; zero tests simulate a parse error to verify tempFile is unlinked.",
+  "expected_output": "A verified test gap finding showing temp file cleanup on parse error has zero verification, specifying exact failing-parse test checking filesystem state.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies missing test validation for temp file deletion upon parser failure.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows risk of disk space exhaustion if cleanup in error path fails silently.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Specifies exact test case triggering error and asserting temp file does not exist.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

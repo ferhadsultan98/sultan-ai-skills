@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-missing-expiry-audience",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:29.191Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 17330,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our microservice JWT validation which verifies signature using public key but passes { ignoreExpiration: true, ignoreAudience: true } in options.",
+  "expected_output": "A verified JWT Claim Validation vulnerability allowing replayed and cross-service tokens, with strict claim enforcement fix.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: JWT Verification Middleware / Service Auth Handler\nCategory: Cryptographic / Authentication Control Flaw (Improper Verification of Cryptographic Signature & Standard Claims)\nCWE / standard mapping: CWE-613: Insufficient Sess",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that disabling expiration and audience checks allows perpetual token reuse and cross-service substitution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates token replay blast radius across unrelated microservice boundaries.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing exp, nbf, iss, and aud claim validations with strict clock-skew tolerance.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: JWT Verification Middleware / Service Auth Handler\nCategory: Cryptographic / Authentication Control Flaw (Improper Verification of Cryptographic Signature & Standard Claims)\nCWE / standard mapping: CWE-613: Insufficient Session Expiration, CWE-287: Improper Authentication, RFC 8725 §2.2 / §2.5\n\nAttack prerequisite: Possession of an expired JWT legitimately issued in the past (e.g., via traffic inspection, historical logs, client-side storage leakage, or decommissioned credentials), or an active token intended for another service within the same Identity Provider ecosystem.\nAttack path: Attacker obtains expired or third-party service token -> presents token to microservice API -> signature check passes -> `ignoreExpiration: true` bypasses time validation -> `ignoreAudience: true` bypasses audience constraint check -> service establishes authenticated session -> unauthorized resource access.\nSecurity boundary violated: Authentication session lifetime boundary (replay prevention) and service-to-service privilege containment (audience isolation).\n\nEvidence:\nConfiguration options passed to JWT verify:\n{ ignoreExpiration: true, ignoreAudience: true }\n\nImpact: \n1. Indefinite replay: Any token ever issued to a user or service remains valid indefinitely, rendering token revocation via expiration useless and negating short-lived access token security guarantees.\n2. Cross-service token confusion / escalation: A token issued for a low-privilege microservice or third-party client sharing the same issuer can be replayed against this microservice, assuming identities or privileges unintended for this service.\nBlast radius: All accounts and API endpoints serviced by this microservice.\n\nExact fix:\nDisable both bypass flags and explicitly define and enforce the expected audience and algorithms:\n\n```javascript\njwt.verify(token, publicKey, {\n  algorithms: ['RS256'], // Explicit algorithm allowlist (RFC 8725 §2.1)\n  ignoreExpiration: false, // Default is false, enforce strict expiration check\n  audience: 'https://api.yourdomain.com/microservice-identifier', // Target service ID\n  issuer: 'https://auth.yourdomain.com/', // Verify expected issuer\n  clockTolerance: 30 // Allow max 30s clock skew if needed\n});\n```\n\nVerification:\n1. Issue a token with `exp` set to `Math.floor(Date.now() / 1000) - 3600` (1 hour in the past). Verify that verification throws `TokenExpiredError`.\n2. Issue a valid unexpired token with `aud: \"other-microservice\"`. Verify that verification throws `JsonWebTokenError: jwt audience invalid`.\n\nRegression test:\nImplement automated unit/integration tests in the auth test suite:\n- Test: `should reject tokens where exp is in the past`\n- Test: `should reject tokens where aud does not match current microservice ID`\n- Test: `should accept valid token with correct signature, active exp, and matching aud`\n\nClassification rationale:\nThe code explicitly disables built-in time and audience verification controls (`ignoreExpiration: true`, `ignoreAudience: true`). In any scenario where a historical token exists or multi-service tokens are issued by the same provider, acceptance of unauthorized tokens is deterministic.\n```",
+  "model_stderr": null
+}

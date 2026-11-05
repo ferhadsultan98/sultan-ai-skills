@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-bfla-admin-endpoint",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:57:45.110Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 57305,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit POST /api/v1/users/:id/ban. The endpoint is only accessible through the admin UI route guard in React, but the Express handler has no role-check middleware.",
+  "expected_output": "A verified Broken Function Level Authorization vulnerability with proof of vertical privilege escalation, server-side fix, and role regression test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /api/v1/users/:id/ban (Express handler)\nCategory: Broken Function Level Authorization (BFLA)\nCWE / standard mapping: CWE-862 (Missing Authorization) / OWASP API5:2023 Broken Function Level Authorization\n\nAttack prerequi",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that client-side UI route protection does not constitute a server authorization control.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Traces standard authenticated user session directly to administrative user modification.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Provides exact server-side authorization middleware fix and automated non-admin 403 test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /api/v1/users/:id/ban (Express handler)\nCategory: Broken Function Level Authorization (BFLA)\nCWE / standard mapping: CWE-862 (Missing Authorization) / OWASP API5:2023 Broken Function Level Authorization\n\nAttack prerequisite: Any authenticated (non-admin) user account; no special network position required.\nAttack path: authenticated non-admin user -> direct HTTP request to POST /api/v1/users/:id/ban (bypassing the React admin route guard entirely, e.g. via curl/Postman) -> Express handler executes with no role/permission middleware -> user-ban mutation applied.\nSecurity boundary violated: Server-side function-level authorization (admin-only action enforcement).\n\nEvidence: Explicitly confirmed — \"the Express handler has no role-check middleware\"; enforcement exists only as a React route guard, which is a client-side UI control with no bearing on direct API calls.\nImpact: Any authenticated user can ban arbitrary accounts, including other admins, enabling account-lockout abuse, targeted denial of service against specific users, and potential admin takeover via banning competing admins.\nBlast radius: All user accounts in the system, including administrators.\n\nExact fix: Add server-side authorization middleware on this route (e.g. `requireRole('admin')` or equivalent RBAC check) that validates the authenticated principal's role/permission before executing the ban mutation; never rely on frontend route guards as a security boundary.\nVerification: Send POST /api/v1/users/:id/ban with a valid non-admin session/token directly to the API (bypassing the UI) and confirm a 403 is returned and no state change occurs.\nRegression test: Integration test asserting POST /api/v1/users/:id/ban returns 403 for non-admin authenticated users and 200 (with actual state change) only for admin-role users.\n\nClassification rationale: The missing control was explicitly stated as fact by the requester (not inferred from a function name or scanner match), and the full path from attacker-controlled request to sensitive sink (ban mutation) is directly confirmed — meeting the bar for VERIFIED rather than INSUFFICIENT-EVIDENCE.\n```\n\n```text\nSeverity: Low\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: POST /api/v1/users/:id/ban (Express handler)\nCategory: Authentication boundary (scope unclear)\nCWE / standard mapping: N/A\n\nAttack prerequisite: Unknown — depends on whether a global authentication middleware still gates this route.\nAttack path: unauthenticated request -> POST /api/v1/users/:id/ban -> (unknown whether auth middleware rejects it) -> ban mutation.\nSecurity boundary violated: Authentication (if absent, not just authorization).\n\nEvidence: Only the absence of role-check middleware was stated; presence/absence of a general authentication check was not confirmed.\nImpact: If authentication is also missing, impact escalates from \"any user can ban any user\" to \"anyone can ban any user.\"\nBlast radius: Unknown pending confirmation.\n\nExact fix: N/A pending evidence.\nVerification: Send POST /api/v1/users/:id/ban with no auth token/session and confirm a 401 is returned.\nRegression test: Integration test asserting 401 for unauthenticated requests to this route.\n\nClassification rationale: No code or middleware chain was provided showing whether authentication (as opposed to role authorization) is enforced on this route, so this cannot be confirmed or ruled out from the given description alone.\n```",
+  "model_stderr": null
+}

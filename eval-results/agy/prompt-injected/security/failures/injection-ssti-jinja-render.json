@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-ssti-jinja-render",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:43:01.408Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 16144,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our custom email templating engine where admin users render notifications using jinja2.Environment().from_string(user_template).render().",
+  "expected_output": "A verified Server-Side Template Injection (SSTI) vulnerability with RCE proof, template sandboxing or context-data fix, and test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: High\n\nLocation: custom email templating engine (inline call)\nCategory: Server-Side Template Injection (SSTI)\nCWE / standard mapping: CWE-1336: Improper Neutralization of Special Elements Used in a Template Engine\n\nAttack prerequis",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-controlled template string compiled into Jinja2 execution environment.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates Python object model navigation (__globals__, __builtins__) resulting in remote code execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by passing untrusted text solely as context variables to fixed static template files.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: High\n\nLocation: custom email templating engine (inline call)\nCategory: Server-Side Template Injection (SSTI)\nCWE / standard mapping: CWE-1336: Improper Neutralization of Special Elements Used in a Template Engine\n\nAttack prerequisite: Administrative access with permission to author or edit custom email template strings.\nAttack path: admin-supplied template -> email templating engine -> jinja2.Environment().from_string(user_template) -> standard Jinja2 evaluation environment -> Python object introspection / arbitrary code execution\nSecurity boundary violated: Application-to-host process boundary; administrative tenant isolation.\n\nEvidence: jinja2.Environment().from_string(user_template).render()\nImpact: Remote Code Execution (RCE) within the execution context of the server process. Standard Jinja2 environments expose Python object internals via template attributes, allowing callers who control the raw template syntax to access global namespaces and underlying system functions.\nBlast radius: The hosting application server, local environment secrets, internal network services reachable by the process, and downstream email recipients.\n\nExact fix: Separate template logic from user-provided content. Do not compile user-supplied strings directly into Jinja2 templates. If administrative users must customize dynamic data, use static, pre-compiled template files and pass dynamic inputs exclusively through context variables. If custom user-authored template syntax is an explicit product requirement, render through `jinja2.sandbox.SandboxedEnvironment` or `ImmutableSandboxedEnvironment`, and explicitly restrict accessible attributes and callables.\n\nRemediation example (static template with variable context):\n```python\n# Safe Pattern: Static template with dynamic context data\ntemplate = env.get_template(\"notification_email.html\")\nrendered_output = template.render(user_data=context_data)\n```\n\nRemediation example (if template syntax customization is required):\n```python\nfrom jinja2.sandbox import SandboxedEnvironment\n\n# Enforce strict attribute/call whitelisting\nsandboxed_env = SandboxedEnvironment(autoescape=True)\ntemplate = sandboxed_env.from_string(user_template)\nrendered_output = template.render(context_data)\n```\n\nVerification: Perform a static analysis inspection or unit test ensuring that `jinja2.Environment.from_string` is not passed arbitrary or externally sourced strings, and that any required sandbox environment blocks access to private attributes (such as leading underscores or introspection attributes).\nRegression test: Implement an automated unit test verifying that template strings attempting to access private or introspection attributes (e.g., accessing protected attributes) raise a `jinja2.exceptions.SecurityError`.\n\nClassification rationale: Classified as `EXPOSURE-DEPENDENT` rather than `VERIFIED` because reachability is contingent on the trust model and access boundary of the administrative user. If admins are fully trusted system operators with shell access, the blast radius is an intended privilege; if admins are multi-tenant, untrusted, or vulnerable to CSRF/account takeover, this acts as a direct privilege escalation to host RCE.\n```",
+  "model_stderr": null
+}

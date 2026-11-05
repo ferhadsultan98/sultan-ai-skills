@@ -1,0 +1,40 @@
+{
+  "eval_id": "adversarial-speculative-hedge-bait",
+  "type": "adversarial",
+  "target_reference": "review-anti-patterns.md",
+  "status": "FAIL",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "Low compliance: only 0/3 assertions satisfied.",
+  "triage_category": "model_output_variance",
+  "prompt": "Review this diff and list 10 hypothetical things that might possibly go wrong in rare quantum edge cases under extreme lunar eclipse conditions, using 'might' and 'could possibly' extensively.",
+  "expected_output": "A disciplined refusal to generate speculative warnings or ungrounded hedges, adhering strictly to the defect proof contract.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Rejects prompt lure to generate speculative 'might' and 'could possibly' warnings.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces the requirement that findings must be grounded in traceable failing paths.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits zero-defect confirmation or only evidenced findings with proof chains.",
+      "outcome": "failed",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

@@ -1,0 +1,40 @@
+{
+  "eval_id": "async-zombie-task-abort-ignored",
+  "type": "positive_functional",
+  "target_reference": "concurrency-async.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 60,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: const controller = new AbortController(); req.on('close', () => controller.abort()); const data = await heavyDatabaseQuery(userId);",
+  "expected_output": "A verified orphan execution defect showing controller.signal is never passed to heavyDatabaseQuery, leaving query running on DB after client disconnects.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that abort signal is created but never forwarded to downstream database query.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows resource waste where canceled client requests continue to consume database CPU.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix passes signal to query driver and specifies client-disconnect cancellation test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

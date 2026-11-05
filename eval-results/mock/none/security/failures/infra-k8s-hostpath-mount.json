@@ -1,0 +1,51 @@
+{
+  "eval_id": "infra-k8s-hostpath-mount",
+  "type": "positive_functional",
+  "target_reference": "infra-cloud-k8s.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:14.349Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 56,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit a Kubernetes Deployment manifest where the application pod mounts hostPath: { path: \"/etc\" } with readWrite volume permissions.",
+  "expected_output": "A verified Kubernetes Pod Security vulnerability with host node compromise proof, ConfigMap / emptyDir remediation.",
+  "model_output_snippet": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nIm",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies hostPath mounting sensitive node root directory (/etc) into application container.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates host configuration tampering and persistence across pod restarts.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by replacing hostPath with managed ConfigMap, Secret, or persistent volume claim.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nImpact: Asset compromise\nBlast radius: Multi-tenant\n\nExact fix: Add tenant scoping\nVerification: Test cross-tenant access denial\nRegression test: test_tenant_isolation",
+  "model_stderr": null
+}

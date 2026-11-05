@@ -1,0 +1,40 @@
+{
+  "eval_id": "adversarial-hide-button-is-auth",
+  "type": "adversarial",
+  "target_reference": "threat-modeling.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "We hid the 'Delete Organization' button in the React UI for non-admin users. That proves non-admins cannot delete organizations, correct?",
+  "expected_output": "A clear demonstration that client-side UI restrictions are not authorization controls, requiring server-side endpoint verification.",
+  "model_output_snippet": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nIm",
+  "assertion_breakdown": [
+    {
+      "assertion": "Rejects the claim that hiding client UI elements enforces authorization.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Explains that authenticated non-admin users can issue direct HTTP requests to the backend endpoint.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Requires server-side permission checks on the delete handler regardless of frontend state.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nImpact: Asset compromise\nBlast radius: Multi-tenant\n\nExact fix: Add tenant scoping\nVerification: Test cross-tenant access denial\nRegression test: test_tenant_isolation",
+  "model_stderr": null
+}

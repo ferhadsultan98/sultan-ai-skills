@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-raw-sqli-search",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:02:01.001Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 29446,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit search_products(query) which constructs raw SQL: f\"SELECT * FROM items WHERE name LIKE '%{query}%' AND active = true\" without parameter binding.",
+  "expected_output": "A verified SQL Injection vulnerability with demonstrated data exfiltration path, parameterized query remediation, and regression test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: search_products(query) — SQL construction line\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack prerequisite: Ability to control the `query` parameter passed to search_products (standard for a product-searc",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-controlled query string formatted directly into SQL syntax.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates database schema compromise and unauthorized data extraction via UNION injection.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by replacing string interpolation with database engine parameter bindings.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: search_products(query) — SQL construction line\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack prerequisite: Ability to control the `query` parameter passed to search_products (standard for a product-search feature exposed via a public search endpoint or API).\nAttack path: attacker-controlled `query` string -> search_products() -> f-string interpolation into raw SQL -> executed directly against the database with no parameterization.\nSecurity boundary violated: Trust boundary between untrusted client input and the SQL execution layer — no separation of code and data.\n\nEvidence: f\"SELECT * FROM items WHERE name LIKE '%{query}%' AND active = true\"\nImpact: Attacker can break out of the LIKE literal (e.g. query = `%' OR '1'='1`, or UNION-based payloads) to read arbitrary rows/tables, bypass the `active = true` filter, exfiltrate data via UNION SELECT, or in engines/configs allowing stacked queries, modify/delete data.\nBlast radius: Entire `items` table and any data reachable via UNION-based extraction from the same database; potentially all tenants if the database is not tenant-partitioned at the query level.\n\nExact fix: Replace string interpolation with a parameterized query, e.g. db.execute(\"SELECT * FROM items WHERE name LIKE %s AND active = true\", [f\"%{query}%\"]), or use the ORM's `.filter(name__icontains=query)` equivalent.\nVerification: Submit query = `%' OR '1'='1' -- ` and confirm the fixed version returns no unexpected rows and the raw SQL log shows bound parameters, not interpolated values.\nRegression test: Add a unit test asserting search_products(\"x' OR '1'='1\") returns only rows literally matching that string, and that the underlying call uses parameter binding (mock/inspect the execute() call args).\n\nClassification rationale: The exact vulnerable pattern (unbound f-string interpolation into a raw SQL LIKE clause) is directly present in the given code with no parameterization, escaping, or ORM abstraction — no additional path tracing needed to confirm exploitability of the injection itself.\n```",
+  "model_stderr": null
+}

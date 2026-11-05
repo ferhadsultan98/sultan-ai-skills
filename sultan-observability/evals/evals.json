@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "cardinality-review",
+      "type": "positive_functional",
       "prompt": "Review a Prometheus counter labeled by user_id, request_id, raw URL, status, and region. We need to know error rate by endpoint and region.",
       "expected_output": "A bounded metric design that removes unbounded labels and preserves the operational query.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "slo-alert",
+      "type": "positive_functional",
       "prompt": "Design an alert for a 99.9% availability SLO. Short spikes should not page, but rapid error-budget burn must page with a runbook.",
       "expected_output": "A symptom/error-budget alert with multi-window logic, ownership, runbook, and recovery condition.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "trace-privacy-and-sampling",
+      "type": "positive_functional",
       "prompt": "Instrument an AI support request across HTTP, queue, and worker boundaries. Prompts may contain PII, failures are rare, and full tracing is too expensive.",
       "expected_output": "A privacy-bounded tracing design with end-to-end context propagation, stable attributes, source redaction, cost-aware sampling, and controlled success/failure verification.",
       "assertions": [

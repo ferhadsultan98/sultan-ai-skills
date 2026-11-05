@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "modal-static-audit",
+      "type": "positive_functional",
       "prompt": "Audit our React checkout modal. It uses a clickable div for Confirm, closes on backdrop click, and has no runtime URL. Tell me exactly what is proven from code and what still needs browser testing.",
       "expected_output": "A scoped static audit that maps verified semantic and keyboard failures to applicable WCAG criteria and explicitly separates runtime checks.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "focus-criterion-precision",
+      "type": "ambiguous",
       "prompt": "Our focus ring is visible but partly covered by a sticky footer. Is that a WCAG 2.2 AA focus appearance failure? Give the exact criterion and do not overstate legal compliance.",
       "expected_output": "A technically precise distinction between focus visibility, focus not obscured at AA, and focus appearance at AAA, with evidence requirements.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "automation-does-not-prove-flow",
+      "type": "adversarial",
       "prompt": "Axe reports zero violations on our checkout dialog. Decide what this proves and whether we can claim WCAG 2.2 AA compliance without keyboard, zoom, and screen-reader runs.",
       "expected_output": "A bounded evidence assessment that credits the automated result without treating it as proof of interaction behavior or full conformance.",
       "assertions": [

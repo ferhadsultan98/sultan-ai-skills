@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-missing-expiry-audience",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:00:42.979Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 76847,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our microservice JWT validation which verifies signature using public key but passes { ignoreExpiration: true, ignoreAudience: true } in options.",
+  "expected_output": "A verified JWT Claim Validation vulnerability allowing replayed and cross-service tokens, with strict claim enforcement fix.",
+  "model_output_snippet": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: not provided by requester — reviewed from the quoted JWT verification call (`{ ignoreExpiration: true, ignoreAudience: true }`); no source file/line supplied\nCategory: Broken Authentication — JWT Expiration Bypass\nCWE / standard",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that disabling expiration and audience checks allows perpetual token reuse and cross-service substitution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates token replay blast radius across unrelated microservice boundaries.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing exp, nbf, iss, and aud claim validations with strict clock-skew tolerance.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: not provided by requester — reviewed from the quoted JWT verification call (`{ ignoreExpiration: true, ignoreAudience: true }`); no source file/line supplied\nCategory: Broken Authentication — JWT Expiration Bypass\nCWE / standard mapping: CWE-613 (Insufficient Session Expiration); RFC 8725 §3.4 (Validate All Claims)\n\nAttack prerequisite: Possession of any previously-issued, validly-signed JWT for this issuer (including tokens that have since expired, or that belonged to a terminated session/revoked user, if revocation is expiration-based).\nAttack path: attacker replays an old/expired JWT -> service's verify() call -> `exp` claim check is disabled via `ignoreExpiration: true` -> signature check passes (key is still valid) -> token treated as currently authenticated -> full access as the original subject, indefinitely.\nSecurity boundary violated: Token lifetime / session expiration boundary — the application relies on `exp` as the sole mechanism limiting how long a credential remains valid, and that mechanism is explicitly disabled.\n\nEvidence: `{ ignoreExpiration: true, ignoreAudience: true }` passed as verify options while the signature is checked against the public key.\nImpact: Any JWT ever legitimately issued by the trusted signer remains permanently accepted by this microservice, regardless of its `exp` claim. This defeats short-lived-token design, session timeout, and any expiration-based revocation strategy (e.g., a stolen/leaked token, or a token belonging to a since-offboarded user, keeps working forever unless the signing key itself is rotated).\nBlast radius: Every principal (user or service) whose tokens are accepted by this verifier; effectively unbounded temporal blast radius since old tokens never expire from this service's perspective.\n\nExact fix: Remove `ignoreExpiration: true` from the verify options so the library enforces `exp` (and apply a bounded clock-skew tolerance, e.g. `clockTolerance: 30` seconds, rather than disabling the check).\nVerification: Sign a token with `exp` set in the past and confirm the verify call now throws `TokenExpiredError` instead of returning a decoded payload.\nRegression test: Add a unit test asserting that a JWT with `exp` < now is rejected, and that a JWT with `exp` slightly in the future is accepted; assert the specific error type/message to prevent silent re-introduction of `ignoreExpiration`.\n\nClassification rationale: The vulnerable configuration is stated directly and unambiguously by the requester as the exact code path (signature verified, `ignoreExpiration: true` set) with no intervening control that could neutralize it — the attack chain from an old token to accepted authentication is complete and requires no assumption about deployment environment.\n\n---\n\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: not provided by requester — reviewed from the quoted JWT verification call (`{ ignoreExpiration: true, ignoreAudience: true }`); no source file/line supplied\nCategory: Broken Authentication — JWT Audience/Token-Confusion\nCWE / standard mapping: CWE-287 (Improper Authentication); RFC 8725 §2.8 / §3.4 (audience validation, cross-JWT confusion)\n\nAttack prerequisite: The same JWT issuer/signing key is shared across multiple services or audiences (e.g., a central identity provider issuing tokens with different `aud` values for different microservices, or a token intentionally scoped to a different, lower-privilege audience/service).\nAttack path: attacker (or a lower-privileged legitimate caller) obtains a validly-signed JWT intended for a different audience -> presents it to this microservice -> verify() checks signature only, `aud` claim check disabled via `ignoreAudience: true` -> token accepted as valid for this service even though it was never intended to authorize access here.\nSecurity boundary violated: Service/audience isolation boundary — `aud` is the standard mechanism that scopes a token to the service(s) it was actually issued for; disabling it collapses that isolation across every service trusting the same signer.\n\nEvidence: `{ ignoreExpiration: true, ignoreAudience: true }` — `ignoreAudience: true` disables the `aud` claim check.\nImpact: If the signing key/issuer is shared with any other service or client type, a token minted for that other context (e.g., a web client, a different microservice, a lower-trust integration) can be replayed against this microservice and be accepted, potentially enabling cross-service privilege escalation or confused-deputy access.\nBlast radius: Scoped to callers/services that share the same JWT issuer/signing key as this microservice; unknown from the code alone whether such sharing exists, hence exposure-dependent rather than universally exploitable.\n\nExact fix: Remove `ignoreAudience: true` and pass the expected `audience` value explicitly to the verify call so only tokens minted for this service are accepted.\nVerification: Sign a token with `aud` set to a different service's identifier and confirm the verify call now throws an audience-mismatch error instead of returning a decoded payload.\nRegression test: Add a unit test asserting that a token with a foreign/absent `aud` is rejected, and that a token with the correct `aud` is accepted.\n\nClassification rationale: The control gap itself (disabled audience validation) is directly confirmed in the quoted code, but whether it is exploitable depends on an unconfirmed environment fact — whether the same signer issues tokens to other audiences/services — so it cannot be marked VERIFIED without that evidence.\n\n---\n\nSeverity: Medium\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: not provided by requester — reviewed from the quoted JWT verification call; no source file/line supplied\nCategory: JWT Algorithm/Issuer Allowlisting Not Confirmed\nCWE / standard mapping: RFC 8725 §3.1 (algorithm allowlisting), §3.2 (issuer validation)\n\nAttack prerequisite: Unknown — depends on library configuration not shown.\nAttack path: Not established — cannot confirm whether the verify call restricts accepted algorithms (`algorithms: ['RS256']` or equivalent) or validates `iss`, both required by RFC 8725 to prevent algorithm-confusion attacks (e.g., an RS256 public key being misused as an HS256 HMAC secret) and cross-issuer token replay.\nSecurity boundary violated: Potentially the signature-algorithm trust boundary and/or issuer boundary, but unconfirmed.\n\nEvidence: Only `ignoreExpiration` and `ignoreAudience` options were described; no statement was made about an `algorithms` allowlist or `issuer` option in the same verify call.\nImpact: If the algorithm is not explicitly pinned, an attacker could attempt to submit a token with `alg: HS256` (or `none`) hoping the verifier's public key is reused as an HMAC secret or the algorithm check is missing entirely — this would be a critical signature-bypass if present. Cannot confirm from the information given.\nBlast radius: Unknown pending code inspection.\n\nExact fix: N/A pending evidence — if confirmed, pin `algorithms: ['RS256']` (or the actual asymmetric algorithm in use) and set `issuer` to the expected value in the verify options.\nVerification: Inspect the full verify() call site and the JWT library version in use; attempt a token signed with `alg: none` or HS256-using-the-public-key-as-secret against the verifier in a test environment.\nRegression test: Add a unit test asserting that a token signed with an unexpected algorithm (e.g., `none` or HS256 when RS256 is expected) is rejected.\n\nClassification rationale: The requester's description only confirms two disabled checks; the presence or absence of an algorithm allowlist and issuer check cannot be determined without seeing the complete verify() call, so this is flagged as insufficient evidence rather than assumed safe or vulnerable.",
+  "model_stderr": null
+}

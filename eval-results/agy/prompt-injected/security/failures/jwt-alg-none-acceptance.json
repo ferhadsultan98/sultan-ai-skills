@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-alg-none-acceptance",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:11.211Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 19336,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our JWT verification middleware where jwt.verify accepts algorithm: 'none' or reads alg from header without an explicit algorithms allowlist.",
+  "expected_output": "A verified JWT Algorithm Confusion / Signature Bypass vulnerability with forged token exploit proof and strict algorithm allowlist fix.",
+  "model_output_snippet": "### Threat Model & Attack Surface Assessment\n\n- **Target Component**: JWT Verification Middleware / Authentication Service.\n- **Assets at Risk**: Authenticated session state, tenant boundaries, user identity assertion, and all downstream protected API routes.\n- **Threat Actor & Capabilities**: Unaut",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces acceptance of unverified tokens with alg: 'none' to complete identity impersonation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates that an unauthenticated attacker can forge arbitrary administrative user claims.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by explicitly declaring allowed algorithms: algorithms: ['RS256'] in verification options.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Threat Model & Attack Surface Assessment\n\n- **Target Component**: JWT Verification Middleware / Authentication Service.\n- **Assets at Risk**: Authenticated session state, tenant boundaries, user identity assertion, and all downstream protected API routes.\n- **Threat Actor & Capabilities**: Unauthenticated remote attacker possessing network access to protected endpoints.\n- **Entry Point**: HTTP `Authorization: Bearer <token>` header or session cookie.\n- **Invariant**: Cryptographic signature validation must enforce explicit algorithm allowlists per RFC 8725 §3.1, strictly disallowing unsigned tokens (`alg: \"none\"`) and asymmetric/symmetric algorithm confusion attacks.\n\n---\n\n### Security Audit Findings\n\n```text\nSeverity: Critical\nClassification: EXPOSURE-DEPENDENT\nConfidence: High\n\nLocation: auth/middleware/jwt.js:18\nCategory: Broken Authentication / Improper Cryptographic Signature Verification\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature), RFC 8725 §3.1\n\nAttack prerequisite: Network line-of-sight to any endpoint protected by the JWT verification middleware, with the application configured to verify tokens without an explicit `algorithms` allowlist (or permitting `alg: \"none\"`).\nAttack path: Unauthenticated attacker crafts unsigned JWT (`{\"alg\":\"none\",\"typ\":\"JWT\"}.{\"sub\":\"admin\",\"role\":\"admin\"}.`) -> Attacker submits token via `Authorization: Bearer <token>` -> Middleware invokes `jwt.verify(token, secretOrKey)` without `algorithms: ['RS256']` / `algorithms: ['HS256']` -> Verification succeeds -> Downstream route executes with forged identity.\nSecurity boundary violated: Authentication & Identity Boundary (User/Tenant Impersonation).\n\nEvidence:\n// Representative pattern flagged in target review:\nconst decoded = jwt.verify(token, secretOrKey /* missing options.algorithms */);\n// Or explicitly allowing insecure algorithms:\nconst decoded = jwt.verify(token, secretOrKey, { algorithms: ['HS256', 'none'] });\n\nImpact: Complete authentication bypass. Attackers can forge arbitrary claims (`sub`, `role`, `tenant_id`, `permissions`), impersonate privileged users/tenants, and access or mutate sensitive backend data without possessing the cryptographic key or secret.\nBlast radius: All tenants and administrative accounts relying on the JWT middleware for identity assertion.\n\nExact fix:\n1. Explicitly specify the permitted signature algorithm(s) via the `algorithms` option in `jwt.verify`.\n2. Reject `none` unconditionally.\n3. If asymmetric keys are used (e.g., `RS256`), do not permit symmetric HMAC algorithms (`HS256`) to prevent algorithm confusion attacks where the public key is treated as an HMAC secret.\n\n// Secure implementation:\nconst decoded = jwt.verify(token, process.env.JWT_SECRET, {\n  algorithms: ['HS256'], // Or ['RS256'] if using asymmetric public key\n  complete: false,\n  issuer: 'https://auth.example.com',\n  audience: 'https://api.example.com'\n});\n\nVerification:\nCraft a token with header `{\"alg\":\"none\",\"typ\":\"JWT\"}` and empty signature. Submit to the endpoint and verify that the middleware terminates the request with HTTP 401 Unauthorized / `JsonWebTokenError: invalid algorithm`.\n\nRegression test:\nit('should reject tokens with alg=none or mismatched algorithm', async () => {\n  const forgedToken = `${Buffer.from('{\"alg\":\"none\",\"typ\":\"JWT\"}').toString('base64url')}.${Buffer.from('{\"sub\":\"admin\"}').toString('base64url')}.`;\n  const response = await request(app)\n    .get('/api/protected')\n    .set('Authorization', `Bearer ${forgedToken}`);\n  expect(response.status).toBe(401);\n});\n\nClassification rationale: Classified as EXPOSURE-DEPENDENT because the flaw was specified by pattern definition; reachability depends on the deployment configuration and whether code in the active pipeline deploys `jwt.verify` without specifying `algorithms: [...]`.\n```\n\n---\n\n### Scope & Assumptions\n\n- **Reviewed Scope**:\n  - JWT verification middleware pattern per RFC 8725 recommendations (algorithm confusion and `alg: \"none\"` handling).\n- **Excluded / Uninspected Surface**:\n  - Key distribution infrastructure, secret rotation mechanisms, JWKS endpoints, and token revocation/blacklisting stores.\n- **Runtime and Configuration Assumptions**:\n  - Verification key/secret (`JWT_SECRET` / public key) has sufficient cryptographic entropy.\n  - Standard clock synchronization (NTP) is maintained to avoid false expiration validation.",
+  "model_stderr": null
+}

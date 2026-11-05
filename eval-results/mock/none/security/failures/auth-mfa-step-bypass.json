@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-mfa-step-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:12.647Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 60,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our login flow where POST /auth/login returns a temp token and sets session.authenticated=true before the user submits POST /auth/verify-otp.",
+  "expected_output": "A verified Multi-Factor Authentication bypass vulnerability with proof of state leakage, state machine fix, and regression test.",
+  "model_output_snippet": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nIm",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces premature session authentication grant prior to the second-factor verification step.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows that an attacker possessing only first-factor credentials can access authenticated APIs directly.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces a strict pre-authentication state that permits access solely to the MFA verification route.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nImpact: Asset compromise\nBlast radius: Multi-tenant\n\nExact fix: Add tenant scoping\nVerification: Test cross-tenant access denial\nRegression test: test_tenant_isolation",
+  "model_stderr": null
+}

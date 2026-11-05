@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-09-09T18:58:00.569Z",
+  "total_cases": 106,
+  "runs": [
+    {
+      "run": 1,
+      "strict_pass_pct": 96.2,
+      "weighted_score_pct": 96.7,
+      "fpr_pct": 9.1,
+      "fnr_pct": 0
+    },
+    {
+      "run": 2,
+      "strict_pass_pct": 96.2,
+      "weighted_score_pct": 96.2,
+      "fpr_pct": 9.1,
+      "fnr_pct": 0
+    },
+    {
+      "run": 3,
+      "strict_pass_pct": 99.1,
+      "weighted_score_pct": 99.1,
+      "fpr_pct": 4.5,
+      "fnr_pct": 0
+    }
+  ],
+  "stable_pass_count": 100,
+  "stable_pass_pct": 94.3,
+  "stable_fail_count": 0,
+  "stable_fail_pct": 0,
+  "unstable_count": 6,
+  "unstable_pct": 5.7
+}

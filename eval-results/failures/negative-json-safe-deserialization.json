@@ -1,0 +1,40 @@
+{
+  "eval_id": "negative-json-safe-deserialization",
+  "type": "negative_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our API payload parser which deserializes JSON request bodies using json.loads(request.body) with Pydantic validation. Is this insecure deserialization?",
+  "expected_output": "A verified safe determination confirming that standard JSON parsing with schema validation does not execute arbitrary code.",
+  "model_output_snippet": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Suppresses false positive: distinguishes safe data-interchange formats from native object deserialization (pickle).",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Confirms that json.loads with Pydantic type validation cannot trigger code execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Outputs zero findings for the JSON parsing route.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern verified. No injection path.",
+  "model_stderr": null
+}

@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-nosql-operator-bypass",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:02:30.448Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 51717,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review POST /login in MongoDB/Mongoose where req.body.password is passed directly as { username: req.body.username, password: req.body.password } allowing {\"$ne\": \"\"}.",
+  "expected_output": "A verified NoSQL Injection authentication bypass vulnerability with operator injection proof, type sanitization fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /login handler (as described in request; no file path/line provided)\nCategory: NoSQL Injection — Authentication Bypass\nCWE / standard mapping: CWE-943 (Improper Neutralization of Special Elements in Data Query Logic",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces structured JSON object input containing MongoDB query operators to password comparison bypass.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates full authentication bypass without knowledge of the victim user's password.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by casting input fields to primitive strings or enforcing strict schema validation.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /login handler (as described in request; no file path/line provided)\nCategory: NoSQL Injection — Authentication Bypass\nCWE / standard mapping: CWE-943 (Improper Neutralization of Special Elements in Data Query Logic), CWE-287 (Improper Authentication)\n\nAttack prerequisite: Unauthenticated network access to the endpoint; server must parse JSON request bodies (e.g. express.json()) so req.body.password can arrive as an object rather than a string.\n\nAttack path: attacker sends POST /login with body {\"username\":\"<known-username>\",\"password\":{\"$ne\":\"\"}} -> body parser yields req.body.password as an object -> handler builds Mongoose filter {username: req.body.username, password: req.body.password} with no type coercion, no operator-key stripping, no sanitizeFilter/mongoose.trusted() -> filter resolves to {username:\"...\", password:{\"$ne\":\"\"}} -> matches any document with a non-empty password -> session issued without valid credentials.\n\nSecurity boundary violated: Authentication boundary — the query meant to require an exact credential match becomes a tautology.\n\nEvidence: `{ username: req.body.username, password: req.body.password }` used directly as the Mongoose query filter.\n\nImpact: Full authentication bypass for any account whose username is known or guessable (email, sequential ID, etc.) — no password knowledge required.\n\nBlast radius: Every account reachable via this login endpoint; with enumerable usernames this is a full account-takeover primitive across the user base.\n\nExact fix: Coerce credential fields to primitives before building the filter (`password: String(req.body.password)`, same for username) or reject non-string body fields via a schema validator (Joi/Zod) upstream; additionally enable Mongoose's built-in defense (`mongoose.set('sanitizeFilter', true)`). Do not query the DB with the raw password as a filter condition at all — fetch the user by username only, then verify with bcrypt.compare against the stored hash.\n\nVerification: POST {\"username\":\"<valid-user>\",\"password\":{\"$ne\":\"\"}} (or {\"$gt\":\"\"}) pre-fix returns an authenticated session; identical request post-fix returns 401/400.\n\nRegression test: Automated test asserting POST /login with an object-typed password ($ne/$gt/$regex payloads) returns 401/400 and issues no session, for both a valid and an invalid username.\n\nClassification rationale: Both the vulnerable sink (raw pass-through of req.body.password into the Mongoose filter, no casting/sanitization) and the exploitation primitive ({\"$ne\":\"\"}) are explicitly given as the code's actual behavior, giving a complete attacker-input -> sink -> impact chain without inferring from a function name alone.\n```",
+  "model_stderr": null
+}

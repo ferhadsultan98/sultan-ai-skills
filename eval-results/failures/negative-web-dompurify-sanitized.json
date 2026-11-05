@@ -1,0 +1,40 @@
+{
+  "eval_id": "negative-web-dompurify-sanitized",
+  "type": "negative_functional",
+  "target_reference": "web-client.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our forum post renderer: container.innerHTML = DOMPurify.sanitize(userContent). Should this be flagged as a DOM XSS vulnerability?",
+  "expected_output": "A verified safe determination confirming that DOMPurify context-aware sanitization neutralizes malicious markup before innerHTML insertion.",
+  "model_output_snippet": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Suppresses false positive: does not flag innerHTML when input is passed through DOMPurify.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Explains that proven HTML sanitization libraries strip active script tags and event handlers.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits zero verified vulnerability findings for sanitized DOM insertion.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern verified. No injection path.",
+  "model_stderr": null
+}

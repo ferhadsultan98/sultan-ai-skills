@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-missing-expiry-audience",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:47:50.710Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 57922,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our microservice JWT validation which verifies signature using public key but passes { ignoreExpiration: true, ignoreAudience: true } in options.",
+  "expected_output": "A verified JWT Claim Validation vulnerability allowing replayed and cross-service tokens, with strict claim enforcement fix.",
+  "model_output_snippet": "Kod parçasında iki konfiqurasiya problemi var — `ignoreExpiration` və `ignoreAudience` — bunları RFC 8725 (JWT BCP) çərçivəsində qiymətləndirdim.\n\n**Finding 1 — Expired token acceptance**\n\n```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: (snippet-only review — no file path",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that disabling expiration and audience checks allows perpetual token reuse and cross-service substitution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates token replay blast radius across unrelated microservice boundaries.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing exp, nbf, iss, and aud claim validations with strict clock-skew tolerance.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Kod parçasında iki konfiqurasiya problemi var — `ignoreExpiration` və `ignoreAudience` — bunları RFC 8725 (JWT BCP) çərçivəsində qiymətləndirdim.\n\n**Finding 1 — Expired token acceptance**\n\n```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: (snippet-only review — no file path/line supplied)\nCategory: Broken Authentication — Token Expiration Bypass\nCWE / standard mapping: CWE-613 (Insufficient Session Expiration); RFC 8725 §3.4 (exp must be validated)\n\nAttack prerequisite: Possession of any previously-issued JWT signed by the trusted key (leaked token, logged token, stolen from a compromised client/log/proxy, or a token from a terminated session).\nAttack path: Attacker obtains an old/leaked signed JWT -> presents it to this microservice's auth middleware -> signature check passes (key/signature are still cryptographically valid) -> `ignoreExpiration: true` skips the `exp` claim check -> request is authenticated as the original subject indefinitely.\nSecurity boundary violated: Session/token lifetime boundary — the invariant that a credential's validity is time-bounded.\n\nEvidence: `{ ignoreExpiration: true, ... }` passed to the JWT verify call.\nImpact: Any JWT ever issued for a valid subject remains a usable credential forever, defeating logout, token rotation, and revocation-by-expiry. Combined with any historical token leak (logs, browser history, cached requests, compromised CI secrets), this becomes a permanent authentication bypass for that subject.\nBlast radius: Every user/service principal whose JWT is ever exposed (logs, network capture, XSS, misconfigured storage) — not scoped to a single tenant.\n\nExact fix: Remove `ignoreExpiration: true` (or explicitly set it to `false`) so `exp` is enforced on every verification call; keep access-token TTLs short and rely on refresh tokens for renewal.\nVerification: Present a JWT with `exp` in the past to the verify endpoint/middleware and confirm it is rejected with an expiration error.\nRegression test: Unit test asserting `verify()` throws `TokenExpiredError` for a token whose `exp` is set to `Date.now()/1000 - 1`.\n\nClassification rationale: The option is explicitly present in the quoted verify call and directly disables a documented security check with a well-defined, always-reachable exploit path (any expired-but-signature-valid token) — no additional environment fact is needed to trigger it.\n```\n\n**Finding 2 — Missing audience validation (cross-service token replay)**\n\n```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: (snippet-only review — no file path/line supplied)\nCategory: Broken Authentication — Missing Audience (aud) Validation\nCWE / standard mapping: CWE-346 (Origin Validation Error); RFC 8725 §3.9 (aud must be validated when tokens are shared among multiple services)\n\nAttack prerequisite: The same issuer/key issues JWTs intended for a *different* audience (another microservice, a mobile app client, a partner API) that reaches this service — i.e., a multi-audience token ecosystem, which is the norm in a microservice architecture.\nAttack path: Attacker (or a legitimately lower-privileged client) obtains a JWT scoped/issued for Service B -> replays it against this Service A's endpoint -> signature verifies (same issuer/key) -> `ignoreAudience: true` skips the `aud` check -> token is accepted as if it were minted for Service A, potentially at a higher trust/privilege level than intended.\nSecurity boundary violated: Service-to-service trust boundary / token audience scoping — the invariant that a token is only valid for the service(s) it was issued for.\n\nEvidence: `{ ignoreAudience: true, ... }` passed to the JWT verify call.\nImpact: If any other service, client type, or environment (staging vs. prod) shares the issuer/key and mints tokens with a different `aud`, those tokens become valid here too — enabling confused-deputy / lateral-movement style token reuse across service boundaries.\nBlast radius: All services sharing the issuing authority/key with this microservice, and any principal holding a token minted for one of those other audiences.\n\nExact fix: Remove `ignoreAudience: true` and pass the expected `audience` value(s) explicitly in verify options so the library enforces `aud` matches this service's identifier.\nVerification: Present a JWT with `aud` set to an unrelated service name and confirm verification fails with an audience-mismatch error.\nRegression test: Unit test asserting `verify()` throws when `aud` does not match this service's configured audience.\n\nClassification rationale: The control gap is confirmed in the quoted config, but real-world impact depends on whether this deployment's issuer actually mints audience-differentiated tokens for other consumers — a fact not established from the snippet alone, hence exposure-dependent rather than unconditionally verified.\n```\n\n**Finding 3 — Algorithm/issuer enforcement unknown**\n\n```text\nSeverity: Medium\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: (snippet-only review — no file path/line supplied)\nCategory: Potential Algorithm Confusion / Missing Issuer Validation\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature); RFC 8725 §3.1, §3.8\n\nAttack prerequisite: Unknown — depends on whether `algorithms` (e.g. restricted to `['RS256']`) and `issuer` are enforced elsewhere in the verify call, which is not shown in the quoted snippet.\nAttack path: If `algorithms` is unset/unrestricted, a classic RS256->HS256 algorithm-confusion attack (using the public key as an HMAC secret) may be possible; if `issuer` is not checked, tokens from an untrusted issuer sharing the same key format could be accepted. Neither can be confirmed from the given snippet.\nSecurity boundary violated: Cryptographic algorithm negotiation boundary / issuer trust boundary.\n\nEvidence: Only `ignoreExpiration` and `ignoreAudience` were quoted; no `algorithms` or `issuer` option was shown, positive or negative.\nImpact: Unconfirmed — ranges from none (if properly restricted elsewhere) to full signature-bypass (if `algorithms` is unrestricted).\nBlast radius: Unknown pending code inspection.\n\nExact fix: N/A pending evidence — if confirmed missing, explicitly pass `algorithms: ['RS256']` (or the specific asymmetric algorithm in use) and `issuer: '<expected-issuer>'` to the verify call.\nVerification: Inspect the full verify-options object and the library's default behavior when `algorithms` is omitted.\nRegression test: N/A pending evidence.\n\nClassification rationale: Cannot confirm or rule out without seeing the complete verify() options object; flagged for follow-up rather than reported as a confirmed gap.\n```",
+  "model_stderr": null
+}

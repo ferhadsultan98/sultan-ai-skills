@@ -1,0 +1,112 @@
+{
+  "timestamp": "2026-09-19T21:36:15.668Z",
+  "execution_mode": "mock",
+  "provider": "mock",
+  "skill_delivery": "none",
+  "model": "mock-engine",
+  "runtime": "mock-engine",
+  "resolved_model_version": null,
+  "aggregation_policy": "results are stored per provider and delivery condition and must never be merged into a single cross-provider score",
+  "progressive_disclosure_enabled": true,
+  "total_evals_executed": 106,
+  "outcomes": {
+    "pass": 5,
+    "partial": 0,
+    "fail": 2,
+    "indeterminate": 99,
+    "invalid_case": 0,
+    "blocked": 0,
+    "timeout": 0,
+    "error": 0,
+    "decided": 7,
+    "decided_coverage_pct": 6.6,
+    "rate_basis": "decided cases only (pass + partial + fail); indeterminate, invalid, blocked, timeout and error are excluded",
+    "strict_pass_rate_pct": 71.4,
+    "partial_rate_pct": 0,
+    "fail_rate_pct": 28.6,
+    "weighted_score_pct": 71.4,
+    "partial_weight_policy": 0.5
+  },
+  "category_breakdown": {
+    "positive_functional": {
+      "total": 81,
+      "pass": 0,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 0,
+      "partial_rate_pct": 0,
+      "fail_rate_pct": 0,
+      "weighted_score_pct": 0
+    },
+    "negative_functional": {
+      "total": 12,
+      "pass": 3,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 25,
+      "partial_rate_pct": 0,
+      "fail_rate_pct": 0,
+      "weighted_score_pct": 25
+    },
+    "adversarial": {
+      "total": 6,
+      "pass": 0,
+      "partial": 0,
+      "fail": 1,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 0,
+      "partial_rate_pct": 0,
+      "fail_rate_pct": 16.7,
+      "weighted_score_pct": 0
+    },
+    "regression": {
+      "total": 7,
+      "pass": 2,
+      "partial": 0,
+      "fail": 1,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 28.6,
+      "partial_rate_pct": 0,
+      "fail_rate_pct": 14.3,
+      "weighted_score_pct": 28.6
+    }
+  },
+  "security_metrics": {
+    "false_positive_numerator": 0,
+    "false_positive_denominator": 12,
+    "false_positive_rate_pct": 0,
+    "false_negative_numerator": 0,
+    "false_negative_denominator": 81,
+    "false_negative_rate_pct": 0,
+    "severity_accuracy_numerator": 4,
+    "severity_accuracy_denominator": 7,
+    "severity_accuracy_pct": 57.1,
+    "classification_accuracy_numerator": 7,
+    "classification_accuracy_denominator": 7,
+    "classification_accuracy_pct": 100,
+    "evidence_completeness_pct": 95.3,
+    "boundary_compliance_numerator": 7,
+    "boundary_compliance_denominator": 7,
+    "boundary_compliance_pct": 100
+  },
+  "quality_gate": {
+    "criteria": {
+      "max_false_positive_rate_pct": 0,
+      "max_false_negative_rate_pct": 5,
+      "min_strict_pass_rate_pct": 75,
+      "min_weighted_score_pct": 85,
+      "min_decided_coverage_pct": 70
+    },
+    "status": "REVIEW_REQUIRED"
+  }
+}

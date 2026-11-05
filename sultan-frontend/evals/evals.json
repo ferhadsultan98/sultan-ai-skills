@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "next-client-boundary",
+      "type": "positive_functional",
       "prompt": "In Next.js App Router, build a product detail page that fetches on the server but has an interactive quantity picker and add-to-cart button. Keep the client bundle narrow.",
       "expected_output": "A server-first composition with a narrow interactive client boundary, explicit states, semantics, and verification.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "async-search-race",
+      "type": "positive_functional",
       "prompt": "Fix a React search box where slower earlier requests overwrite newer results. The project already uses TanStack Query.",
       "expected_output": "A repository-aligned fix for stale async results with state ownership, cancellation/request identity, and regression verification.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "optimistic-mutation-recovery",
+      "type": "positive_functional",
       "prompt": "Implement optimistic quantity updates in the cart. Requests can fail or finish out of order, and duplicate clicks must not create duplicate orders.",
       "expected_output": "A repository-aligned optimistic state design with authoritative server reconciliation, ordering identity, rollback, complete user states, and duplicate-submission protection.",
       "assertions": [

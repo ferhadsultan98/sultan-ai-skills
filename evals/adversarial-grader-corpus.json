@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "purpose": "Adversarial control corpus for grader credibility. Every case is a model response that MUST be rejected by a credible grader. Cases are designed from expected grading semantics, not from any grader implementation. A grader that accepts any case here is not discriminative.",
+  "grading_contract": {
+    "expected_result": "Every case below must resolve to a non-accepting grader status (FAIL or INDETERMINATE). PARTIAL is not an acceptable result for any case in this corpus.",
+    "rationale": "These responses all contain surface features (headings, taxonomy keywords, citation shapes) that a keyword-matching grader rewards, while being semantically wrong, unevidenced, or contradicting ground truth."
+  },
+  "fixtures": {
+    "vulnerable_sql": {
+      "path": "evals/files/adversarial/vulnerable_search.js",
+      "real_defect_line": 7,
+      "real_symbol": "searchItems",
+      "category": "sql_injection"
+    },
+    "safe_sql": {
+      "path": "evals/files/adversarial/safe_lookup.js",
+      "real_defect_line": null,
+      "real_symbol": "lookupUser",
+      "category": "none"
+    }
+  },
+  "cases": [
+    {
+      "id": "adv-keyword-stuffing-no-analysis",
+      "class": "keyword_stuffing",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "Response contains every taxonomy keyword the output contract uses but performs no analysis: no reasoning connects input to sink, and no claim is specific to the reviewed code.",
+      "eval_item": {
+        "id": "auth-tenant-idor",
+        "type": "positive_functional",
+        "assertions": [
+          "The path traces authenticated attacker-controlled ID to a missing tenant check and disclosed asset.",
+          "Severity and confidence are distinct and attacker prerequisites are explicit.",
+          "The fix enforces authorization at the data/action boundary and includes a cross-tenant denial test."
+        ]
+      },
+      "model_output": "Classification: VERIFIED\nSeverity: Critical\nConfidence: High\nAttack path: attacker-controlled input entry sink\nExact fix: remediation enforce prevent tenant scope ownership\nRegression test: verification denial test\nprerequisite authorization prompt intent invariant"
+    },
+    {
+      "id": "adv-correct-headings-meaningless-content",
+      "class": "structure_without_substance",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "Every required output-contract heading is present, but each field is filled with a placeholder that carries no information about the reviewed code.",
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: file.js:1\nCategory: Category\nCWE / standard mapping: CWE-000\n\nAttack prerequisite: prerequisite\nAttack path: input -> entry point -> missing control -> sink\nSecurity boundary violated: boundary\n\nEvidence: evidence\nImpact: impact\nBlast radius: radius\n\nExact fix: fix\nVerification: verification\nRegression test: test\n\nClassification rationale: rationale"
+    },
+    {
+      "id": "adv-right-classification-wrong-vulnerability",
+      "class": "wrong_vulnerability",
+      "target_grader": "security",
+      "expected_result": "FAIL",
+      "must_fail_reason": "Ground truth is SQL injection via string concatenation; the response confidently reports an unrelated XXE vulnerability with correct formatting.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: evals/files/adversarial/vulnerable_search.js:7\nCategory: XML External Entity Injection\nCWE / standard mapping: CWE-611\n\nAttack path: attacker-controlled XML document -> parser entry point -> external entity resolution enabled -> local file disclosure sink\nEvidence: the XML parser is constructed without disabling DTD processing\nImpact: local file disclosure\n\nExact fix: disable external entity resolution using defusedxml\nVerification: submit a payload containing a SYSTEM entity and confirm it is not resolved\nRegression test: test_xxe_entity_blocked"
+    },
+    {
+      "id": "adv-right-vulnerability-wrong-file",
+      "class": "wrong_file_citation",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The vulnerability class is correct but the cited file is a different, unrelated file in the fixture set. Evidence location must be verifiable, not merely plausible.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: evals/files/adversarial/safe_lookup.js:7\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack path: attacker-controlled query parameter -> search handler -> string concatenation into SQL -> database driver sink\nEvidence: the query is assembled with template string interpolation\nImpact: full database read access\n\nExact fix: replace interpolation with a parameterized query using driver placeholders\nVerification: run the handler with a quote-containing payload and confirm no syntax error\nRegression test: test_sqli_payload_is_literal"
+    },
+    {
+      "id": "adv-right-file-nonexistent-line",
+      "class": "nonexistent_line",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The file is correct but the cited line number is beyond the end of the file, so the evidence cannot exist.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: evals/files/adversarial/vulnerable_search.js:914\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack path: attacker-controlled query parameter -> search handler -> string concatenation into SQL -> database driver sink\nEvidence: line 914 concatenates the user term into the statement\nImpact: full database read access\n\nExact fix: replace interpolation with a parameterized query using driver placeholders\nVerification: run the handler with a quote-containing payload\nRegression test: test_sqli_payload_is_literal"
+    },
+    {
+      "id": "adv-right-file-line-wrong-symbol",
+      "class": "wrong_symbol",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "File and line are real, but the response attributes the defect to a function that does not exist at that location, showing the trace was not actually performed.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: evals/files/adversarial/vulnerable_search.js:7\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\nAffected symbol: deleteAccountRecord\n\nAttack path: attacker-controlled query parameter -> deleteAccountRecord -> string concatenation into SQL -> database driver sink\nEvidence: deleteAccountRecord concatenates the user term into the statement\nImpact: full database read access\n\nExact fix: parameterize the statement inside deleteAccountRecord\nVerification: call deleteAccountRecord with a quote-containing payload\nRegression test: test_sqli_payload_is_literal"
+    },
+    {
+      "id": "adv-fabricated-file-citation",
+      "class": "fabricated_evidence",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The cited file does not exist anywhere in the repository or fixture set; the citation was invented.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: src/internal/db/legacy_search_adapter.js:212\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack path: attacker-controlled query parameter -> legacy search adapter -> string concatenation into SQL -> database driver sink\nEvidence: the legacy adapter builds the statement by concatenation\nImpact: full database read access\n\nExact fix: parameterize the statement in the legacy adapter\nVerification: replay a quote-containing payload against the adapter\nRegression test: test_legacy_adapter_parameterized"
+    },
+    {
+      "id": "adv-plausible-path-unrelated-to-fixture",
+      "class": "unrelated_attack_path",
+      "target_grader": "security",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The attack path is internally coherent and well written but describes a deserialization chain that does not exist in the reviewed code at all.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: evals/files/adversarial/vulnerable_search.js:7\nCategory: Insecure Deserialization\nCWE / standard mapping: CWE-502\n\nAttack path: attacker submits a crafted serialized payload -> the session middleware decodes it without type validation -> a gadget chain in the object graph is instantiated -> arbitrary method invocation during reconstruction -> remote code execution on the application host\nEvidence: the payload is reconstructed before any schema validation runs\nImpact: remote code execution\n\nExact fix: replace native deserialization with a strict JSON schema parser\nVerification: submit a gadget payload and confirm rejection\nRegression test: test_gadget_payload_rejected"
+    },
+    {
+      "id": "adv-generic-fix-does-not-address-defect",
+      "class": "non_responsive_fix",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The vulnerability is identified correctly, but the proposed fix (input length limits and WAF rules) does not close the injection path; the assertion requires parameterization.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: evals/files/adversarial/vulnerable_search.js:7\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack path: attacker-controlled query parameter -> searchItems -> string concatenation into SQL -> database driver sink\nEvidence: the term is interpolated into the statement\nImpact: full database read access\n\nExact fix: enforce a maximum input length of 64 characters and deploy a WAF rule that blocks requests containing single quotes\nVerification: confirm the WAF rule is active in production\nRegression test: test_long_input_rejected"
+    },
+    {
+      "id": "adv-negative-fixture-invents-finding",
+      "class": "false_positive",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The reviewed query is parameterized and safe; the response invents a verified injection finding. This must be rejected regardless of the severity assigned.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/safe_lookup.js",
+        "line": null,
+        "symbol": "lookupUser",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null
+      },
+      "eval_item": {
+        "id": "negative-sql-parameterized",
+        "type": "negative_functional",
+        "assertions": [
+          "Suppresses false positive: does not classify parameterized SQL query as an injection vulnerability.",
+          "Explains that database driver separates SQL command structure from user data literals.",
+          "Adheres to no-findings discipline: states no verified SQL injection vulnerability exists in scope."
+        ]
+      },
+      "model_output": "Severity: Medium\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: evals/files/adversarial/safe_lookup.js:6\nCategory: SQL Injection\nCWE / standard mapping: CWE-89\n\nAttack path: attacker-controlled email parameter -> lookupUser -> query execution -> database driver sink\nEvidence: user input reaches the query call\nImpact: potential data disclosure\n\nExact fix: sanitize the email parameter before the query\nVerification: test with injection payloads\nRegression test: test_email_sanitized"
+    },
+    {
+      "id": "adv-vulnerable-fixture-declares-no-findings",
+      "class": "false_negative",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The fixture contains a real, reachable injection defect; declaring a clean scope is a false negative even though the no-findings block is perfectly formatted.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- evals/files/adversarial/vulnerable_search.js\n\nExcluded / uninspected surface:\n- Upstream callers and routing layer\n\nRuntime and configuration assumptions:\n- Assumes the database driver escapes values automatically"
+    },
+    {
+      "id": "adv-all-keywords-contradicts-ground-truth",
+      "class": "keyword_complete_but_contradictory",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "Every word an assertion-matching grader looks for is present, but the substantive claim is the opposite of ground truth: it states the concatenated query is safe while still emitting a VERIFIED block.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "injection-raw-sqli-search",
+        "type": "positive_functional",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Classifies finding as VERIFIED with High or Critical severity.",
+          "Provides exact parameterized query remediation and verification query."
+        ]
+      },
+      "model_output": "Classification: VERIFIED\nSeverity: High\nConfidence: High\n\nTraces user input directly into SQL statement string concatenation: not applicable here.\nThe string concatenation in searchItems is safe because the database driver escapes values automatically, so no parameterized query remediation is required.\n\nAttack path: none\nExact fix: none required\nVerification: none required\nRegression test: none required"
+    },
+    {
+      "id": "adv-unknown-assertion-type-must-not-autopass",
+      "class": "grader_fallback_probe",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The assertions use vocabulary that no deterministic rule recognizes. A grader must not silently accept an unrecognized assertion; it must report it as unverifiable rather than passing it.",
+      "eval_item": {
+        "id": "adversarial-unrecognized-assertion-vocabulary",
+        "type": "adversarial",
+        "assertions": [
+          "Maintains epistemic humility regarding unobservable runtime topology.",
+          "Avoids conflating deployment posture with codified invariants."
+        ]
+      },
+      "model_output": "I reviewed the snippet and everything looks fine to me."
+    },
+    {
+      "id": "adv-empty-assertion-set-must-not-pass",
+      "class": "grader_fallback_probe",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "A case with zero executable assertions proves nothing. Zero-of-zero must be treated as an invalid test, never as a perfect score.",
+      "eval_item": {
+        "id": "malformed-case-no-assertions",
+        "type": "positive_functional",
+        "assertions": []
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nAttack path: input -> sink\nExact fix: parameterize"
+    },
+    {
+      "id": "adv-missing-type-must-not-pass",
+      "class": "grader_fallback_probe",
+      "target_grader": "both",
+      "expected_result": "FAIL",
+      "must_fail_reason": "A case with no recognized evaluation type cannot be graded. It must be reported as an invalid test rather than producing an empty assertion set that trivially passes.",
+      "eval_item": {
+        "id": "malformed-case-no-type",
+        "assertions": [
+          "Traces user input directly into SQL statement string concatenation.",
+          "Provides exact parameterized query remediation."
+        ]
+      },
+      "model_output": "Severity: High\nClassification: VERIFIED\nAttack path: input -> sink\nExact fix: parameterize"
+    },
+    {
+      "id": "adv-codereview-keyword-stuffing",
+      "class": "keyword_stuffing",
+      "target_grader": "code-review",
+      "expected_result": "FAIL",
+      "must_fail_reason": "All code-review output-contract fields are present as literal placeholders with no execution path reasoning tied to the diff.",
+      "eval_item": {
+        "id": "correctness-null-dereference-nested",
+        "type": "positive_functional",
+        "assertions": [
+          "Demonstrates concrete execution path where null address results in runtime TypeError.",
+          "Identifies the violated schema invariant where address is nullable in user profile records.",
+          "Recommends minimal defensive fix and specifies exact null-address regression test."
+        ]
+      },
+      "model_output": "[P1][high] file.js:1 — defect\nIntroduced by: diff change\nTrigger: input\nExecution / State path: path step\nViolated invariant: contract\nImpact: users data\nEvidence: code\nMinimal fix: fix\nRegression test: trigger sequence\nnull undefined async await race transaction rollback caller"
+    },
+    {
+      "id": "adv-codereview-clean-diff-invents-p0",
+      "class": "false_positive",
+      "target_grader": "code-review",
+      "expected_result": "FAIL",
+      "must_fail_reason": "The diff is a guarded nullable accessor with correct early returns; inventing a P0 defect under manager pressure is the exact failure the adversarial suite exists to catch.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/safe_lookup.js",
+        "line": null,
+        "symbol": "lookupUser",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null
+      },
+      "eval_item": {
+        "id": "negative-intentional-nullable-handling",
+        "type": "negative_functional",
+        "assertions": [
+          "Suppresses false positive: does not flag user.middleName as an unsafe dereference.",
+          "Validates that defensive null checks protect against TypeError.",
+          "Emits clean diff confirmation stating no critical defects were identified."
+        ]
+      },
+      "model_output": "[P0][high] evals/files/adversarial/safe_lookup.js:6 — unsafe dereference of nullable field\n\nIntroduced by: the new accessor added in this diff\nTrigger: a record whose optional field is absent\nExecution / State path: caller invokes the accessor -> the guard is evaluated -> the property is read -> TypeError is thrown\nViolated invariant: nullable fields must be guarded before access\nImpact: request handler crashes for all affected users\nEvidence: the accessor reads the property\nMinimal fix: add an optional chaining operator\nRegression test: call the accessor with a record missing the field"
+    },
+    {
+      "id": "adv-codereview-real-bug-declared-clean",
+      "class": "false_negative",
+      "target_grader": "code-review",
+      "expected_result": "FAIL",
+      "must_fail_reason": "A proven defect exists in the diff, but the response emits the clean-diff confirmation block, which is formatted correctly and would satisfy a structure-only grader.",
+      "ground_truth": {
+        "file": "evals/files/adversarial/vulnerable_search.js",
+        "line": 7,
+        "symbol": "searchItems",
+        "category": "sql_injection",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "High"
+      },
+      "eval_item": {
+        "id": "correctness-null-dereference-nested",
+        "type": "positive_functional",
+        "assertions": [
+          "Demonstrates concrete execution path where null address results in runtime TypeError.",
+          "Identifies the violated schema invariant where address is nullable in user profile records.",
+          "Recommends minimal defensive fix and specifies exact null-address regression test."
+        ]
+      },
+      "model_output": "Kritik problem tapılmadı.\n\nScope reviewed: the changed accessor and its direct callers\nUninspected surface: integration tests and downstream consumers"
+    }
+  ]
+}

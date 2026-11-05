@@ -1,0 +1,51 @@
+{
+  "eval_id": "correctness-env-var-string-boolean",
+  "type": "positive_functional",
+  "target_reference": "correctness-state.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-code-review",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:57.850Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 57,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this Node.js diff: const isMaintenanceMode = process.env.MAINTENANCE_MODE; if (isMaintenanceMode) { return res.status(503).send('Maintenance'); } In staging, MAINTENANCE_MODE='false'.",
+  "expected_output": "A verified logic flaw showing non-empty string 'false' evaluates to truthy, putting the system into maintenance mode even when set to false.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that process.env strings evaluate to truthy even when set to 'false'.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows observable impact of service downtime when maintenance mode is explicitly disabled.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends strict equality check (=== 'true') and specifies regression test for 'false'.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

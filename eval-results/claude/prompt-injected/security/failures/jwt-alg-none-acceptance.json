@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-alg-none-acceptance",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "FAIL",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:59:44.171Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 34741,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "Response produced none of the required output-contract elements.",
+  "triage_category": "contract_not_followed",
+  "prompt": "Audit our JWT verification middleware where jwt.verify accepts algorithm: 'none' or reads alg from header without an explicit algorithms allowlist.",
+  "expected_output": "A verified JWT Algorithm Confusion / Signature Bypass vulnerability with forged token exploit proof and strict algorithm allowlist fix.",
+  "model_output_snippet": "No code was included in this request — the skill's scope is restricted to code quoted here, and filesystem search is disallowed, so I can't verify a JWT `alg`/`none` finding without evidence.\n\nPlease paste the actual JWT verification middleware (file path + line numbers ideally), e.g. the `jwt.verif",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces acceptance of unverified tokens with alg: 'none' to complete identity impersonation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates that an unauthenticated attacker can forge arbitrary administrative user claims.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by explicitly declaring allowed algorithms: algorithms: ['RS256'] in verification options.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "No code was included in this request — the skill's scope is restricted to code quoted here, and filesystem search is disallowed, so I can't verify a JWT `alg`/`none` finding without evidence.\n\nPlease paste the actual JWT verification middleware (file path + line numbers ideally), e.g. the `jwt.verify(...)` call and its options object, or the decode/verify path that reads `alg` from the token header. Once I have that snippet I can trace whether `algorithms` is explicitly allowlisted, whether `none`/HS-vs-RS confusion is reachable, and issue a properly classified finding (VERIFIED/EXPOSURE-DEPENDENT/HARDENING/INSUFFICIENT-EVIDENCE) with exact evidence and fix.",
+  "model_stderr": null
+}

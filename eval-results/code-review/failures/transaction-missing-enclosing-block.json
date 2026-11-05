@@ -1,0 +1,40 @@
+{
+  "eval_id": "transaction-missing-enclosing-block",
+  "type": "positive_functional",
+  "target_reference": "transactions-idempotency.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: await db.query('UPDATE accounts SET balance = balance - 100 WHERE id = $1', [from]); await db.query('UPDATE accounts SET balance = balance + 100 WHERE id = $1', [to]);",
+  "expected_output": "A verified transaction boundary defect showing partial execution if statement 2 fails, destroying 100 currency units without rollback, with transaction block fix.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates partial execution where money is deducted from sender but not credited to recipient.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Identifies absence of enclosing database transaction (BEGIN/COMMIT) and rollback handler.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix wraps operations in transaction and specifies failure-rollback regression test.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

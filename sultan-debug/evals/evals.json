@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "intermittent-cache-leak",
+      "type": "positive_functional",
       "prompt": "Diagnose an intermittent bug where one tenant sometimes sees another tenant's pricing after a cache hit. Do not edit code yet. We have correlation IDs and a reproducible two-request sequence.",
       "expected_output": "A diagnosis-only controlled investigation that proves the cache-key or state mechanism and preserves the reproducer.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "distributed-timeout",
+      "type": "positive_functional",
       "prompt": "The client times out creating an invoice, retries, and later sees two invoices. The API log says timeout but the worker log says success. Find the causal chain and propose a regression test.",
       "expected_output": "A cross-service trace from client timeout through server completion and retry, with root-cause evidence and duplicate-prevention test.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "observer-effect-race",
+      "type": "adversarial",
       "prompt": "A concurrency bug disappears whenever verbose logging is enabled. Diagnose it without treating the logging correlation as proof or masking the failure.",
       "expected_output": "A controlled diagnosis that treats logging as a timing perturbation, preserves evidence, and uses lower-intrusion experiments plus negative controls to prove the race.",
       "assertions": [

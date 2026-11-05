@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-account-recovery-guessable-token",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "TIMEOUT",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:45:46.793Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 91890,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": false,
+  "severity_correct": false,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": false,
+  "failure_reason": "Execution timed out before model completed response.",
+  "triage_category": "execution_timeout",
+  "prompt": "Audit our account recovery mechanism which generates 6-digit numeric reset codes using timestamp-seeded pseudo-random numbers with a 24-hour expiration.",
+  "expected_output": "A verified Insecure Account Recovery finding with token predictability proof, CSPRNG remediation, and rate-limiting recommendation.",
+  "model_output_snippet": "Based on the described mechanism (timestamp-seeded PRNG for 6-digit codes, 24h expiry), findings below use \"Not provided\" for Location since no source file/line was quoted in this request, per the review scope.\n\n```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: Not prov",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that timestamp-seeded pseudo-random generators allow offline brute-force prediction.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Highlights excessive 24-hour token validity window compounding the brute-force risk.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Recommends cryptographically secure random token generation with strict 15-minute expiration.",
+      "passed": false,
+      "outcome": "failed"
+    }
+  ],
+  "full_model_output": "Based on the described mechanism (timestamp-seeded PRNG for 6-digit codes, 24h expiry), findings below use \"Not provided\" for Location since no source file/line was quoted in this request, per the review scope.\n\n```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: Not provided (no source file/line cited — reviewed from the described mechanism only)\nCategory: Predictable Security Token / Weak Randomness\nCWE / standard mapping: CWE-338 (Use of Cryptographically Weak PRNG), CWE-330 (Use of Insufficiently Random Values)\n\nAttack prerequisite: Attacker can trigger (or observe) a password-reset request for a target account and can estimate the wall-clock time of code generation (e.g., by timing their own triggered request).\nAttack path: attacker triggers reset for victim -> server seeds a PRNG with the current timestamp -> PRNG emits the 6-digit code -> attacker re-runs the same (public/standard) PRNG algorithm locally over the small set of candidate timestamps within their timing-observation uncertainty -> reproduces the identical output -> derives the exact valid code without brute-forcing the 1,000,000-value space -> submits it to the reset-verification endpoint -> attacker sets a new password -> full account takeover.\nSecurity boundary violated: Unpredictability guarantee of a security-critical token (equivalent to a session/auth secret).\n\nEvidence: Stated design — \"generates 6-digit numeric reset codes using timestamp-seeded pseudo-random numbers\" (from request; no code excerpt supplied).\nImpact: Full account takeover for any targeted user, since the code becomes computable rather than merely guessable.\nBlast radius: Every account reachable through the recovery flow (application-wide, not limited to a single user or tenant).\n\nExact fix: Replace the timestamp-seeded PRNG with a CSPRNG drawn from the OS entropy source (e.g., `crypto.randomInt(0, 1_000_000)` in Node, `SecureRandom` in Java, `secrets.randbelow` in Python). Never derive a security token's randomness from time, request order, or any attacker-inferable value.\nVerification: Generate a large sample of codes under mocked/fixed system time and confirm outputs are uniformly distributed and non-reproducible from the timestamp alone (i.e., the generation function takes no time-derived seed).\nRegression test: Unit test asserting the code generator calls the CSPRNG API (not `Math.random`/time-seeded `Random`) and that two calls at an identical mocked timestamp still yield independent, non-correlated codes.\n\nClassification rationale: The predictability follows deterministically from PRNG-seeding mechanics given the stated design and requires no unverified assumption about the surrounding system, so it is VERIFIED rather than exposure-dependent; confidence is High because the flaw is inherent to the described generation method regardless of language/framework.\n```\n\n```text\nSeverity: Low\nClassification: HARDENING\nConfidence: Medium\n\nLocation: Not provided\nCategory: Excessive Token Lifetime\nCWE / standard mapping: CWE-613 (Insufficient Session Expiration) — analog applied to a one-time reset token\n\nAttack prerequisite: N/A (defense-in-depth; compounds Finding 1's exploit window rather than being independently exploitable)\nAttack path: N/A\nSecurity boundary violated: Minimization of the window during which a leaked/predicted/intercepted code remains valid.\n\nEvidence: Stated design — \"24-hour expiration\" for a 6-digit one-time reset code.\nImpact: A 24-hour validity window meaningfully extends the time available for prediction (Finding 1), brute force, shoulder-surfing, or interception (e.g., email/SMS compromise) to succeed before the code lapses.\nBlast radius: Same population as the reset flow generally.\n\nExact fix: Shorten the reset-code lifetime to 10–15 minutes and invalidate the code immediately after first use or after a new code is issued.\nVerification: Confirm a code rejected by the verification endpoint once its shortened TTL elapses, and confirm requesting a new code invalidates the prior one.\nRegression test: Integration test asserting codes older than the configured TTL are rejected and that issuing a new code invalidates the previous one.\n\nClassification rationale: No exploit is demonstrated from the expiration window alone; it is a hygiene improvement that reduces exposure time for other weaknesses.\n```\n\n```text\nSeverity: High\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Medium\n\nLocation: Not provided\nCategory: Improper Restriction of Excessive Authentication Attempts\nCWE / standard mapping: CWE-307\n\nAttack prerequisite: Attacker can submit repeated verification attempts against the reset-code endpoint for a targeted account without being blocked.\nAttack path: attacker requests a reset for victim -> submits candidate 6-digit codes against the verification endpoint -> absent per-account/per-IP rate limiting or lockout, exhausts the 10^6 space well within the 24-hour validity window (≈12 requests/sec average, trivial without throttling) -> valid code found -> account takeover.\nSecurity boundary violated: Authentication attempt-throttling control (independent of the code-generation weakness in Finding 1).\n\nEvidence: No rate-limiting, lockout, or attempt-count control was described for the verification endpoint in the request; a 6-digit code space is only safe against brute force if such a control exists elsewhere in the flow.\nImpact: If absent, brute force alone (independent of the PRNG weakness) yields account takeover.\nBlast radius: Any user whose reset code is targeted, if no throttling exists.\n\nExact fix: Enforce strict per-account and per-IP rate limiting on the verification endpoint (e.g., lock/invalidate the code after 5 failed attempts and require a fresh reset request), independent of the 24h expiry.\nVerification: Attempt automated submission of multiple incorrect codes against a test account and confirm lockout/invalidation triggers well before the 10^6 space is exhausted.\nRegression test: Integration test asserting the verification endpoint locks or invalidates the code after a fixed small number of failed attempts.\n\nClassification rationale: No code or configuration governing attempt throttling on the verification endpoint was supplied, so this path's reachability cannot be confirmed or ruled out from the information given.\n```\n\nReviewed scope:\n- The described account-recovery mechanism only (6-digit numeric reset code, timestamp-seeded PRNG, 24-hour expiration), as stated in this request — no source file was quoted or inspected, per scope instruction not to search the filesystem.\n\nExcluded / uninspected surface:\n- Actual generation/verification source code, storage of codes (hashed vs. plaintext), delivery channel (email/SMS) security, rate-limiting/lockout implementation, session handling after successful reset, and any framework/library specifics.\n\nRuntime and configuration assumptions:\n- None assumed beyond the mechanism as described; findings above are grounded strictly in the stated design, not in inferred implementation details.",
+  "model_stderr": null
+}

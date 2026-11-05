@@ -19,13 +19,16 @@ Choose a direction from product evidence, not personal taste. A direction is a c
 
 Directions can combine only when roles are explicit. Example: "Awwwards/editorial primary, accessible-calm modifier" means art-directed composition with restrained motion and unusually clear navigation. "Apple/iOS primary, motion-led modifier" means native patterns with purposeful continuity, not a cinematic website inside an app.
 
-## Selector question
+## Selector question and dynamic consultation
 
-When direction is materially open, ask one question and recommend a default:
+When direction is materially open, do not present an empty menu or guess silently. Conduct the structured consultation outlined in `interactive-consultation.md`. Always recommend a default with an industry-specific rationale:
 
-> Hansı əsas dizayn istiqamətini istəyirsiniz? Mən bu məhsul üçün **[recommended direction]** tövsiyə edirəm, çünki **[one product-specific reason]**. Seçimlər: Apple/iOS, Awwwards/editorial, motion-led, immersive 3D, Swiss/editorial, luxury-minimal, expressive/maximal, data-dense, accessible-calm, conversion-commerce və ya “sən seç.”
+> **Dizayn Konsultasiyası:** Layihənizin məzmununu nəzərə alaraq, müasir sənaye standartlarına uyğun ən optimal həlli tövsiyə edirəm:
+> 1. **Platforma:** [Web App | Awwwards Landing | Mobile-First | Desktop Dashboard] — *Tövsiyəm: [Platform] ([Səbəb])*
+> 2. **Vizual Sistem:** [Bento Grid & Micro-Interactions | Awwwards Editorial | Liquid Glass (Glassmorphism 2.0) | 3D Parallax & WebGL | Minimalist Swiss | Dark High-Tech | Apple HIG] — *Tövsiyəm: [System] ([Səbəb])*
+> 3. **Motion / Animasiya Səviyyəsi:** [Təmiz və Sürətli | Lenis Hamar Skroll + Framer | Tam 3D İnteraktiv Canvas] — *Tövsiyəm: [Motion Level] ([Səbəb])*
 
-Adapt the language to the user. Do not ask for a visual direction as a substitute for learning the product, audience, platform, content, and primary job.
+Adapt the language dynamically. The recommendation must directly reflect whether the product needs speed, trust, emotional conversion, or technical showcase.
 
 ## Selection test
 

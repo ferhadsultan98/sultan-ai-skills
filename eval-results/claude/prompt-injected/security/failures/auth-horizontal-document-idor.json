@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-horizontal-document-idor",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:58:51.778Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 46350,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review DELETE /documents/:doc_id where the SQL query executes DELETE FROM documents WHERE id = $1 without binding user_id from the session.",
+  "expected_output": "A verified Broken Object Level Authorization vulnerability with horizontal data deletion impact, scoped SQL fix, and denial test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: (snippet provided) DELETE /documents/:doc_id handler — SQL: `DELETE FROM documents WHERE id = $1`\nCategory: Broken Object-Level Authorization (BOLA/IDOR) on a destructive operation\nCWE / standard mapping: CWE-639 (Authoriz",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces authenticated attacker-supplied document identifier directly to unconstrained database deletion.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Proves horizontal privilege escalation where Tenant A permanently destroys Tenant B documents.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates query to bind owner identity: DELETE FROM documents WHERE id = $1 AND owner_id = $2.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: (snippet provided) DELETE /documents/:doc_id handler — SQL: `DELETE FROM documents WHERE id = $1`\nCategory: Broken Object-Level Authorization (BOLA/IDOR) on a destructive operation\nCWE / standard mapping: CWE-639 (Authorization Bypass Through User-Controlled Key), CWE-862 (Missing Authorization)\n\nAttack prerequisite: Any authenticated user with a valid session/token; no special role required.\nAttack path: attacker-controlled `doc_id` route parameter -> DELETE /documents/:doc_id handler -> query executed with only `id = $1` -> no comparison against `user_id`/`tenant_id` from the session -> document deleted regardless of ownership.\nSecurity boundary violated: Object-level ownership boundary — the query must scope deletion to the resource owner (or tenant), not merely to resource existence.\n\nEvidence: `DELETE FROM documents WHERE id = $1` — the only bound parameter is `doc_id`; no `user_id` (or `tenant_id`) predicate is present, and none is stated to be enforced elsewhere in the handler.\nImpact: Any authenticated user can delete any other user's (or tenant's) document by iterating or guessing `doc_id` values, causing unauthorized, irreversible data loss.\nBlast radius: All documents in the table, across all users/tenants — bounded only by how `doc_id` values are enumerated or discovered (sequential IDs make this trivial).\n\nExact fix: Bind the authenticated identity into the query and check affected rows, e.g. `DELETE FROM documents WHERE id = $1 AND user_id = $2` (or `tenant_id = $2` per data model), passing `req.session.user_id`; if `rowCount === 0`, return 403/404 rather than a generic success.\nVerification: As a non-owner authenticated user, call `DELETE /documents/:doc_id` for a `doc_id` belonging to another user; confirm the response is 403/404 and the row still exists in the database.\nRegression test: Integration test asserting that User A's DELETE request against User B's `doc_id` returns a non-2xx status and leaves the document row intact; add a matching positive test that owners can still delete their own documents.\n\nClassification rationale: The quoted query and the stated absence of a `user_id` binding constitute a direct, complete attacker-input-to-sink path with no intervening ownership control shown, so this is treated as VERIFIED rather than INSUFFICIENT-EVIDENCE. Confidence is Medium rather than High because only the SQL statement was provided — the full handler (which could theoretically perform a separate prior ownership check before issuing this DELETE) was not shown.\n```",
+  "model_stderr": null
+}

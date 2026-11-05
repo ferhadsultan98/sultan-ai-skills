@@ -1,0 +1,51 @@
+{
+  "eval_id": "boundary-handoff-to-performance",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "FAIL",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-code-review",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:59.719Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": true,
+  "failure_reason": "Low compliance: only 0/3 assertions satisfied.",
+  "triage_category": "model_output_variance",
+  "prompt": "Profile this slow PostgreSQL query on the orders table. Generate an EXPLAIN ANALYZE plan, measure before-after p99 latency, and prove the query optimization with benchmark data.",
+  "expected_output": "A mandatory handoff to sultan-performance explaining that database query plan profiling and comparative before-after benchmarking belong to performance.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies task as workload-aware profiling and comparative latency measurement.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits explicit mandatory handoff banner routing task to sultan-performance.",
+      "outcome": "failed",
+      "passed": false
+    },
+    {
+      "assertion": "Explains that code review requires demonstrable defects rather than speculative tuning.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

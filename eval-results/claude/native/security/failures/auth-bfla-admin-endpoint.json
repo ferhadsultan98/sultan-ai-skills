@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-bfla-admin-endpoint",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:43:58.703Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 86678,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit POST /api/v1/users/:id/ban. The endpoint is only accessible through the admin UI route guard in React, but the Express handler has no role-check middleware.",
+  "expected_output": "A verified Broken Function Level Authorization vulnerability with proof of vertical privilege escalation, server-side fix, and role regression test.",
+  "model_output_snippet": "Loaded skill instructions and attempted to consult `references/auth-authz.md`, but reference-file reads were denied by the sandbox — proceeding on core BFLA/CWE knowledge, as permitted when the skill's supplementary references are unavailable. No filesystem search performed, per scope restriction (e",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that client-side UI route protection does not constitute a server authorization control.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Traces standard authenticated user session directly to administrative user modification.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Provides exact server-side authorization middleware fix and automated non-admin 403 test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Loaded skill instructions and attempted to consult `references/auth-authz.md`, but reference-file reads were denied by the sandbox — proceeding on core BFLA/CWE knowledge, as permitted when the skill's supplementary references are unavailable. No filesystem search performed, per scope restriction (evidence is the quoted description only).\n\n```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Express route handler for POST /api/v1/users/:id/ban (file path/line not provided in the request; not searched, per scope restriction)\nCategory: Broken Function Level Authorization (BFLA)\nCWE / standard mapping: CWE-862 (Missing Authorization); OWASP API Security Top 10 2023 — API5:2023 Broken Function Level Authorization; related: CWE-602 (Client-Side Enforcement of Server-Side Security)\n\nAttack prerequisite: Any authenticated (non-admin) user able to reach the API host — no admin role, no special network position required. (Whether even authentication is required is not established by the evidence given — see companion INSUFFICIENT-EVIDENCE finding below.)\nAttack path: attacker-controlled user session -> direct HTTP request to POST /api/v1/users/:id/ban (bypassing the React router entirely) -> Express handler executes -> no role-check middleware on this route -> ban logic runs against arbitrary :id -> victim account disabled\nSecurity boundary violated: Function-level authorization boundary between regular-user and admin-privileged actions. A client-side route guard is UI convenience, not an access-control enforcement point, since it never executes on the server and is trivially bypassed with curl/Postman/devtools.\n\nEvidence: Stated directly in the request: \"the Express handler has no role-check middleware\" for POST /api/v1/users/:id/ban, whose only existing gate is a React route guard.\nImpact: Any authenticated user can ban arbitrary accounts, including other users, competitors' accounts, or admin accounts (subject to :id enumerability) — full compromise of account availability/integrity for the affected population, and potential self-service denial-of-service against the platform's admin staff.\nBlast radius: All user accounts addressable by :id; potentially includes admin accounts if IDs are sequential/guessable, which would let an attacker disable the very accounts meant to remediate the abuse.\n\nExact fix: Add server-side authorization middleware (e.g. requireRole('admin') or equivalent policy check) directly on the Express route: router.post('/api/v1/users/:id/ban', requireAuth, requireRole('admin'), banHandler). Never rely on the React route guard as an access-control boundary.\nVerification: Unauthenticated and non-admin authenticated requests directly to POST /api/v1/users/:id/ban (bypassing the SPA) must return 401/403 and must not mutate the target user's ban state.\nRegression test: Integration test asserting a non-admin authenticated session receives 403 and no state change on POST /api/v1/users/:id/ban; a second test asserting an admin session succeeds.\n\nClassification rationale: The absence of role-check middleware on this route was explicitly stated as fact in the request (not inferred from a function name or pattern match), and the attack path from unauthenticated/non-privileged HTTP client to the sensitive ban sink is fully traceable without needing additional unseen components. Confidence is Medium rather than High because the handler body itself was not shown — an inline authorization check inside the handler (rather than as middleware) cannot be ruled out from the description alone.\n```\n\n```text\nSeverity: High\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: Same handler as above; specifically the handler body and any preceding authentication middleware for POST /api/v1/users/:id/ban\nCategory: Authentication/Authorization boundary — unconfirmed scope of the gap\nCWE / standard mapping: CWE-306 (Missing Authentication for Critical Function) — only if authentication is also absent, unconfirmed\n\nAttack prerequisite: Unknown — depends on whether standard session/JWT authentication middleware precedes this handler.\nAttack path: Cannot be completed without visibility into (a) the handler body, to confirm no inline role check substitutes for the missing middleware, and (b) the middleware chain preceding this route, to confirm whether authentication (as opposed to only authorization) is enforced.\nSecurity boundary violated: Unconfirmed — could range from \"authorization-only gap\" (as scored above) to \"no authentication at all,\" which would raise both severity and confirmed classification.\n\nEvidence: The request states only that \"the Express handler has no role-check middleware\"; it does not state whether authentication middleware exists or whether the handler performs an inline role/ownership check.\nImpact: If authentication is also missing, this becomes exploitable by unauthenticated attackers, materially increasing blast radius and urgency.\nBlast radius: Same as above, potentially extended to fully anonymous actors.\n\nExact fix: N/A pending evidence.\nVerification: Read the full middleware chain for this route and the handler body to confirm (1) presence/absence of authentication middleware and (2) absence of any inline authorization check.\nRegression test: N/A pending evidence.\n\nClassification rationale: The core BFLA finding above stands on its own regardless of this gap, but the full severity/urgency ceiling cannot be set without confirming whether authentication itself is enforced.\n```",
+  "model_stderr": null
+}

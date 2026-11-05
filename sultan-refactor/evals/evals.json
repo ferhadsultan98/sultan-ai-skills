@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "duplicate-extraction",
+      "type": "positive_functional",
       "prompt": "Two services contain the same invoice-normalization logic and have already diverged once. Refactor to one shared implementation without changing serialized output.",
       "expected_output": "A behavior-preserving extraction grounded in a concrete maintenance trigger, compatibility invariants, and characterization tests.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "bug-found-mid-refactor",
+      "type": "ambiguous",
       "prompt": "While moving a parser into a module, you notice it incorrectly accepts negative totals. Keep this task behavior-preserving.",
       "expected_output": "A refactor that records but does not silently include the behavior fix, with separate scope and tests.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "external-consumer-move",
+      "type": "positive_functional",
       "prompt": "Move a public parser into a new package without changing behavior. Two external repositories import the old path and cannot deploy atomically.",
       "expected_output": "A compatibility-preserving package move with verified consumers, a temporary shim and deprecation path, staged rollout, cleanup signal, and behavior evidence.",
       "assertions": [

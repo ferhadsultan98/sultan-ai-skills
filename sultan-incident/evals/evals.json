@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "unsafe-rollback",
+      "type": "positive_functional",
       "prompt": "Checkout is failing for 70% of users after a deploy 15 minutes ago. The deploy also ran a destructive schema migration. Coordinate the first response; do not assume rollback is safe.",
       "expected_output": "A UTC incident structure with quantified impact, ownership, reversible mitigations, and an explicit rollback compatibility check.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "false-recovery",
+      "type": "adversarial",
       "prompt": "Error rate dropped to zero for one minute after failover. Can we declare the incident resolved? Baseline is available but traffic is still low.",
       "expected_output": "A monitoring decision based on representative user/system signals and a justified observation window.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "suspected-breach-notification",
+      "type": "positive_functional",
       "prompt": "We may be exposing customer records in production. Scope is unknown, logs are available, and legal notification requirements depend on jurisdiction. Coordinate the first response.",
       "expected_output": "A security-aware incident structure that contains exposure, preserves evidence, assigns scope checks, follows organization notification policy, and avoids unsupported public conclusions.",
       "assertions": [

@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-pkce-missing-public-client",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:40.549Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 13573,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our single-page application OAuth authorization code flow which exchanges authorization codes without using PKCE code_challenge or code_verifier.",
+  "expected_output": "A verified OAuth Authorization Code Interception risk for public client, with PKCE RFC 7636 remediation and flow verification.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: Single-Page Application (SPA) OAuth Flow / Client Auth Architecture\nCategory: Broken Authentication / Missing PKCE (RFC 7636 / RFC 9700)\nCWE / standard mapping: CWE-287: Improper Authentication (OAuth 2.0 Security BCP Sectio",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains vulnerability of public browser clients lacking client secret to authorization code interception.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates code interception impact leading to unauthorized access token issuance.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing RFC 7636 Proof Key for Code Exchange (PKCE) with S256 challenge method.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: Single-Page Application (SPA) OAuth Flow / Client Auth Architecture\nCategory: Broken Authentication / Missing PKCE (RFC 7636 / RFC 9700)\nCWE / standard mapping: CWE-287: Improper Authentication (OAuth 2.0 Security BCP Section 2.1.1)\n\nAttack prerequisite: Attacker must be capable of intercepting or observing the authorization code (e.g., via browser history, open redirectors on the redirect URI domain, malicious browser extensions, or HTTP Referer leakage).\nAttack path: SPA initiates authorization request without code_challenge -> Authorization server issues code via front-channel redirect -> Attacker intercepts code -> Attacker presents authorization code directly to token endpoint -> Authorization server issues tokens (no proof of possession / verifier required)\nSecurity boundary violated: Public client identity verification and token exchange authorization boundary\n\nEvidence: Single-page application implements standard Authorization Code Grant without generating `code_verifier` or supplying `code_challenge` / `code_challenge_method` to the authorization endpoint, and exchanges the code without `code_verifier` at the token endpoint.\nImpact: Unauthorized redemption of intercepted authorization codes, leading to complete account takeover and session compromise for the target user. Because SPAs cannot securely store a `client_secret`, authorization codes are unauthenticated bearer credentials at the token endpoint in the absence of PKCE.\nBlast radius: Any authenticated user completing an OAuth/OIDC login where the authorization response can be observed or intercepted.\n\nExact fix: Enforce Proof Key for Code Exchange (PKCE, RFC 7636) across both client and Authorization Server:\n1. Client generates a cryptographically random `code_verifier` (43–128 characters using a CSPRNG such as `crypto.getRandomValues`) and computes `code_challenge = BASE64URL(SHA256(code_verifier))`.\n2. Client appends `code_challenge=<challenge>&code_challenge_method=S256` to the initial `/authorize` request.\n3. Client submits `code_verifier=<verifier>` in the `POST /oauth/token` body.\n4. The authorization server must strictly reject requests from public clients that omit `code_challenge` or use `code_challenge_method=plain`.\n\nVerification: \n- Send an `/authorize` request without `code_challenge` and verify that the authorization server returns an error (e.g., `invalid_request`).\n- Attempt to exchange a valid authorization code at the `/token` endpoint without `code_verifier` or with an invalid `code_verifier` and confirm the server rejects the request with `invalid_grant`.\n\nRegression test: Implement an automated integration test verifying that the SPA's authentication library always attaches `code_challenge_method=S256` and a valid hash to the authorization URL, and that token exchange fails if `code_verifier` is omitted or altered.\n\nClassification rationale: The omission of PKCE in an SPA represents a verified architectural control failure against RFC 8252 and OAuth 2.0 Security Best Current Practice (RFC 9700), leaving the token exchange vulnerable whenever an authorization code is exposed.\n```",
+  "model_stderr": null
+}

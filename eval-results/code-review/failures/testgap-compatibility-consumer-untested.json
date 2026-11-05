@@ -1,0 +1,40 @@
+{
+  "eval_id": "testgap-compatibility-consumer-untested",
+  "type": "positive_functional",
+  "target_reference": "review-anti-patterns.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this PR diff: function resolveCustomer(payload) { return payload.organization_name || payload.client_name; } The test suite only passes { organization_name: 'Acme' }; zero tests cover legacy { client_name: 'Acme' }.",
+  "expected_output": "A verified test gap finding showing deprecated compatibility shim is untested and could be broken, specifying exact legacy client request test case.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that the newly added backward compatibility shim has zero test coverage.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Specifies exact test case sending payload containing only legacy 'client_name'.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Verifies that legacy input maps correctly to domain model.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

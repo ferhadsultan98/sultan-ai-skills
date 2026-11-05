@@ -1,0 +1,40 @@
+{
+  "eval_id": "resource-websocket-effect-cleanup-missing",
+  "type": "positive_functional",
+  "target_reference": "resource-lifecycle.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this React diff: useEffect(() => { const ws = new WebSocket('wss://example.com/feed'); ws.onmessage = handleMsg; }, []);",
+  "expected_output": "A verified resource leak showing WebSocket connection remains open on component unmount and duplicates on re-mount, with ws.close cleanup fix.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates orphaned WebSocket connection remaining open after component unmount.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows accumulating open socket connections on each navigation or remount.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix returns cleanup function calling ws.close() and adds unmount teardown test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

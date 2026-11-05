@@ -1,0 +1,51 @@
+{
+  "eval_id": "web-csrf-cookie-no-samesite",
+  "type": "positive_functional",
+  "target_reference": "web-client.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:13.799Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our banking funds-transfer endpoint which relies on session cookies without SameSite attributes, lacks CSRF tokens, and accepts POST from any origin.",
+  "expected_output": "A verified Cross-Site Request Forgery vulnerability with cross-origin fund transfer proof, anti-CSRF token and SameSite fix.",
+  "model_output_snippet": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nIm",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces state-changing POST request relying purely on ambient credentials without origin verification.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates unauthorized fund transfer executed silently when victim visits external webpage.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by adding SameSite=Lax/Strict cookie attributes and validating anti-CSRF tokens.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nImpact: Asset compromise\nBlast radius: Multi-tenant\n\nExact fix: Add tenant scoping\nVerification: Test cross-tenant access denial\nRegression test: test_tenant_isolation",
+  "model_stderr": null
+}

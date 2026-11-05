@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-tenant-isolation-rls-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:59:38.129Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 58552,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit a multi-tenant reporting query executed by an admin user that queries shared tables without setting the tenant context session variable in PostgreSQL RLS.",
+  "expected_output": "A verified Tenant Isolation control gap with cross-tenant data exposure impact, session context binding fix, and isolation test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: not provided — no source file or query snippet was quoted in this request; scenario described only as \"admin reporting query against shared tables, tenant session variable not set\"\nCategory: Broken Tenant Isolati",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces query execution in shared database where missing RLS session variable bypasses isolation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates multi-tenant confidentiality compromise affecting all database customers.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing transactional session variable initialization prior to report execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: not provided — no source file or query snippet was quoted in this request; scenario described only as \"admin reporting query against shared tables, tenant session variable not set\"\nCategory: Broken Tenant Isolation / Row-Level Security Bypass\nCWE / standard mapping: CWE-284 (Improper Access Control), CWE-863 (Incorrect Authorization)\n\nAttack prerequisite: Admin-role application access; the DB role used for the reporting connection either (a) owns the shared tables, (b) has the BYPASSRLS attribute, or (c) is a superuser — any of which causes PostgreSQL to skip RLS policy evaluation entirely regardless of session state.\nAttack path: admin invokes reporting feature -> app opens/reuses a DB connection without executing `SET app.tenant_id` / `SELECT set_config(...)` -> query runs against shared table -> if connecting role bypasses RLS (owner/BYPASSRLS/superuser), or if the policy predicate treats a NULL/unset `current_setting()` as permissive, all tenants' rows are returned -> admin report renders cross-tenant data to a principal scoped to one tenant.\nSecurity boundary violated: Tenant isolation enforced via PostgreSQL RLS\n\nEvidence: Behavior as described in the request — tenant context session variable is not set before the query executes against shared, RLS-protected tables. No policy definition or connection-role grants were supplied to confirm which failure mode applies.\nImpact: If the connecting role bypasses RLS, or the policy's `current_setting(..., true)` fallback is non-restrictive, the query returns every tenant's rows in a single response, exposed to one admin session/report output.\nBlast radius: All tenants whose rows exist in the queried shared tables, for every execution of this reporting path.\n\nExact fix: Never rely solely on RLS for isolation on a connection that can bypass it. Explicitly call `SELECT set_config('app.tenant_id', $1, true)` (or `SET LOCAL`) inside the same transaction before every query on shared tables, ensure the reporting DB role has neither BYPASSRLS nor table ownership, and write policies as fail-closed: `USING (tenant_id = current_setting('app.tenant_id', true)::uuid)` with no permissive OR branch for NULL. If the admin report is intentionally cross-tenant, replace implicit RLS reliance with an explicit, audited `is_platform_admin()` policy branch instead of an unset-variable bypass.\nVerification: Run the reporting query as the actual application role with `app.tenant_id` deliberately left unset and confirm it returns zero rows (fail-closed), then confirm `\\du+` / `pg_roles` shows `rolbypassrls = false` and the role does not own the target tables.\nRegression test: Integration test that opens a fresh connection, skips `set_config`, executes the reporting query, and asserts either an error or zero rows — never rows belonging to a tenant other than the caller's.\n\nClassification rationale: The described control gap (missing tenant context) is confirmed, but whether it is actually exploitable depends on an unconfirmed environment condition — the privilege level of the DB role executing the report and the exact RLS policy predicate — neither of which was supplied.\n\n---\n\nSeverity: Low\nClassification: HARDENING\nConfidence: Medium\n\nLocation: not provided — same described reporting query\nCategory: Defense-in-Depth Gap in Tenant-Scoped Queries\nCWE / standard mapping: CWE-1220 (Insufficient Granularity of Access Control)\n\nAttack prerequisite: None additional — applies regardless of whether RLS is currently bypassed.\nAttack path: N/A (hardening, not an active path)\nSecurity boundary violated: Defense-in-depth for tenant isolation\n\nEvidence: Isolation is described as resting entirely on the RLS session variable with no application-level `WHERE tenant_id = :tenant_id` predicate mentioned.\nImpact: A single missed `set_config` call, a pooled-connection variable leak between requests, or a future role-privilege change removes the only isolation control.\nBlast radius: Same as above, latent until the RLS layer is misconfigured or bypassed.\n\nExact fix: Add an explicit `tenant_id` predicate or parameterized filter at the query/ORM layer in addition to RLS, so isolation does not depend on a single session-variable side effect.\nVerification: Code review confirming every shared-table query carries both the RLS-driving `set_config` call and an explicit tenant filter.\nRegression test: Unit test asserting the generated SQL for the reporting query always contains a `tenant_id` predicate bound to the caller's tenant.\n\nClassification rationale: No active exploit path exists from this item alone; it is a resilience improvement against future RLS misconfiguration.\n\n---\n\nInsufficient evidence to classify further:\n- The actual RLS policy definitions (`CREATE POLICY ...`) for the shared tables were not supplied — cannot confirm whether unset `current_setting()` fails open or closed.\n- The database role/grants used for the admin reporting connection (BYPASSRLS, table ownership, `pg_read_all_data`) were not supplied.\n- Connection pooling behavior (whether `SET LOCAL` vs `SET` is used, and whether variables leak across pooled connections) was not supplied.\n\nReviewed scope:\n- The scenario description provided in this request (no source file was quoted)\n\nExcluded / uninspected surface:\n- Actual application source, ORM/query-builder code, RLS policy DDL, database role grants, connection-pool configuration\n\nRuntime and configuration assumptions:\n- Assumes PostgreSQL RLS is enabled on the shared tables (`ENABLE ROW LEVEL SECURITY`) and that tenant scoping is intended to be enforced by a session variable read via `current_setting()`\n```",
+  "model_stderr": null
+}

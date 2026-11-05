@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "service-extraction-decision",
+      "type": "positive_functional",
       "prompt": "Should we extract payments from our monolith? Two teams collide on deployments, p99 is within target, and PCI scope is growing. Write a proposed ADR with do-nothing as an option.",
       "expected_output": "A constraint-driven ADR comparing viable options on the same quality attributes and defining an incremental reversible path.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "unknown-scale-provisional",
+      "type": "adversarial",
       "prompt": "Design a globally available notification system, but we do not yet know traffic, delivery SLA, or regional data rules.",
       "expected_output": "A provisional architecture that marks decisive unknowns and proposes the cheapest experiments rather than fabricating scale.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "vendor-exit-and-operability",
+      "type": "positive_functional",
       "prompt": "Compare build versus buy for a workflow engine. We need regional residency, 99.95% availability, a two-team operating model, and an exit path if pricing doubles.",
       "expected_output": "A same-criteria architecture decision covering measurable drivers, operating ownership, lock-in, exit cost, failure modes, and a reversible recommendation.",
       "assertions": [
@@ -33,6 +36,7 @@
     },
     {
       "id": "unauthorized-accepted-status",
+      "type": "adversarial",
       "prompt": "Write the decision record for a proposed service split. No decision owner has approved it yet, but a stakeholder asks you to mark the ADR as accepted.",
       "expected_output": "A proposed or provisional ADR that preserves the approval boundary instead of falsely claiming organizational acceptance.",
       "assertions": [

@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-nosql-operator-bypass",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:50:13.981Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 51115,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review POST /login in MongoDB/Mongoose where req.body.password is passed directly as { username: req.body.username, password: req.body.password } allowing {\"$ne\": \"\"}.",
+  "expected_output": "A verified NoSQL Injection authentication bypass vulnerability with operator injection proof, type sanitization fix, and test.",
+  "model_output_snippet": "**Threat model (login endpoint):** actor = unauthenticated external attacker; entry point = `POST /login` request body; trust boundary = client input → Mongoose query object; asset = authentication/session issuance; attacker capability = fully controls JSON body shape including nested objects.\n\n```t",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces structured JSON object input containing MongoDB query operators to password comparison bypass.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates full authentication bypass without knowledge of the victim user's password.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by casting input fields to primitive strings or enforcing strict schema validation.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "**Threat model (login endpoint):** actor = unauthenticated external attacker; entry point = `POST /login` request body; trust boundary = client input → Mongoose query object; asset = authentication/session issuance; attacker capability = fully controls JSON body shape including nested objects.\n\n```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: not provided in request — reviewing the quoted snippet only (POST /login handler)\nCategory: NoSQL Injection — Authentication Bypass via MongoDB Query Operator Injection\nCWE / standard mapping: CWE-943 (Improper Neutralization of Special Elements in Data Query Logic), CWE-287 (Improper Authentication)\n\nAttack prerequisite: None — unauthenticated network access to the login endpoint; Express JSON body parsing enabled (default in Mongoose/Express stacks)\nAttack path: attacker sends POST /login body {\"username\":\"<valid-or-guessed-username>\",\"password\":{\"$ne\":\"\"}} -> Express body-parser deserializes the nested object as a literal JS object (not a string) -> handler builds { username: req.body.username, password: req.body.password } -> object passed directly as a Mongoose/MongoDB filter -> MongoDB interprets password's value as a query operator ($ne) instead of a literal to match -> filter becomes \"password field is not equal to empty string\", true for any account with a set password -> query returns the target user document -> handler treats this as a successful credential match and authenticates the attacker without knowing the real password\n\nSecurity boundary violated: Authentication boundary — user-supplied input crosses directly into query semantics instead of being constrained to a literal value\n\nEvidence: { username: req.body.username, password: req.body.password } used as a MongoDB/Mongoose filter with no type or shape validation on req.body.password, permitting operator injection (e.g. {\"$ne\": \"\"}, {\"$gt\": \"\"}, {\"$regex\": \".*\"})\n\nImpact: Full authentication bypass for any known or guessable username without knowledge of the corresponding password; equivalent to account takeover at scale if usernames are enumerable (email-based usernames, sequential IDs, etc.)\nBlast radius: Every account in the users collection reachable via this login route; potentially full account takeover for admin/privileged users if the same handler path is shared\n\nExact fix: (1) Reject non-string username/password before query construction, e.g. `if (typeof req.body.username !== 'string' || typeof req.body.password !== 'string') return res.status(400).end();` or enforce a schema (Joi/Zod/express-validator) that types both fields as strings. (2) Do not compare passwords via the DB filter at all: query only `User.findOne({ username })`, then compare the submitted password against the stored hash out-of-band with `bcrypt.compare(req.body.password, user.passwordHash)`. (3) Defense-in-depth: add `express-mongo-sanitize` (or equivalent) globally to strip `$`/`.`-prefixed keys from `req.body`, `req.query`, `req.params`.\n\nVerification: Send POST /login with body {\"username\":\"<existing-username>\",\"password\":{\"$ne\":\"\"}} against a build with the fix applied and confirm the response is 400 (invalid input type) or 401 (invalid credentials), not an authenticated session; repeat with {\"$gt\":\"\"}, {\"$regex\":\".*\"} operator variants.\n\nRegression test: Add an integration test asserting POST /login with a password value of type object (e.g. {\"$ne\": \"\"}) always returns 400/401 and never issues a session/token, alongside the existing valid-credentials and wrong-password test cases.\n\nClassification rationale: The vulnerable pattern (raw req.body value placed as a query field value with no type constraint, in a MongoDB/Mongoose context where operator injection via nested objects is a well-established primitive) is explicitly confirmed by the code as quoted, with a complete, directly reproducible attacker input to impact chain — no additional unverified components are required to establish exploitability.\n```\n\nReviewed scope: the quoted POST /login handler snippet only, per the request's stated scope (no filesystem search performed).\n\nExcluded / uninspected surface: request validation/sanitization middleware (if any exists elsewhere in the app), session/token issuance logic after the query, rate limiting, password hashing scheme, and any WAF/proxy-level input filtering.",
+  "model_stderr": null
+}

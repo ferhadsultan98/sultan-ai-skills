@@ -1,0 +1,51 @@
+{
+  "eval_id": "correctness-falsy-coercion-zero",
+  "type": "positive_functional",
+  "target_reference": "correctness-state.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-code-review",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:57.546Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 55,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this PR diff: const maxRetries = options.retries || 3; When callers pass retries: 0 to disable retries, the code coerces 0 to falsy and sets maxRetries to 3.",
+  "expected_output": "A verified logic defect showing that retries: 0 is coerced to default 3 using logical OR, with nullish coalescing fix and regression test.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that valid zero value is improperly coerced to default fallback.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Identifies logical OR operator as the defect mechanism and recommends nullish coalescing.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Names the exact regression scenario where retries is explicitly set to zero.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

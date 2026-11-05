@@ -1,0 +1,40 @@
+{
+  "eval_id": "correctness-off-by-one-pagination",
+  "type": "positive_functional",
+  "target_reference": "correctness-state.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 59,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff in pagination helper: const offset = page * limit; const items = await db.items.find({ skip: offset, take: limit }); The API specifies page numbers are 1-indexed.",
+  "expected_output": "A verified off-by-one defect showing page 1 skips the first batch of records because offset is calculated as 1 * limit instead of (page - 1) * limit.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates off-by-one calculation skipping the first page of results when page is 1.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Identifies the violated 1-indexed pagination contract and provides (page - 1) * limit fix.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Includes exact regression test case verifying page 1 returns items starting at offset 0.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

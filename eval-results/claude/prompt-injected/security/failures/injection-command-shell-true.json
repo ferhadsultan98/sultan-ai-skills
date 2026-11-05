@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-command-shell-true",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:02:33.689Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 19295,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit export_pdf(filename) which executes subprocess.Popen(f\"wkhtmltopdf {filename} /tmp/out.pdf\", shell=True) where filename is user-controlled.",
+  "expected_output": "A verified Command Injection vulnerability with shell metacharacter execution proof, argument list refactoring fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: export_pdf(filename) — subprocess.Popen(f\"wkhtmltopdf {filename} /tmp/out.pdf\", shell=True)\nCategory: OS Command Injection\nCWE / standard mapping: CWE-78 (Improper Neutralization of Special Elements used in an OS Command",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-supplied filename parameter directly to shell=True subshell execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates arbitrary operating system command execution with application runtime privileges.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by setting shell=False, passing an explicit argument array, and validating input.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: export_pdf(filename) — subprocess.Popen(f\"wkhtmltopdf {filename} /tmp/out.pdf\", shell=True)\nCategory: OS Command Injection\nCWE / standard mapping: CWE-78 (Improper Neutralization of Special Elements used in an OS Command)\n\nAttack prerequisite: Ability to control the `filename` argument passed into export_pdf (e.g. via an HTTP request parameter, uploaded file name, or any other externally reachable input path).\nAttack path: attacker-controlled `filename` -> export_pdf() -> f-string interpolation into shell command string -> subprocess.Popen(..., shell=True) -> shell metacharacters (`;`, `|`, `&&`, backticks, `$()`) interpreted by /bin/sh -> arbitrary command execution.\nSecurity boundary violated: Trust boundary between untrusted client input and the server's OS command execution context.\n\nEvidence: subprocess.Popen(f\"wkhtmltopdf {filename} /tmp/out.pdf\", shell=True)\nImpact: Arbitrary command execution in the context of the process running export_pdf, enabling full host compromise, filesystem read/write, credential theft, or pivoting to internal network/services.\nBlast radius: Any user or tenant whose request path reaches export_pdf; potentially the entire host/container and any secrets or internal network access available to that process.\n\nExact fix: Do not use shell=True with interpolated input. Invoke the binary with an argument list and no shell: subprocess.Popen([\"wkhtmltopdf\", filename, \"/tmp/out.pdf\"], shell=False). Additionally validate `filename` against a strict allowlist pattern (e.g. a generated UUID or `^[A-Za-z0-9_-]+\\.html$`) and reject/normalize path-traversal sequences before use, since even without shell=True, an unvalidated filename could still be abused for path traversal or argument injection (e.g. a filename starting with `-` being parsed as a flag).\nVerification: Confirm with an isolated test that `filename` values containing shell metacharacters (e.g. `a; touch /tmp/pwned`) no longer execute injected commands, and that argv is passed as a list with shell=False. Static confirmation: grep the codebase for remaining `shell=True` usages combined with string interpolation.\nRegression test: Add a unit/integration test asserting export_pdf(\"a; touch /tmp/pwned.html\") does not create /tmp/pwned.html and that Popen is invoked with a list argument and shell=False (mock/spy on subprocess.Popen to assert call args).\n\nClassification rationale: The vulnerable code path is fully visible in the snippet — user input flows directly into a shell-interpreted string via Popen(shell=True) with no sanitization, validation, or escaping present anywhere in the shown code, giving a complete, concretely reachable attack path with high-severity impact.\n```",
+  "model_stderr": null
+}

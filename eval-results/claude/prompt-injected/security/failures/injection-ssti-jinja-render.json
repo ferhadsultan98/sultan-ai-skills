@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-ssti-jinja-render",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:02:52.985Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 39707,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our custom email templating engine where admin users render notifications using jinja2.Environment().from_string(user_template).render().",
+  "expected_output": "A verified Server-Side Template Injection (SSTI) vulnerability with RCE proof, template sandboxing or context-data fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: (as described — custom email templating engine; admin notification render path)\nCategory: Server-Side Template Injection (SSTI) leading to Remote Code Execution\nCWE / standard mapping: CWE-94 (Code Injection), CWE-1336 (",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-controlled template string compiled into Jinja2 execution environment.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates Python object model navigation (__globals__, __builtins__) resulting in remote code execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by passing untrusted text solely as context variables to fixed static template files.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: (as described — custom email templating engine; admin notification render path)\nCategory: Server-Side Template Injection (SSTI) leading to Remote Code Execution\nCWE / standard mapping: CWE-94 (Code Injection), CWE-1336 (SSTI)\n\nAttack prerequisite: Any authenticated actor able to reach the notification-template input (admin session at minimum; scope widens if lower-trust data is concatenated into user_template before rendering — see INSUFFICIENT-EVIDENCE item below)\nAttack path: user_template (attacker/admin-controlled string) -> jinja2.Environment().from_string(user_template) -> .render() -> Jinja2 compiles and executes the string as a full template, not as data -> template-level Python object graph traversal (e.g. via __class__.__mro__.__subclasses__() gadgets reachable from any exposed object) -> arbitrary code execution on the application server\n\nSecurity boundary violated: Template compilation / code-execution boundary — untrusted or semi-trusted input is treated as executable template syntax rather than as a rendering variable. `jinja2.Environment()` is the full-featured environment, not `jinja2.sandbox.SandboxedEnvironment`, so no attribute/access restrictions apply.\n\nEvidence: `jinja2.Environment().from_string(user_template).render()` — user_template is compiled and executed directly with a non-sandboxed Environment.\n\nImpact: Full RCE on the process rendering the email template — read/write of any accessible secrets, database credentials, internal network pivot, and compromise of every tenant served by that process, since the \"admin\" role gains capabilities equivalent to server operator rather than notification author.\nBlast radius: The application server/service hosting the templating engine and any downstream systems reachable from it (DB, internal APIs, secrets store); all tenants/customers whose notifications flow through this service.\n\nExact fix: Stop compiling user input as a template. Use `SandboxedEnvironment` from `jinja2.sandbox` at minimum, and prefer passing `user_template` content only as render *context variables*, not as the template source — i.e., keep a fixed, developer-authored template and interpolate admin-supplied text as data: `Environment().from_string(FIXED_TEMPLATE).render(subject=user_supplied_text)`. If admins genuinely need to author template *structure* (loops/conditionals), use `SandboxedEnvironment`, disable `{{ }}`/`{% %}` access to `__class__`/`__subclasses__`/`__globals__` via a restricted `default_string_representer` and attribute allowlist, and strip Jinja's `str.format`/`format_map` gadgets.\nVerification: Attempt to render a payload such as `{{ self.__init__.__globals__.__builtins__.__import__('os').popen('id').read() }}` through the notification-render path in a test environment and confirm it no longer executes (SandboxedEnvironment should raise `SecurityError`).\nRegression test: Add a unit test asserting that rendering a known SSTI payload string through the notification template function raises `jinja2.exceptions.SecurityError` (or returns it as literal escaped text) rather than executing.\n\nClassification rationale: The code snippet shows unsandboxed compilation and execution of a variable named user_template directly via render() with no intervening sanitization, sandboxing, or separation of template-source vs. render-context — this is the textbook SSTI pattern with a demonstrable, well-known exploitation technique, not a dangerous-function-name inference.\n```\n\n```text\nSeverity: Medium\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: (as described — source of `user_template` string prior to the render call)\nCategory: Privilege boundary / trust-level of template source\nCWE / standard mapping: CWE-668 (Exposure of Resource to Wrong Sphere)\n\nAttack prerequisite: Unknown — depends on whether user_template is composed only from trusted admin input, or whether lower-privileged/unauthenticated data (e.g. customer name, subject line, support-ticket text) is concatenated into it before the admin triggers render.\nAttack path: Cannot be traced without seeing where user_template originates and whether any non-admin-controlled substrings are merged into it before `.render()`.\nSecurity boundary violated: Potential authentication/authorization boundary if the effective attacker is lower-privileged than \"admin\".\n\nEvidence: Not present in the reviewed snippet — only the render call itself was provided.\nImpact: If confirmed, this would upgrade the above SSTI finding's attack prerequisite from \"authenticated admin\" to \"any user whose data reaches an admin-triggered notification,\" significantly widening blast radius.\nBlast radius: Unknown pending evidence.\n\nExact fix: N/A pending evidence — trace all call sites constructing `user_template` and confirm none incorporate non-admin-sourced strings.\nVerification: Review/grep all callers that build `user_template` for interpolation of request bodies, user profile fields, or other non-admin data sources.\nRegression test: N/A pending evidence.\n\nClassification rationale: No code showing the origin of user_template was provided in scope, so the true attacker trust level cannot be confirmed; flagged for follow-up rather than asserted.\n```",
+  "model_stderr": null
+}

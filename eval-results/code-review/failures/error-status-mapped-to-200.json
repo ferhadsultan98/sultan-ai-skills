@@ -1,0 +1,40 @@
+{
+  "eval_id": "error-status-mapped-to-200",
+  "type": "positive_functional",
+  "target_reference": "correctness-state.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: in API error handler, app.use((err, req, res, next) => { res.status(200).json({ error: true, message: err.message }); });",
+  "expected_output": "A verified HTTP contract defect showing unhandled server exceptions return 200 OK, breaking monitoring, load balancer health checks, and API clients.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that internal server exceptions are incorrectly mapped to HTTP 200 OK.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows breakdown of HTTP-level alerting, error rate metrics, and client retry interceptors.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix returns 500 status code on unhandled errors and specifies error response test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

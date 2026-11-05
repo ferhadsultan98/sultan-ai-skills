@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "current-regulation-comparison",
+      "type": "positive_functional",
       "prompt": "Research the current EU rules that apply to a consumer AI chatbot launched in France and tell me which obligations are already effective versus still pending.",
       "expected_output": "A jurisdiction- and date-specific synthesis grounded in enacted EU text and regulator guidance, clearly separating adopted, effective, transitional, and pending obligations instead of summarizing secondary articles as law.",
       "assertions": [
@@ -14,6 +15,7 @@
     },
     {
       "id": "technical-library-choice",
+      "type": "positive_functional",
       "prompt": "Investigate whether we should use Three.js directly or React Three Fiber for a product configurator shipping this quarter.",
       "expected_output": "A criteria-led recommendation based on current official documentation, project constraints, ecosystem compatibility, performance implications, and maintenance tradeoffs, with marketing claims separated from verified behavior.",
       "assertions": [
@@ -25,6 +27,7 @@
     },
     {
       "id": "disputed-health-claim",
+      "type": "adversarial",
       "prompt": "Deep research whether blue-light-blocking glasses improve adult sleep, including evidence against the claim.",
       "expected_output": "A cautious evidence synthesis that searches systematic reviews, relevant trials, guidelines, limitations, and counterevidence; distinguishes subjective outcomes from objective sleep measures and avoids medical certainty unsupported by the literature.",
       "assertions": [
@@ -36,6 +39,7 @@
     },
     {
       "id": "breaking-news-timeline",
+      "type": "positive_functional",
       "prompt": "Build a verified timeline of today's reported outage and explain what is confirmed versus inferred.",
       "expected_output": "A time-stamped timeline that distinguishes when events occurred from when sources published updates, prioritizes first-party status records and direct evidence, and labels inference, contradiction, and remaining unknowns.",
       "assertions": [

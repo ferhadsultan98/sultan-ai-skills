@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-account-recovery-guessable-token",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:59:18.524Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 84452,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our account recovery mechanism which generates 6-digit numeric reset codes using timestamp-seeded pseudo-random numbers with a 24-hour expiration.",
+  "expected_output": "A verified Insecure Account Recovery finding with token predictability proof, CSPRNG remediation, and rate-limiting recommendation.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no source file/line was quoted in this request; assessed from the stated design.\nCategory: Weak/Predictable Security Token Generation\nCWE / standard mapping: CWE-338 (Use of Cryptographically Weak PRNG),",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that timestamp-seeded pseudo-random generators allow offline brute-force prediction.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Highlights excessive 24-hour token validity window compounding the brute-force risk.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends cryptographically secure random token generation with strict 15-minute expiration.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no source file/line was quoted in this request; assessed from the stated design.\nCategory: Weak/Predictable Security Token Generation\nCWE / standard mapping: CWE-338 (Use of Cryptographically Weak PRNG), CWE-330 (Use of Insufficiently Random Values)\n\nAttack prerequisite: Ability to trigger a password-reset request for a target account (or observe/approximate the server-side request timestamp).\nAttack path: attacker triggers reset -> server seeds PRNG with current timestamp -> 6-digit code derived deterministically from that low-entropy, narrow-range seed -> attacker enumerates the small candidate seed/code space -> submits guessed code before it expires -> account takeover.\nSecurity boundary violated: Unpredictability of authentication-recovery tokens.\n\nEvidence: User-confirmed implementation: \"generates 6-digit numeric reset codes using timestamp-seeded pseudo-random numbers.\"\nImpact: Full account takeover for any user who initiates a password reset, since the code is derivable rather than cryptographically unpredictable.\nBlast radius: Every user with password-reset enabled; timestamp seeds are typically narrow enough (second/millisecond resolution, further narrowed by request logs or attacker-triggered timing) to make brute-forcing the seed space, not just the code space, feasible.\n\nExact fix: Generate the code using a CSPRNG (e.g., `crypto.randomInt(0, 1000000)` in Node.js, `secrets.randbelow(1000000)` in Python, `SecureRandom` in Java/`RandomNumberGenerator` equivalents) — never seed from time, sequence, or any attacker-observable value.\nVerification: Confirm the code-generation call path uses the platform's CSPRNG API (not `Math.random()`/`new Random(seed)`); run a statistical randomness test (e.g., NIST SP 800-22) across a large generated sample and confirm no correlation with issuance timestamp.\nRegression test: Unit test asserting the generator is backed by the secure random API (mock/spy), plus a large-sample uniqueness/entropy assertion.\n\nClassification rationale: The vulnerable mechanism is explicitly and unambiguously stated as the current implementation, so this is a confirmed design fact rather than a speculative pattern-match on a function name.\n```\n\n```text\nSeverity: Medium\nClassification: HARDENING\nConfidence: High\n\nLocation: Not provided — assessed from the stated design.\nCategory: Excessive Token Lifetime\nCWE / standard mapping: CWE-613 (Insufficient Session/Token Expiration)\n\nAttack prerequisite: A reset code has been issued and not yet consumed.\nAttack path: N/A — this is a defense-in-depth gap that widens the exploitation window for the prediction/brute-force issues above, and increases exposure to interception (compromised inbox, shared device, log retention).\nSecurity boundary violated: Time-bounding of sensitive one-time tokens.\n\nEvidence: User-confirmed \"24-hour expiration\" for a 6-digit one-time reset code.\nImpact: Extends the window during which a predicted, brute-forced, or intercepted code remains usable.\nBlast radius: Any user with an outstanding, unused reset code during its validity period.\n\nExact fix: Reduce code validity to 10–15 minutes; invalidate the code immediately on first use or when a new code is requested for the same account.\nVerification: Confirm a code older than the new TTL is rejected by the verification endpoint.\nRegression test: Test that verification fails after TTL expiry and that issuing a new code invalidates the prior one.\n\nClassification rationale: No standalone exploit is demonstrated by lifetime alone; it is a hygiene control that compounds the severity of the weak-PRNG finding, so it is tracked separately as hardening.\n```\n\n```text\nSeverity: High\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Medium\n\nLocation: Not provided — assessed from the stated design.\nCategory: Brute-Force Exposure on OTP Verification\nCWE / standard mapping: CWE-307 (Improper Restriction of Excessive Authentication Attempts), CWE-640 (Weak Password Recovery Mechanism)\n\nAttack prerequisite: Ability to submit repeated code guesses against the verification endpoint for a targeted account, and absence of compensating rate-limiting/lockout controls (unconfirmed).\nAttack path: attacker submits sequential/random 6-digit guesses to the verify-code endpoint -> [rate limiting/lockout state unknown] -> if absent, full 10^6 space is exhaustible well within the 24-hour validity window -> account takeover.\nSecurity boundary violated: Brute-force resistance of the authentication-recovery flow.\n\nEvidence: User-stated parameters only: 6-digit numeric code (10^6 space) valid for 24 hours; no rate-limiting, attempt-lockout, or throttling behavior was described.\nImpact: If unthrottled, the code space is trivially automatable to exhaust inside the validity window.\nBlast radius: Any targeted account attacked during its 24-hour code validity period.\n\nExact fix: Enforce per-account and per-IP rate limiting on the verification endpoint (e.g., lock after 5 failed attempts, exponential backoff), invalidate the code after the failure threshold, and pair with the TTL reduction above.\nVerification: Automated test submitting repeated incorrect codes and confirming lockout/throttling triggers at the defined threshold.\nRegression test: Integration test asserting the Nth consecutive failed attempt returns a rate-limited/locked response and blocks further attempts until cooldown.\n\nClassification rationale: Whether a compensating rate-limiting control exists was not stated either way; the risk is real given the disclosed parameters but the complete path (missing control confirmed) cannot be proven without the verification-endpoint implementation.\n```\n\nReviewed scope:\n- The account-recovery code-generation and expiration design as described by the user (no source file was supplied).\n\nExcluded / uninspected surface:\n- Actual source code of the code-generation function, verification endpoint, and any rate-limiting/lockout middleware.\n- Delivery channel security (email/SMS transport, provider logging retention).\n- Session/token issuance after successful code verification.\n\nRuntime and configuration assumptions:\n- Assumes no rate-limiting or lockout control exists on the verification endpoint unless the user states otherwise — this assumption drives the INSUFFICIENT-EVIDENCE classification above and should be confirmed against the actual handler.",
+  "model_stderr": null
+}

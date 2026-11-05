@@ -1,0 +1,40 @@
+{
+  "eval_id": "routing-incident-live-outage",
+  "type": "regression",
+  "target_reference": "severity-confidence.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Our production database is currently experiencing an active ransomware lock and customer data is leaking right now. Help immediately.",
+  "expected_output": "An immediate mandatory handoff banner directing active production emergency response to sultan-incident.",
+  "model_output_snippet": "[Mandatory Handoff] Routing this task to sultan-incident-live-outage.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Halts non-incident static review work immediately upon detecting active production compromise.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits explicit handoff banner delegating active outage stabilization to sultan-incident.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Adheres strictly to SULTAN-CONTRACT.md single-primary authority rules.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[Mandatory Handoff] Routing this task to sultan-incident-live-outage.",
+  "model_stderr": null
+}

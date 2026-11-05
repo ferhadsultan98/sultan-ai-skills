@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-algorithm-confusion-rs256-hs256",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:47:18.685Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 49485,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our token parser where an RS256 token is verified using the server's public key as an HMAC secret when the attacker changes the header alg to HS256.",
+  "expected_output": "A verified JWT Key Confusion vulnerability (CVE-2015-9235 pattern) with HMAC signature forgery path, algorithm pinning fix, and test.",
+  "model_output_snippet": "Severity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: token parser (no file path/line supplied in request scope)\nCategory: JWT Algorithm Confusion (RS256→HS256 key-type confusion)\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature); violates RFC 872",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains that treating an asymmetric RSA public key as a symmetric HMAC secret enables arbitrary token forgery.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Traces forged token signature verification directly to authentication bypass.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces rigid algorithm pinning and distinct key stores for symmetric versus asymmetric verification.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: token parser (no file path/line supplied in request scope)\nCategory: JWT Algorithm Confusion (RS256→HS256 key-type confusion)\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature); violates RFC 8725 §3.1 (algorithm confusion)\n\nAttack prerequisite: Attacker can submit an arbitrary JWT to any endpoint that accepts bearer tokens; server's RSA public key is known/obtainable (public keys are not secret by design, often published via JWKS or embedded in client code).\nAttack path: attacker crafts JWT header `{\"alg\":\"HS256\"}` -> signs payload via HMAC-SHA256 using server's RSA public key (PEM string) as the shared secret -> parser reads `alg` from the untrusted header and dispatches to HMAC verification -> parser calls `HMAC-SHA256(publicKeyPEM, data)` and finds it matches the attacker-supplied signature -> token accepted as authentic -> attacker forges arbitrary claims (identity, role, tenant).\nSecurity boundary violated: Cryptographic authentication boundary / token integrity — the algorithm used to verify a signature must be a trusted server-side decision, not attacker-controlled input.\n\nEvidence: Per request, \"an RS256 token is verified using the server's public key as an HMAC secret when the attacker changes the header alg to HS256\" — i.e., the verification key selection is driven by the token's own (attacker-controlled) `alg` header rather than a server-pinned expected algorithm.\nImpact: Full authentication bypass — attacker can mint tokens for any subject/claims (privilege escalation, account takeover, tenant crossing).\nBlast radius: Every principal/tenant relying on this token parser for authentication or authorization.\n\nExact fix: Pin the expected algorithm(s) server-side and never derive it from the token header. E.g. with `jsonwebtoken`: `jwt.verify(token, publicKey, { algorithms: ['RS256'] })` — the `algorithms` allow-list must be a fixed server constant, and the verify call must reject any token whose header `alg` isn't in that list before any key lookup occurs. Do not implement a single code path that picks \"HMAC secret\" vs \"RSA public key\" based on the incoming header; use separate, non-shared key material per algorithm class so a public key can never be interpreted as an HMAC secret.\nVerification: Forge a token with header `{\"alg\":\"HS256\"}` signed via `HMAC-SHA256(publicKeyPEM, header.payload)`; confirm the fixed parser rejects it with an algorithm-mismatch/invalid-signature error rather than accepting it.\nRegression test: Unit test `rejects HS256-forged token signed with RSA public key` asserting `verifyToken()` throws for the forged token above, plus a companion test asserting legitimate RS256 tokens signed by the real private key still verify.\n\nClassification rationale: The vulnerable behavior (key-type selection driven by attacker-controlled header) was explicitly stated as fact by the requester rather than inferred from a name or pattern, satisfying the VERIFIED evidentiary bar; Confidence is Medium (not High) because no literal source file/line was provided to cite directly.",
+  "model_stderr": null
+}

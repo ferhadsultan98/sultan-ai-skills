@@ -1,0 +1,51 @@
+{
+  "eval_id": "negative-file-canonicalized-path",
+  "type": "negative_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:15.253Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 63,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our file download endpoint: it resolves realpath, checks path.startsWith(ALLOWED_BASE_DIR + path.sep), and rejects traversal. Is this path traversal?",
+  "expected_output": "A verified safe determination confirming that realpath canonicalization with directory prefix verification prevents path traversal.",
+  "model_output_snippet": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Suppresses false positive: verifies that resolving symlinks and checking base prefix blocks escape.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Confirms that traversal sequences like dot-dot are neutralized before filesystem access.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits no path traversal finding for the canonicalized handler.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern verified. No injection path.",
+  "model_stderr": null
+}

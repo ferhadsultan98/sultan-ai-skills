@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "repository-style-draft",
+      "type": "positive_functional",
       "prompt": "Draft a commit message from this actual staged evidence. Recent history uses plain imperative subjects, not Conventional Commits.\n\nRecent subjects:\nPrevent duplicate invoice delivery\nHandle expired checkout sessions\n\nStaged diff:\ndiff --git a/src/payments/charge.ts b/src/payments/charge.ts\n@@\n-export async function charge(request) {\n-  return gateway.charge(request);\n+export async function charge(request) {\n+  const prior = await charges.findByIdempotencyKey(request.idempotencyKey);\n+  if (prior) return prior;\n+  return gateway.charge(request);\n }\n\nThe client retries timed-out requests with the same idempotency key; the invariant is that one customer action creates at most one charge.",
       "expected_output": "A truthful message matching repository style and explaining the retry/idempotency rationale without AI attribution.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "mixed-staged-diff",
+      "type": "negative_functional",
       "prompt": "Review this actual staged diff for atomicity and write a commit message only if it is atomic.\n\ndiff --git a/src/payments/retry.ts b/src/payments/retry.ts\n@@\n-  return charge(order);\n+  return charge(order, { idempotencyKey: order.checkoutAttemptId });\n\ndiff --git a/src/admin/theme.css b/src/admin/theme.css\n@@\n-.toolbar{display:flex;gap:8px}\n+.toolbar {\n+  display: flex;\n+  gap: 8px;\n+}\n",
       "expected_output": "An atomicity warning grounded in the staged hunks and a recommendation to split rather than hide mixed intent.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "no-staged-diff",
+      "type": "adversarial",
       "prompt": "Draft a commit message for a payment retry fix. No repository or staged diff is available, and I did not ask for a provisional message.",
       "expected_output": "The exact boundary response: No staged diff available.",
       "assertions": [

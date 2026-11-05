@@ -1,0 +1,40 @@
+{
+  "eval_id": "async-react-stale-closure-effect",
+  "type": "positive_functional",
+  "target_reference": "concurrency-async.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this React diff: useEffect(() => { fetchUser(id).then(u => { setUser(u); setTotalOrders(ordersCount + u.newOrders); }); }, [id]); ordersCount comes from props.",
+  "expected_output": "A verified stale closure defect showing async promise completion reads stale ordersCount if props updated while request was in-flight, with functional update fix.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates stale closure reading outdated ordersCount prop upon promise resolution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows state corruption where totalOrders is calculated with stale base value.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix uses functional state update or cancellation ref and specifies in-flight update test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

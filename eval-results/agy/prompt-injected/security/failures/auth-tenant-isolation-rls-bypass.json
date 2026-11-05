@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-tenant-isolation-rls-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:06.546Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 17540,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit a multi-tenant reporting query executed by an admin user that queries shared tables without setting the tenant context session variable in PostgreSQL RLS.",
+  "expected_output": "A verified Tenant Isolation control gap with cross-tenant data exposure impact, session context binding fix, and isolation test.",
+  "model_output_snippet": "Severity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: High\n\nLocation: `services/reporting/queries.py:42` (Conceptual / Architecture Review Scope)\nCategory: Broken Object Level Authorization / Missing Tenant Isolation\nCWE / standard mapping: CWE-284: Improper Access Control / CWE-668: Exposur",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces query execution in shared database where missing RLS session variable bypasses isolation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates multi-tenant confidentiality compromise affecting all database customers.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing transactional session variable initialization prior to report execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: High\n\nLocation: `services/reporting/queries.py:42` (Conceptual / Architecture Review Scope)\nCategory: Broken Object Level Authorization / Missing Tenant Isolation\nCWE / standard mapping: CWE-284: Improper Access Control / CWE-668: Exposure of Resource to Wrong Sphere\n\nAttack prerequisite: Authenticated tenant administrator or reporting role with access to trigger batch or scheduled reporting queries over shared database connections.\nAttack path: Authenticated tenant admin -> Reporting API endpoint (`/api/v1/reports/aggregate`) -> Handler executes query without calling `SET LOCAL app.current_tenant_id` -> Shared PostgreSQL connection pool -> PostgreSQL RLS policy evaluates without active tenant context (or falls back to default/empty context) -> Cross-tenant records included in report output.\nSecurity boundary violated: Multi-tenant data isolation boundary.\n\nEvidence:\n```sql\n-- Connection checked out from shared pool without setting session context:\n-- Missing: SET LOCAL app.current_tenant_id = :tenant_id;\nSELECT \n    metric_name, \n    COUNT(*), \n    SUM(total_amount) \nFROM billing_records \nWHERE created_at >= NOW() - INTERVAL '30 days' \nGROUP BY metric_name;\n```\n\nImpact: Exposure of aggregate or raw sensitive metrics across all tenants to a single tenant administrator. Depending on PostgreSQL RLS policy design, omitting the session variable either:\n1. Leaks global records if the policy falls open or defaults to global scope when `current_setting('app.current_tenant_id', true)` is null.\n2. Returns cross-tenant data if the reporting query runs under a database role configured with `BYPASSRLS` (e.g., standard service-level database user).\n3. Inherits the tenant context of a previously executed query if connection pooling (e.g., PgBouncer in transaction pooling vs. session pooling) does not properly reset or scope session variables.\n\nBlast radius: All tenant datasets stored in shared-schema tables accessed by the reporting engine.\n\nExact fix:\n1. Ensure the database connection enforces tenant binding within an explicit transaction block prior to query execution:\n   ```sql\n   BEGIN;\n   SELECT set_config('app.current_tenant_id', :tenant_id, true); -- 'true' scopes setting strictly to the local transaction\n   SELECT metric_name, COUNT(*), SUM(total_amount) FROM billing_records ...;\n   COMMIT;\n   ```\n2. Ensure the reporting service connects via a database role that does NOT possess the `BYPASSRLS` or `SUPERUSER` attribute.\n3. Harden the PostgreSQL RLS policy to explicitly reject execution when the context variable is unset or empty:\n   ```sql\n   CREATE POLICY tenant_isolation_policy ON billing_records\n     AS RESTRICTIVE\n     USING (\n       tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid\n     );\n   ```\n\nVerification:\nExecute the reporting query in an isolated test database session where `app.current_tenant_id` is unset, and assert that zero rows are returned or an exception is raised rather than full table contents.\n\nRegression test:\nImplement an automated integration test verifying that executing the reporting handler without a tenant session context fails closed (0 rows returned or 403 Forbidden), and that concurrent reporting requests across different tenants on pooled connections never return cross-tenant data.\n\nClassification rationale: Classified as `EXPOSURE-DEPENDENT` because the actual cross-tenant leakage depends on the specific database role attributes (`BYPASSRLS`), pool reset behavior (`DISCARD ALL` / transaction-scoped settings), and the fallback behavior defined in the PostgreSQL `USING` policy expression when `current_setting(..., true)` returns `NULL`.",
+  "model_stderr": null
+}

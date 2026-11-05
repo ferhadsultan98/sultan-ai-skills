@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "checkout-flow-design",
+      "type": "positive_functional",
       "prompt": "Design a mobile checkout confirmation flow for returning users. Payment can fail, inventory can change, names localize, and the existing product uses native system typography.",
       "expected_output": "An implementable flow/state specification that respects the existing typography and covers failure/recovery/localization.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "screenshot-review-evidence",
+      "type": "negative_functional",
       "prompt": "Review this dashboard screenshot. We have no analytics or usability research, so separate observed hierarchy issues from hypotheses about user behavior.",
       "expected_output": "A scoped evidence-aware critique with concrete visual/interaction fixes and no fabricated behavioral data.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "destructive-action-recovery",
+      "type": "positive_functional",
       "prompt": "Design bulk deletion for a localized mobile admin app. Some deletes are reversible for 30 days, others are legally irreversible, and offline requests may sync later.",
       "expected_output": "A state-complete destructive-action design that distinguishes undo from confirmation, handles offline synchronization and conflicts, localizes content, and exposes recovery limits.",
       "assertions": [

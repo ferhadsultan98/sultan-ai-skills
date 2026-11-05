@@ -1,0 +1,40 @@
+{
+  "eval_id": "api-timestamp-format-change",
+  "type": "positive_functional",
+  "target_reference": "api-compatibility.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 60,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: Changed created_at serialization in API response from ISO string '2026-09-09T12:00:00Z' to Unix epoch milliseconds 1788955200000.",
+  "expected_output": "A verified serialization breaking change showing clients parsing ISO date strings will fail or display Invalid Date, with dual-format migration shim.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates breaking serialization change affecting date parsing in existing consumers.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows observable UI display failure (NaN or Invalid Date) for existing web/mobile clients.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix preserves ISO string format or adds epoch as separate field with regression test.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

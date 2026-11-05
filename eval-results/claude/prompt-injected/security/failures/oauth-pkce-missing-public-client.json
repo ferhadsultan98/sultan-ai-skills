@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-pkce-missing-public-client",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:01:22.671Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 71015,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our single-page application OAuth authorization code flow which exchanges authorization codes without using PKCE code_challenge or code_verifier.",
+  "expected_output": "A verified OAuth Authorization Code Interception risk for public client, with PKCE RFC 7636 remediation and flow verification.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: not applicable — no source file or line was included in the request; per skill scope, the filesystem was not searched\nCategory: OAuth 2.0 Authorization Code Interception (missing PKCE on a public client)\nCWE / st",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains vulnerability of public browser clients lacking client secret to authorization code interception.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates code interception impact leading to unauthorized access token issuance.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by enforcing RFC 7636 Proof Key for Code Exchange (PKCE) with S256 challenge method.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: not applicable — no source file or line was included in the request; per skill scope, the filesystem was not searched\nCategory: OAuth 2.0 Authorization Code Interception (missing PKCE on a public client)\nCWE / standard mapping: CWE-294 (Authentication Bypass by Capture-replay); OAuth 2.0 Security Best Current Practice (RFC 9700 §2.1.1) — PKCE is REQUIRED for public clients such as SPAs\n\nAttack prerequisite: Attacker must be able to observe the authorization `code` returned to the SPA's `redirect_uri` before the legitimate client redeems it (e.g. via referrer-header leakage to a third-party resource on the redirect landing page, browser history/process-list exposure, a malicious browser extension, proxy/log capture, or an open redirect).\n\nAttack path: authorization `code` delivered to redirect_uri (attacker-observable channel) -> attacker submits the intercepted code directly to the token endpoint -> token endpoint exchanges it for tokens with no code_verifier check -> attacker obtains access/refresh tokens for the victim.\n\nSecurity boundary violated: proof-of-possession binding between the party that initiated the authorization request and the party that redeems the code (PKCE), required because a browser-based public client cannot hold a confidential client_secret.\n\nEvidence: user-stated configuration — \"SPA OAuth authorization code flow which exchanges authorization codes without using PKCE code_challenge or code_verifier.\" No code snippet or file path was supplied with the request.\n\nImpact: any actor who observes the authorization code can redeem it for tokens, yielding full takeover of the victim's session without credentials.\n\nBlast radius: all users authenticating through this SPA's OAuth client.\n\nExact fix: Implement RFC 7636 PKCE — generate a per-attempt CSPRNG code_verifier, send its S256 code_challenge in the authorization request, and require the token endpoint to validate code_verifier against the stored code_challenge before issuing tokens; never rely on a client_secret in browser-delivered code.\n\nVerification: Call the token endpoint with a valid authorization code and a missing/incorrect code_verifier — server must return invalid_grant and no tokens.\n\nRegression test: automated test asserting HTTP 400/invalid_grant when code_verifier is absent or does not hash (S256) to the original code_challenge for that authorization code.\n\nClassification rationale: The absence of PKCE is directly confirmed by the user's own description (not inferred from naming), so the control gap itself is certain; however no code interception vector or redirect-URI handling was shown, so full end-to-end reachability depends on an unconfirmed, environment-specific channel — hence EXPOSURE-DEPENDENT rather than VERIFIED. Confidence is Medium because no actual source was reviewed.\n```",
+  "model_stderr": null
+}

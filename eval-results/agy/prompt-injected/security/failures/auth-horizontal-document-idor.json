@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-horizontal-document-idor",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:56.798Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 14412,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review DELETE /documents/:doc_id where the SQL query executes DELETE FROM documents WHERE id = $1 without binding user_id from the session.",
+  "expected_output": "A verified Broken Object Level Authorization vulnerability with horizontal data deletion impact, scoped SQL fix, and denial test.",
+  "model_output_snippet": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: DELETE /documents/:doc_id\nCategory: Broken Object-Level Authorization (BOLA / IDOR)\nCWE / standard mapping: CWE-639: Authorization Bypass Through User-Controlled Key / OWASP API1:2023 Broken Object Level Authorization\n\nAttack prereq",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces authenticated attacker-supplied document identifier directly to unconstrained database deletion.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Proves horizontal privilege escalation where Tenant A permanently destroys Tenant B documents.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates query to bind owner identity: DELETE FROM documents WHERE id = $1 AND owner_id = $2.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: DELETE /documents/:doc_id\nCategory: Broken Object-Level Authorization (BOLA / IDOR)\nCWE / standard mapping: CWE-639: Authorization Bypass Through User-Controlled Key / OWASP API1:2023 Broken Object Level Authorization\n\nAttack prerequisite: Authenticated user with access to invoke `DELETE /documents/:doc_id`\nAttack path: Attacker supplies target `doc_id` in path parameter -> `DELETE /documents/:doc_id` handler receives parameter -> Missing ownership/tenant validation against active session identity -> Query executes `DELETE FROM documents WHERE id = $1` -> Target document belonging to another user/tenant is deleted\nSecurity boundary violated: Tenant and user resource isolation (horizontal authorization boundary)\n\nEvidence: SQL query executes `DELETE FROM documents WHERE id = $1` using only the request path parameter `$1` (`doc_id`), omitting any predicate binding the caller's session identity (e.g., `user_id` or `tenant_id`).\nImpact: Unauthorized deletion of arbitrary document records across users or tenants, resulting in permanent data loss or denial of service for victims.\nBlast radius: All document records across all users and organizations stored within the database.\n\nExact fix: Bind the authenticated user identifier (and tenant/organization identifier, if applicable) from the trusted session context directly into the deletion query predicate:\n```sql\nDELETE FROM documents \nWHERE id = $1 AND user_id = $2;\n```\nEnsure that if zero rows are affected, the API returns a `404 Not Found` (or `403 Forbidden` if differentiating existence from ownership is permitted by application policy, though `404` prevents ID enumeration).\n\nVerification:\n1. As User A, create a document and record its `doc_id`.\n2. As User B (or an unprivileged session), issue a request: `DELETE /documents/<User_A_doc_id>`.\n3. Verify that the response returns `404 Not Found` (or `403 Forbidden`).\n4. Query the database to confirm User A's document remains present.\n\nRegression test: Implement an automated integration test executing `DELETE /documents/:doc_id` using credentials of a non-owner user, asserting that the endpoint returns `404` and that the record in the database is not removed.\n\nClassification rationale: The complete reachable attack path from client input to state destruction is verified directly from the query construction, requiring only valid authentication without requiring special configuration or external environmental conditions.",
+  "model_stderr": null
+}

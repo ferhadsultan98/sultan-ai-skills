@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "payment-idempotency",
+      "type": "positive_functional",
       "prompt": "Design POST /payments for mobile clients that retry after timeouts. We use an existing problem-details error envelope. Include duplicate-request behavior and examples.",
       "expected_output": "A client-visible contract with scoped idempotency, stable errors, retry behavior, and schema-conforming examples.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "async-export",
+      "type": "positive_functional",
       "prompt": "Review our CSV export endpoint. Jobs can take 30 seconds to 20 minutes, clients need cancellation, and exported files expire after a day.",
       "expected_output": "An asynchronous operation resource contract with lifecycle, polling, cancellation, expiry, and errors.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "lost-update-precondition",
+      "type": "positive_functional",
       "prompt": "Design an update contract for shared documents where two clients may edit the same version and silent last-write-wins is unacceptable. Include retry and conflict behavior.",
       "expected_output": "A client-visible optimistic concurrency contract using version or validator preconditions with deterministic conflict and retry semantics.",
       "assertions": [

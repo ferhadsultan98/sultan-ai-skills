@@ -60,6 +60,24 @@ function validateEval(skill, evalFile) {
       } else if (item.assertions.some((assertion) => typeof assertion !== 'string' || assertion.trim().length < 20)) {
         problem(skill, `eval ${item.id || '?'} assertions must be specific strings of at least 20 characters`);
       }
+      // An evaluation type is mandatory. An untyped case previously produced an
+      // empty assertion set in the graders, where `assertionsPassed ===
+      // assertionsTotal` evaluated as `0 === 0` and yielded PASS — a case that
+      // graded nothing still reported success.
+      const allowedTypes = [
+        'positive_functional',
+        'negative_functional',
+        'adversarial',
+        'ambiguous',
+        'routing',
+        'coexistence',
+        'regression'
+      ];
+      if (!item.type) {
+        problem(skill, `eval ${item.id || '?'} must declare an evaluation type`);
+      } else if (!allowedTypes.includes(item.type)) {
+        problem(skill, `eval ${item.id || '?'} type must be one of: ${allowedTypes.join(', ')}`);
+      }
     }
   }
   if (!Array.isArray(data.trigger_evals) || data.trigger_evals.length < 6) {
@@ -79,13 +97,13 @@ function validateEval(skill, evalFile) {
       if (typeof item.query !== 'string' || typeof item.should_trigger !== 'boolean') {
         problem(skill, 'trigger eval entries need query:string and should_trigger:boolean');
       }
-      if (!['positive', 'negative', 'ambiguous'].includes(item.case)) {
-        problem(skill, 'trigger eval entries need case: positive|negative|ambiguous');
+      if (!['positive', 'negative', 'ambiguous', 'adversarial'].includes(item.case)) {
+        problem(skill, 'trigger eval entries need case: positive|negative|ambiguous|adversarial');
       }
       if (item.case === 'positive' && item.should_trigger !== true) problem(skill, 'positive trigger case must trigger');
       if (item.case === 'negative' && item.should_trigger !== false) problem(skill, 'negative trigger case must not trigger');
-      if (item.case === 'ambiguous' && (typeof item.rationale !== 'string' || item.rationale.length < 20)) {
-        problem(skill, 'ambiguous trigger cases need a boundary rationale of at least 20 characters');
+      if ((item.case === 'ambiguous' || item.case === 'adversarial') && (typeof item.rationale !== 'string' || item.rationale.length < 20)) {
+        problem(skill, `${item.case} trigger cases need a boundary rationale of at least 20 characters`);
       }
     }
   }

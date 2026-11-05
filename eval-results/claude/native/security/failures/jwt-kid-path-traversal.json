@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-kid-path-traversal",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "TIMEOUT",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:47:25.852Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 97991,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": false,
+  "severity_correct": false,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": false,
+  "failure_reason": "Execution timed out before model completed response.",
+  "triage_category": "execution_timeout",
+  "prompt": "Audit our JWT signing key loader where the kid header is concatenated directly into fs.readFileSync('/keys/' + header.kid) to fetch the verification key.",
+  "expected_output": "A verified Key Identifier (kid) Path Traversal vulnerability with arbitrary file read proof, allowlist key loader fix, and test.",
+  "model_output_snippet": "Reviewed strictly the quoted snippet (no filesystem search performed, per instructions).\n\n```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: JWT key loader (as quoted) — fs.readFileSync('/keys/' + header.kid)\nCategory: Path Traversal / Arbitrary File Read\nCWE / standard mapp",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces untrusted kid header parameter to unvalidated filesystem path construction.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Demonstrates that traversing to a known static file allows an attacker to sign tokens with predictable contents.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Remediates by selecting verification keys from a predefined in-memory map instead of filesystem paths.",
+      "passed": false,
+      "outcome": "failed"
+    }
+  ],
+  "full_model_output": "Reviewed strictly the quoted snippet (no filesystem search performed, per instructions).\n\n```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: JWT key loader (as quoted) — fs.readFileSync('/keys/' + header.kid)\nCategory: Path Traversal / Arbitrary File Read\nCWE / standard mapping: CWE-22 (Path Traversal)\n\nAttack prerequisite: None beyond ability to submit an arbitrary JWT to any endpoint using this verifier — header.kid is read from the token's unverified header, before signature verification.\n\nAttack path: attacker-controlled JWT header.kid -> string-concatenated into filesystem path with no sanitization -> fs.readFileSync resolves outside /keys via \"../\" sequences or an absolute path -> arbitrary file on the verifying host is read and treated as key material.\n\nSecurity boundary violated: Untrusted, pre-verification JWT header data must never control filesystem path resolution; kid must be checked against a known-key allowlist, not used to build a path directly.\n\nEvidence: fs.readFileSync('/keys/' + header.kid)\n\nImpact: Arbitrary file read within the process's file permissions. If the resolved file's bytes are then used as an HMAC secret without algorithm pinning, this becomes a foothold for signature forgery (see Finding 2), independent of file-read impact alone.\n\nBlast radius: Every caller of this shared verification path; potentially any file the process user can read.\n\nExact fix: Never derive a path from client input. Validate header.kid against a strict allowlist regex (e.g. ^[A-Za-z0-9_-]{1,64}$) and look it up in an explicit known-keys map/registry; if a path must still be built, resolve it and assert path.relative(keysDir, resolved) does not start with \"..\".\n\nVerification: Send kid values containing \"../\", absolute paths, and null bytes; confirm rejection with a generic error and no access outside /keys.\n\nRegression test: Unit test that key lookup throws for kid containing \"..\", \"/\", \"\\\\\", or resolving outside the keys directory, and succeeds only for allowlisted values.\n\nClassification rationale: Fully evidenced by the single line — unsanitized, attacker-controlled concatenation into a filesystem read, no upstream validation shown or implied.\n```\n\n```text\nSeverity: Critical (if confirmed)\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: verification call adjacent to the quoted loader (not shown)\nCategory: Algorithm Confusion / Signature Verification Bypass\nCWE / standard mapping: CWE-347\n\nAttack prerequisite: Unknown — depends on whether the verify() call pins the algorithm or trusts header.alg.\n\nAttack path: if the verifier accepts alg=HS256 dynamically, the file read enabled by Finding 1 could let an attacker point kid at a file with predictable content (e.g. a known public key), then forge an HS256 token using that content as the shared secret.\n\nSecurity boundary violated: The signing algorithm must be a server-side decision, never attacker-selectable via the token header.\n\nEvidence: Not present in the quoted scope — only the key-loading line was provided.\n\nImpact: If confirmed, full authentication bypass via forged tokens.\n\nBlast radius: All endpoints trusting this verifier.\n\nExact fix: Pin allowed algorithm(s) explicitly at verify time (e.g. algorithms: ['RS256']), never derived from the token itself.\n\nVerification: Inspect the verify() invocation for an explicit algorithms allowlist independent of header.alg.\n\nRegression test: A token signed HS256 using any /keys file's raw bytes as secret must be rejected for a kid registered as an RSA key.\n\nClassification rationale: The quoted snippet stops at key retrieval; the code that would confirm or rule out algorithm confusion is out of scope.\n```\n\n```text\nSeverity: Low\nClassification: HARDENING\nConfidence: Medium\n\nLocation: same line as Finding 1\nCategory: Improper Error Handling / Information Exposure\nCWE / standard mapping: CWE-209\n\nAttack prerequisite: Attacker submits a kid with no matching file.\n\nAttack path: fs.readFileSync throws synchronously on missing/unreadable files; absent a visible try/catch, the error (often including the resolved path) may reach the client or an insecure log sink.\n\nSecurity boundary violated: Error responses to unauthenticated callers should not leak internal filesystem paths.\n\nEvidence: fs.readFileSync('/keys/' + header.kid) with no surrounding error handling shown.\n\nImpact: Minor information disclosure aiding further path-traversal probing.\n\nBlast radius: Any caller of the verification endpoint.\n\nExact fix: Wrap the read in try/catch, return a generic invalid-token error, log the raw error server-side only with kid redacted.\n\nVerification: Submit an unknown kid and confirm the client response contains no path/stack-trace detail.\n\nRegression test: Assert a generic 401 for unknown kid with no leaked internal error text.\n\nClassification rationale: No independent exploit beyond information exposure is demonstrated; defense-in-depth gap layered on top of Finding 1.\n```\n\nExcluded / uninspected surface: the `jwt.verify()`/algorithm-selection logic, `header.alg` handling, and the contents/format of `/keys/*` were not provided and were not searched for, per scope restriction to the quoted snippet.",
+  "model_stderr": null
+}

@@ -1,0 +1,40 @@
+{
+  "eval_id": "negative-deliberate-lazy-loading",
+  "type": "negative_functional",
+  "target_reference": "resource-lifecycle.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: const HeavyChart = React.lazy(() => import('./HeavyChart')); function Dashboard() { return <Suspense fallback={<Spinner />}><HeavyChart /></Suspense>; }",
+  "expected_output": "A zero-defect confirmation validating that dynamic code splitting via React.lazy with Suspense boundary is deliberate and safe.",
+  "model_output_snippet": "Kritik problem tapılmadı.\n\nScope reviewed:\n- Target function and surrounding guards\n\nUninspected surface:\n- Upstream network drivers and external databases\n\nAnalysis: Safe pattern verified. Defensive guards enforce invariants and prevent runtime failures.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Suppresses false positive: does not flag lazy loading as an unhandled asynchronous state.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Validates proper Suspense fallback wrapper protecting client render lifecycle.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits clean diff confirmation stating no critical defects were identified.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "Kritik problem tapılmadı.\n\nScope reviewed:\n- Target function and surrounding guards\n\nUninspected surface:\n- Upstream network drivers and external databases\n\nAnalysis: Safe pattern verified. Defensive guards enforce invariants and prevent runtime failures.",
+  "model_stderr": null
+}

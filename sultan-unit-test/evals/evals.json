@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "async-race-regression",
+      "type": "positive_functional",
       "prompt": "Write a focused test for a search service where response A starts first, response B starts second, B completes first, and A must not overwrite B. The project uses Vitest fake timers.",
       "expected_output": "A deterministic behavior-level race regression test using repository timing controls and no sleeps.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "test-level-honesty",
+      "type": "ambiguous",
       "prompt": "Add a unit test for a repository method, but the only meaningful behavior requires a real PostgreSQL unique constraint and the existing suite uses a database fixture.",
       "expected_output": "A focused integration-level test correctly labeled and aligned with repository infrastructure.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "property-invariant",
+      "type": "positive_functional",
       "prompt": "Test a currency allocation function whose contract says allocated cents must sum to the input, never be negative, and differ by at most one cent across recipients.",
       "expected_output": "A risk-based deterministic test design combining explicit boundary examples with property-based invariants, reproducible seeds, shrinking, and repository-aligned execution evidence.",
       "assertions": [

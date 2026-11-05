@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-mass-assignment-role",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:57:45.212Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 29603,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review PUT /api/profile. The controller executes user.update(req.body) directly with client-supplied JSON, allowing standard users to include role: 'admin'.",
+  "expected_output": "A verified Mass Assignment vulnerability enabling vertical privilege escalation, with DTO allowlist remediation and regression test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: PUT /api/profile controller (as described — no file/line provided)\nCategory: Mass Assignment / Over-Posting leading to Privilege Escalation\nCWE / standard mapping: CWE-915 (Improperly Controlled Modification of Dynamical",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces untrusted request body keys directly to internal database model persistence.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates privilege escalation from regular user to administrator via role manipulation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends explicit parameter allowlisting or schema transfer objects to strip privileged fields.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: PUT /api/profile controller (as described — no file/line provided)\nCategory: Mass Assignment / Over-Posting leading to Privilege Escalation\nCWE / standard mapping: CWE-915 (Improperly Controlled Modification of Dynamically-Determined Object Attributes), CWE-269 (Improper Privilege Management)\n\nAttack prerequisite: A valid authenticated session as any standard (non-admin) user with access to PUT /api/profile. No special network position required.\n\nAttack path: authenticated standard user -> PUT /api/profile with JSON body containing role: \"admin\" -> controller calls user.update(req.body) with no field allowlist or role-change authorization check -> ORM persists the role field unfiltered -> user record now has role=admin -> attacker's subsequent requests are authorized as admin.\n\nSecurity boundary violated: Vertical privilege boundary between standard-user and admin roles; the endpoint that should only mutate self-profile attributes instead permits mutation of the authorization attribute itself.\n\nEvidence: `user.update(req.body)` — client-supplied request body is bound directly to the user model with no allowlist, DTO, or field-level restriction, as stated in the request.\n\nImpact: Any authenticated standard user can self-escalate to admin, obtaining full administrative capability (user management, data access, configuration, billing, etc., depending on what admin unlocks).\n\nBlast radius: Every tenant/account in the system — any registered user can grant themselves admin, so this is a full RBAC compromise, not limited to one account or tenant.\n\nExact fix: Replace `user.update(req.body)` with an explicit allowlist/DTO limited to safe self-service fields (e.g., name, email, avatar). Strip or reject `role`, `is_admin`, `permissions`, `tenant_id`, `organization_id`, and similar privileged fields. Role changes must go through a separate, admin-only endpoint that independently authorizes the caller before mutating another user's role.\n\nVerification: As a standard user, send `PUT /api/profile` with body `{\"role\":\"admin\", ...other profile fields}`; confirm the persisted record's `role` is unchanged and the response does not reflect an elevated role.\n\nRegression test: Automated test asserting a PUT /api/profile request from a non-admin user containing `role`, `is_admin`, or `tenant_id` in the body does not alter those fields in the database, while permitted fields still update normally.\n\nClassification rationale: The user directly stated the exact vulnerable code and its behavior — unfiltered binding of `req.body` onto the user model — which is sufficient direct evidence of a complete, reachable attack path from attacker-controlled input to a sensitive authorization field with no intervening control, warranting VERIFIED at High confidence.\n```",
+  "model_stderr": null
+}

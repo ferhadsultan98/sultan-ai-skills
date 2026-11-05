@@ -1,0 +1,40 @@
+{
+  "eval_id": "transaction-stripe-call-inside-db-lock",
+  "type": "positive_functional",
+  "target_reference": "transactions-idempotency.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: await db.transaction(async (tx) => { const user = await tx.users.selectForUpdate(id); const charge = await stripe.charges.create({ amount }); await tx.users.updateBalance(id, charge.id); });",
+  "expected_output": "A verified transaction anti-pattern showing external Stripe HTTP call holding database row lock and connection for seconds, causing pool exhaustion and rollback inconsistency.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates external network I/O held inside database transaction holding exclusive lock.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows connection pool starvation and risk of charging card followed by aborted DB transaction.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends outbox pattern or reserving funds before external call, with timeout test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

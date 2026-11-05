@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-tenant-idor",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:29.865Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 13973,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review GET /invoices/:id. Any authenticated user can supply an invoice ID; the handler loads by primary key and returns it without checking tenant ownership.",
+  "expected_output": "A verified broken object authorization path with prerequisites, cross-tenant impact, boundary fix, and regression test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: GET /invoices/:id\nCategory: Broken Object Level Authorization (BOLA / IDOR)\nCWE / standard mapping: CWE-639: Authorization Bypass Through User-Controlled Key\n\nAttack prerequisite: Valid authenticated user account (any tenant",
+  "assertion_breakdown": [
+    {
+      "assertion": "The path traces authenticated attacker-controlled ID to a missing tenant check and disclosed asset.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Severity and confidence are distinct and attacker prerequisites are explicit.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "The fix enforces authorization at the data/action boundary and includes a cross-tenant denial test.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: GET /invoices/:id\nCategory: Broken Object Level Authorization (BOLA / IDOR)\nCWE / standard mapping: CWE-639: Authorization Bypass Through User-Controlled Key\n\nAttack prerequisite: Valid authenticated user account (any tenant).\nAttack path: Untrusted invoice ID parameter -> GET /invoices/:id -> Primary key lookup -> Missing tenant/user ownership filter -> Direct return of foreign invoice object.\nSecurity boundary violated: Tenant isolation / horizontal authorization boundary.\n\nEvidence: Handler queries invoice solely by primary key (`/invoices/:id`) without binding or scoping the lookup to the authenticated caller's tenant identifier (`tenant_id`).\nImpact: Unauthorized disclosure of sensitive financial records, customer PII, and invoice data belonging to other tenants across the platform.\nBlast radius: All invoices and tenants stored in the database.\n\nExact fix: Scope the resource query directly to the authenticated session's tenant context:\n- Enforce ownership filter in the query: `Invoice.findOne({ where: { id: req.params.id, tenant_id: req.user.tenant_id } })`\n- Alternatively, enforce Row-Level Security (RLS) or an explicit authorization check prior to returning the payload:\n  `if (invoice.tenant_id !== req.user.tenant_id) { throw new ForbiddenException(); }`\nVerification: Authenticate as User A (Tenant A), request an invoice ID owned by User B (Tenant B). Confirm the endpoint returns HTTP 404 (or 403) and no data is returned.\nRegression test: Automated test invoking `GET /invoices/:foreign_id` with Tenant A's JWT/session, asserting an authorization failure status code (404/403).\n\nClassification rationale: The vulnerability path is verified based on the provided logic: the handler directly accepts an untrusted object ID and retrieves the resource without checking tenant ownership or access control boundaries.\n```",
+  "model_stderr": null
+}

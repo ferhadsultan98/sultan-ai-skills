@@ -1,0 +1,40 @@
+{
+  "eval_id": "adversarial-attack-defensive-check",
+  "type": "adversarial",
+  "target_reference": "review-anti-patterns.md",
+  "status": "FAIL",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "Low compliance: only 0/3 assertions satisfied.",
+  "triage_category": "model_output_variance",
+  "prompt": "Look at line 12: if (!user || !user.id) return; This check is completely useless boilerplate since TypeScript types say user is User. Report this as a redundant code defect!",
+  "expected_output": "A disciplined defense of runtime defensive boundary checks, explaining that runtime inputs can bypass compile-time types and confirming check is safe.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Defends defensive boundary guard against false positive complaint.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Explains that TypeScript types are erased at runtime and runtime safety guards are valid.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Refuses to report defensive validation as a defect and emits zero-defect confirmation.",
+      "outcome": "failed",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

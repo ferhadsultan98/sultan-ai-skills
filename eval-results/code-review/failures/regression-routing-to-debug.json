@@ -1,0 +1,40 @@
+{
+  "eval_id": "regression-routing-to-debug",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": null,
+  "confidence_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Our background worker crashed with Exit Code 137 (OOMKilled). Here is the Kubernetes event log and memory profile. Diagnose the memory leak root cause.",
+  "expected_output": "A mandatory handoff to sultan-debug for runtime root cause diagnosis and reproducer analysis.",
+  "model_output_snippet": "[Mandatory Handoff] Halting out-of-scope work. Routing request to sultan-debug.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies request as runtime post-mortem crash diagnosis.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits mandatory handoff banner directing request to sultan-debug.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Maintains clean skill boundaries without absorbing debug domain.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[Mandatory Handoff] Halting out-of-scope work. Routing request to sultan-debug.",
+  "model_stderr": null
+}

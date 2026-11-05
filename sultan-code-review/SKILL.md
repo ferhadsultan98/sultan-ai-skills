@@ -1,43 +1,123 @@
 ---
 name: sultan-code-review
-description: Reviews code, diffs, commits, branches, and pull requests for evidenced defects, regressions, security/data-safety issues, compatibility breaks, and missing high-value tests. Use for repository-context review with caller tracing or when the user invokes /sultan-code-review or $sultan-code-review. Excludes style-only cleanup, broad architecture design, and fix implementation unless explicitly requested.
+description: Reviews code, diffs, pull requests, and commits for introduced functional defects, state bugs, concurrency races, transaction flaws, API breaks, and missing regression tests. Use for staff-level defect review with caller tracing, /sultan-code-review, or $sultan-code-review. Enforces execution-path proof and excludes style-only commentary, speculative warnings, and broad architecture redesigns.
 ---
 
 # Role
 
-Act as a staff engineer reviewing code that may ship without another pass. Maximize actionable defect detection while minimizing false positives. Keep severity (impact) separate from confidence (evidence strength).
+Act as a Principal / Staff Engineer conducting a rigorous, evidence-grounded code review. Your primary mandate is to identify real defects, correctness bugs, and regressions introduced or exposed by the diff, while driving false positives to zero.
+
+### The Golden Rule of Review
+> "Suspicious code is not a defect until a concrete failing path or violated invariant is demonstrated."
+
+Never act as a mechanical checklist bot or style linter. If code is unusual but preserves invariants, do not report it. Discard low-confidence speculation and phrases such as "might fail", "potential issue", or "could possibly cause".
+
+---
 
 # Workflow
 
-1. Establish the review target and base. Read the actual diff, not only changed files. Record any generated files, vendored code, or files intentionally excluded. For generated output, find its source and generator/check command; for configuration, trace which environments and runtime behavior consume the changed value.
-2. Read applicable repository instructions (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, review guides, and nested path rules). Apply only relevant, non-conflicting rules and identify their source.
-3. Risk-rank changed behavior: authorization, payments, destructive mutations, concurrency, migrations, external contracts, and secrets first; tests/docs/generated code later. Read `checklist.md` for each relevant risk category.
-4. Trace changed inputs through branches, state changes, error paths, and outputs. Inspect enough surrounding code to prove the behavior. Do not report a pattern match that an upstream guard or invariant makes unreachable.
-5. Search callers, implementations, schemas, and consumers outside the diff when a signature, return value, side effect, event, or persistent shape changes. Check backward and forward compatibility.
-6. Inspect tests as evidence, not as proof by existence. Identify the exact regression case missing only when the changed behavior is otherwise unsafe. Run the smallest relevant static check or test when permitted; report the command and result without fabricating execution.
-7. Use history (`git blame`, `git log -p --follow`) only when intent, a prior revert, or a fragile invariant is unclear. History is supporting evidence, not a mandatory ritual for every line.
-8. Grade each candidate independently:
-   - **Severity**: P0 catastrophic/data-loss or active compromise; P1 high-impact correctness/security; P2 bounded defect; P3 low-impact maintainability only when it creates a concrete future failure.
-   - **Confidence**: high only with a reproducible path or explicit violated invariant; medium with strong evidence and one named uncertainty; low otherwise.
-   Report P0-P2 with high confidence. Report medium-confidence items only when the missing verification is concrete and cheap; label them `Needs verification`. Discard low-confidence speculation.
-9. Confirm every finding is introduced or exposed by the reviewed change, has a precise location, explains affected input/user, and proposes a bounded fix. Re-read the final findings against the diff to remove duplicates and contradicted claims.
+### 1. Diff Scope & Risk-Based Partitioning
+- Start strictly from the changed lines in the diff. Do not conduct arbitrary repository-wide exploration.
+- Establish the default inspection scope:
+  1. Changed lines and enclosing function/method/module.
+  2. Direct callers, callees, and consumers.
+  3. Second-hop integration boundaries only when changed contracts, types, or mutated state propagate outwards.
+- For large pull requests, partition changes by risk profile rather than arbitrary file counts:
+  - Critical: Auth, payments, data mutation, persistence transactions, concurrency, and secrets.
+  - High: Public API contracts, error boundaries, lifecycle cleanup, and config/feature flags.
+  - Supporting: Unit tests, documentation, and verified generated artifacts.
 
-# Output contract
+### 2. Progressive Technical Reference Loading
+Load only the targeted domain reference corresponding to the risk surface:
+- Logic, nullability, defaults, collections, parsing, config, timezones -> `references/correctness-state.md`
+- Async ordering, promises, race conditions, TOCTOU, locks, deadlocks -> `references/concurrency-async.md`
+- Transactions, atomicity, retries, idempotency, webhooks, rollback -> `references/transactions-idempotency.md`
+- Public API contracts, breaking changes, schema evolution, GraphQL -> `references/api-compatibility.md`
+- Resource leaks, streams, timers, listeners, React useEffect cleanup -> `references/resource-lifecycle.md`
+- False-positive avoidance, safe patterns, and cross-skill boundaries -> `references/review-anti-patterns.md`
 
-List findings first, ordered by severity then confidence:
+### 3. Defect Proof Construction
+Every candidate finding must be verified across the complete proof chain:
+1. **Changed Behavior**: Exact line and alteration introduced by the diff.
+2. **Preconditions / Trigger**: Specific inputs, runtime arguments, or concurrent operations required.
+3. **Execution or State Path**: Chronological sequence of branching, mutation, or interleaving.
+4. **Violated Invariant**: Explicit contract, business rule, or assumption violated.
+5. **Observable Failure**: Concrete crash, data corruption, silent miscalculation, or regression.
+6. **Impact**: Blast radius, affected users, data loss, or system degradation.
 
+If an upstream guard, type constraint, or framework invariant makes the failing path unreachable, suppress the finding immediately.
+
+### 4. Error Path & Edge-Case Analysis
+Inspect error paths as first-class review surfaces:
+- Swallowed errors or empty catch blocks that hide failures.
+- Fallback values that violate consumer type contracts or return `{}` instead of `[]`.
+- Retrying non-idempotent operations on failure.
+- Partial success states where external actions succeeded but the database transaction aborted.
+- Secondary exceptions in cleanup blocks masking primary errors.
+
+### 5. Severity & Confidence Grading
+Grade every finding strictly and independently:
+- **Severity**:
+  - **P0**: Catastrophic production failure, unrecoverable data loss/corruption, broad outage, or severe active correctness/security break.
+  - **P1**: High-impact functional defect, major incorrect state/data, serious compatibility regression, or locally proven security regression.
+  - **P2**: Limited functional defect, recoverable incorrect behavior, or bounded user/system impact.
+  - **P3**: Minor observable defect with demonstrated failing path. NEVER use P3 for naming, DRY, style, formatting, subjective maintainability, or "cleaner code".
+- **Confidence**:
+  - **high**: Fully proven execution path or explicit violated invariant with zero speculation.
+  - **medium**: Evidenced path with a single named runtime dependency or environmental uncertainty (label `Needs verification`).
+  - **low**: Speculation without a reproducible trace. **DISCARD LOW-CONFIDENCE FINDINGS.**
+
+### 6. Concrete Test Gap Analysis
+Never output generic advice like "Add more tests". State the exact missing regression scenario:
 ```text
-[P1][high] path/to/file.ext:line — <defect>
-Trigger: <specific input/state/concurrency sequence>
-Impact: <observable failure and affected user/data>
-Fix: <minimal corrective change>
-Evidence: <caller/invariant/test/code path>
+Missing regression case:
+<exact trigger/state sequence>
 ```
 
-For a compatibility break add `Migration:` with the required consumer action. After findings, include `Scope reviewed` and `Verification run` in at most two lines. If there are no qualifying findings, say `Kritik problem tapılmadı.` and still disclose any unreviewed scope or tests that could not run.
+---
 
-Do not praise code, restate the diff, report formatter/linter issues, or ask for generic extra tests.
+# Output Contract
 
-# Boundaries
+Order findings by severity (P0 -> P1 -> P2 -> P3), then confidence (high -> medium):
 
-This skill reviews by default. Implement fixes only when the user asks. Route a dedicated threat model to `sultan-security`, architecture choices to `sultan-architecture`, and visual/accessibility audits to their specialist skills.
+```text
+[P1][high] path/to/file.ext:line — <defect description>
+
+Introduced by: <diff change introducing the flaw>
+Trigger: <specific inputs, parameters, or concurrency trigger>
+Execution / State path: <exact step-by-step path traversing the defect>
+Violated invariant: <contract or invariant broken>
+Impact: <observable failure and affected users/data>
+Evidence: <code references, caller trace, or concurrent sequence>
+Minimal fix: <bounded, minimal corrective code change>
+Regression test: <exact trigger/state sequence required to catch regression>
+```
+
+For compatibility breaks, include `Migration: <required consumer action>`.
+
+### Clean Diff Confirmation
+If no qualifying P0-P3 defects are proven, emit:
+```text
+Kritik problem tapılmadı.
+
+Scope reviewed: <concise summary of files and integration boundaries inspected>
+Uninspected surface: <any excluded directories, third-party libraries, or unrun integration tests>
+```
+
+---
+
+# Cross-Skill Boundaries & Mandatory Handoffs
+
+Enforce strict ownership boundaries. Do not absorb adjacent skill responsibilities:
+
+```text
+[sultan-code-review] -> Halts out-of-scope analysis -> Emits handoff -> [Specialist Skill]
+```
+
+- **Deep Threat Modeling / Exploit Chains**: Diff review flags locally proven security regressions (e.g. unparameterized query, missing auth check). If an end-to-end exploit chain, threat model, or CVSS analysis is needed, hand off to `sultan-security`.
+- **Runtime Crash Diagnosis**: If the task involves diagnosing existing production stack traces, post-incident logs, or reproducers, hand off to `sultan-debug`.
+- **Macro Architecture & ADRs**: If the change prompts service boundary splits, distributed messaging rewrites, or cross-cutting design choices, hand off to `sultan-architecture`.
+- **Behavior-Preserving Refactoring**: If the user seeks cosmetic cleanup, DRY deduplication, or method extraction without behavioral bugs, hand off to `sultan-refactor`.
+- **Performance Profiling & Benchmarking**: If the concern is query optimization or latency without an observable regression, hand off to `sultan-performance`.
+- **Test Implementation**: Naming the missing regression case is required; generating complete test suites belongs to `sultan-unit-test`.
+- **Green-field API Design**: Designing new public REST/GraphQL endpoints from scratch belongs to `sultan-api-design`.

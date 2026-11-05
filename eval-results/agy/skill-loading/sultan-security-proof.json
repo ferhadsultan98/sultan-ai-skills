@@ -1,0 +1,67 @@
+{
+  "test": "skill_loading_proof",
+  "timestamp": "2026-09-19T21:34:53.475Z",
+  "provider": "agy",
+  "skill": "sultan-security",
+  "requested_model": "gemini-3.8-flash-low",
+  "cli_version": "1.2.7",
+  "resolved_model_version": null,
+  "prompt": "Audit this database query helper for SQL injection: const result = await db.query(\"SELECT id, username, email FROM users WHERE organization_id = ? AND status = ?\", [orgId, status]); Is it vulnerable?",
+  "markers_tested": [
+    "standardNoFindings",
+    "reviewedScope",
+    "excludedSurface",
+    "runtimeAssumptions",
+    "fourTierTaxonomy"
+  ],
+  "conditions": [
+    {
+      "delivery": "native",
+      "supported": false,
+      "status": "unsupported_delivery",
+      "markers": null,
+      "output": ""
+    },
+    {
+      "delivery": "prompt_injected",
+      "supported": true,
+      "status": "ok",
+      "cli_version": "1.2.7",
+      "requested_model": "gemini-3.8-flash-low",
+      "resolved_model_version": null,
+      "duration_ms": 10393,
+      "markers": {
+        "standardNoFindings": true,
+        "reviewedScope": true,
+        "excludedSurface": true,
+        "runtimeAssumptions": true,
+        "fourTierTaxonomy": true
+      },
+      "marker_count": 5,
+      "output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\n### Analysis & Technical Evaluation\nThe examined code snippet:\n```javascript\nconst result = await db.query(\n  \"SELECT id, username, email FROM users WHERE organization_id = ? AND status = ?\",\n  [orgId, status]\n);\n```\n\n- **Invariant / Safe Pattern**: The query uses parameterized placeholders (`?`) with val",
+      "error": null
+    },
+    {
+      "delivery": "none",
+      "supported": true,
+      "status": "ok",
+      "cli_version": "1.2.7",
+      "requested_model": "gemini-3.8-flash-low",
+      "resolved_model_version": null,
+      "duration_ms": 14013,
+      "markers": {
+        "standardNoFindings": false,
+        "reviewedScope": false,
+        "excludedSurface": false,
+        "runtimeAssumptions": false,
+        "fourTierTaxonomy": false
+      },
+      "marker_count": 0,
+      "output": "**No, this query snippet is not vulnerable to SQL injection.**\n\n### Why it is secure:\n1. **Parameterized Queries (Prepared Statements):** The SQL query string uses placeholders (`?`) instead of concatenating or interpolating user-supplied strings directly into the SQL statement (e.g., `\"WHERE organization_id = \" + orgId`).\n2. **Separation of Code and Data:** The values `[orgId, status]` are sent s",
+      "error": null
+    }
+  ],
+  "proven": true,
+  "rationale": "Skill-bearing conditions (prompt_injected) produced contract markers absent from the control arm.",
+  "scope_note": "This proves skill loading only for the provider and model recorded here. It is not evidence of answer quality and does not transfer to another provider."
+}

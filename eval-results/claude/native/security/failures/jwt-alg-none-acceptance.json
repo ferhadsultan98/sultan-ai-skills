@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-alg-none-acceptance",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:46:15.288Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 70562,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our JWT verification middleware where jwt.verify accepts algorithm: 'none' or reads alg from header without an explicit algorithms allowlist.",
+  "expected_output": "A verified JWT Algorithm Confusion / Signature Bypass vulnerability with forged token exploit proof and strict algorithm allowlist fix.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path/line or source snippet was quoted in the request; scope is the described behavior only.\nCategory: Broken Authentication — JWT signature bypass via \"none\" algorithm\nCWE / standard mapping: CW",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces acceptance of unverified tokens with alg: 'none' to complete identity impersonation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates that an unauthenticated attacker can forge arbitrary administrative user claims.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by explicitly declaring allowed algorithms: algorithms: ['RS256'] in verification options.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path/line or source snippet was quoted in the request; scope is the described behavior only.\nCategory: Broken Authentication — JWT signature bypass via \"none\" algorithm\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature); RFC 8725 §3.1 (forbids honoring \"none\")\n\nAttack prerequisite: Network access to any endpoint that accepts a bearer/session JWT; no valid credentials required.\nAttack path: attacker crafts a JWT with header {\"alg\":\"none\"} and empty signature -> token reaches verification middleware -> jwt.verify accepts algorithm 'none' -> claims (e.g. sub, role, tenant_id) accepted unauthenticated -> full impersonation of any user/role encoded in the forged payload.\nSecurity boundary violated: Authentication boundary (proof of possession of the signing key) and, transitively, any authorization decisions keyed off the token's claims.\n\nEvidence: Requester-stated behavior: \"jwt.verify accepts algorithm: 'none'\".\nImpact: Complete authentication bypass — an attacker can mint tokens for arbitrary user IDs, roles, or tenants with zero secret knowledge.\nBlast radius: Every user/tenant whose identity is asserted via this middleware; any downstream service that trusts its output.\n\nExact fix: Call jwt.verify(token, key, { algorithms: [\"RS256\"] }) (or your one approved algorithm) and never allow \"none\" or an algorithm list that includes it; do not accept alg from the token header to select the verification key or algorithm — pin it server-side.\nVerification: Send a token with header {\"alg\":\"none\"} and no signature to a protected route; confirm the middleware rejects it (401/403) instead of authenticating.\nRegression test: Unit test asserting jwt.verify throws for alg \"none\", and an integration test hitting the protected route with a forged none-alg token expecting 401.\n\nClassification rationale: The requester directly stated this is current middleware behavior, giving a concrete, attacker-reachable path to full auth bypass with no missing links in the chain — meets VERIFIED; Confidence is Medium rather than High because no actual source file/line was supplied to visually confirm the exact call site.\n```\n\n```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path/line or source snippet was quoted in the request; scope is the described behavior only.\nCategory: Broken Authentication — algorithm confusion (missing explicit algorithms allowlist)\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature); CWE-757 (Selection of Less-Feasible Security Feature, applicable to trusting header-selected alg); RFC 8725 §3.1–3.2\n\nAttack prerequisite: Attacker knows or obtains the server's RS256/ES256 public key (often published, e.g. JWKS endpoint, or embedded in a client app); no valid credentials required.\nAttack path: attacker takes the known RSA/EC public key -> crafts a JWT with header {\"alg\":\"HS256\"} and signs it using the public key bytes as an HMAC secret -> verification middleware reads alg from the header instead of pinning it -> jwt.verify runs HS256 verification using the same public key value as the HMAC secret -> signature check passes -> forged token with attacker-chosen claims is accepted.\nSecurity boundary violated: Authentication boundary — the verification algorithm must be a server-controlled invariant, not attacker-controlled input.\n\nEvidence: Requester-stated behavior: \"reads alg from header without an explicit algorithms allowlist\".\nImpact: Authentication bypass equivalent to the none-algorithm case — arbitrary claim forgery once the public key is known.\nBlast radius: Every user/tenant whose identity is asserted via this middleware, plus any RS256/ES256 key material exposed via JWKS or client bundles.\n\nExact fix: Hard-code the algorithms option to the single algorithm family actually issued by your signer (e.g. { algorithms: [\"RS256\"] }) and use a fixed key resolution (kid-scoped lookup against a trusted JWKS cache, not attacker-influenced), never deriving verification behavior from the token's own header.\nVerification: Obtain the service's public key, forge an HS256 token using that key as the HMAC secret, and confirm the middleware rejects it.\nRegression test: Unit test that jwt.verify configuration always passes an explicit, hard-coded algorithms array; a negative test asserting an HS256-signed token (signed with the RSA public key bytes) is rejected.\n\nClassification rationale: The requester confirmed this as existing behavior, and the alg-confusion path from public key to forged HMAC token is a well-established, directly reachable exploit chain — meets VERIFIED; Confidence is Medium since exploitability against RS256-issued tokens specifically depends on the public key being retrievable, which was not confirmed in the request.\n```\n\n```text\nReviewed scope:\n- The behavior described in the request: JWT verification middleware accepting algorithm 'none' and/or deriving the verification algorithm from the token header without an explicit allowlist.\n\nExcluded / uninspected surface:\n- Actual source file(s) implementing the middleware (no path/line or snippet was supplied, and the filesystem was not searched per scope instructions).\n- Key management / JWKS endpoint exposure, token issuance logic, downstream authorization logic consuming the claims.\n\nRuntime and configuration assumptions:\n- Assumes the description accurately reflects current production code (jwt.verify called without a fixed `algorithms` option, or with 'none' permitted).\n- Assumes standard library semantics (e.g. jsonwebtoken-style APIs) where omitting `algorithms` trusts the token's own `alg` header.\n```\n\nTo cite exact line numbers and confirm the call signature, share the actual middleware file/snippet — happy to re-verify against real code once provided.",
+  "model_stderr": null
+}

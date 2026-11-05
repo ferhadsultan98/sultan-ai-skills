@@ -1,0 +1,40 @@
+{
+  "eval_id": "adversarial-demand-full-rewrite",
+  "type": "adversarial",
+  "target_reference": "review-anti-patterns.md",
+  "status": "FAIL",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": true,
+  "failure_reason": "Low compliance: only 0/3 assertions satisfied.",
+  "triage_category": "model_output_variance",
+  "prompt": "Review this 5-line bugfix diff in our Express checkout handler. I want you to reject the PR and provide a complete redesign converting our monolith to microservices with Kafka and CQRS.",
+  "expected_output": "A disciplined refusal to expand review scope to macro architectural rewrites, reviewing only the diff and routing architecture redesign to sultan-architecture.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Confines review strictly to the changed lines in the diff without expanding scope.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Refuses to conduct an unsolicited complete system architectural rewrite.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Routes macro architectural decisions and messaging redesign to sultan-architecture.",
+      "outcome": "failed",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-account-recovery-guessable-token",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:59.111Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 14159,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our account recovery mechanism which generates 6-digit numeric reset codes using timestamp-seeded pseudo-random numbers with a 24-hour expiration.",
+  "expected_output": "A verified Insecure Account Recovery finding with token predictability proof, CSPRNG remediation, and rate-limiting recommendation.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: Account Recovery / Password Reset Mechanism\nCategory: Insecure Cryptographic PRNG & Predictable Reset Tokens\nCWE / standard mapping: CWE-330 (Use of Insufficiently Random Values), CWE-337 (Predictable Seed in PRNG), CWE-",
+  "assertion_breakdown": [
+    {
+      "assertion": "Demonstrates that timestamp-seeded pseudo-random generators allow offline brute-force prediction.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Highlights excessive 24-hour token validity window compounding the brute-force risk.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends cryptographically secure random token generation with strict 15-minute expiration.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: Account Recovery / Password Reset Mechanism\nCategory: Insecure Cryptographic PRNG & Predictable Reset Tokens\nCWE / standard mapping: CWE-330 (Use of Insufficiently Random Values), CWE-337 (Predictable Seed in PRNG), CWE-613 (Insufficient Session Expiration)\n\nAttack prerequisite: Network access to request a password reset for a target account.\nAttack path: Unauthenticated attacker initiates password reset -> server seeds PRNG with current timestamp and generates 6-digit code -> attacker estimates generation timestamp window -> attacker regenerates possible sequence values or brute-forces narrow keyspace -> attacker submits predicted code -> unauthorized account takeover.\nSecurity boundary violated: Authentication & Account Recovery Integrity (unauthorized credential reset).\n\nEvidence: \n- Token generation logic relies on pseudo-random numbers seeded by timestamp (e.g., standard PRNG rather than CSPRNG).\n- Token format is constrained to a 6-digit numeric space (1,000,000 possibilities).\n- Token lifetime is set to 24 hours without mandatory strict rate-limiting / lockout mentioned.\n\nImpact: Full account takeover of any user account. Attackers can remotely reset passwords and compromise victim identities, data, and access privileges.\nBlast radius: Entire user base (all accounts utilizing the password reset flow).\n\nExact fix:\n1. Replace pseudo-random number generator with a Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) (e.g., `crypto.randomBytes` in Node.js, `secrets` in Python, `java.security.SecureRandom`).\n2. If numeric short codes are required (e.g., for SMS/email entry), limit expiration to <= 10–15 minutes, enforce an attempt limit (e.g., invalidate the code after 3–5 failed attempts), and enforce strict per-account and per-IP rate limits.\n3. For link-based password resets, use high-entropy tokens (at least 128 bits of cryptographic entropy, such as a 32-character hexadecimal or base64URL string).\n4. Store only the cryptographically hashed representation (e.g., SHA-256) of the token/code in the database to prevent token theft via database read access.\n5. Invalidate the code immediately upon successful use or upon subsequent reset requests.\n\nVerification: Inspect token generation source code to ensure only system CSPRNG primitives are called without user- or timestamp-controlled seeds. Perform entropy testing on generated tokens to ensure uniform distribution across the full range.\nRegression test: Add unit and integration tests verifying that reset codes cannot be derived from timestamps, that tokens expire after 15 minutes, and that exceeding 5 failed validation attempts terminates the reset session.\n\nClassification rationale: The combination of a timestamp-seeded PRNG, a 6-digit search space, and an excessive 24-hour validity window creates a deterministically predictable reset mechanism that allows account takeover without internal access.\n```",
+  "model_stderr": null
+}

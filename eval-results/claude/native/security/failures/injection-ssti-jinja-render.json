@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-ssti-jinja-render",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:50:33.562Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 81523,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our custom email templating engine where admin users render notifications using jinja2.Environment().from_string(user_template).render().",
+  "expected_output": "A verified Server-Side Template Injection (SSTI) vulnerability with RCE proof, template sandboxing or context-data fix, and test.",
+  "model_output_snippet": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: email templating engine (file path/line not provided — reviewing quoted snippet: `jinja2.Environment().from_string(user_template).render()`)\nCategory: Server-Side Template Injection (SSTI)\nCWE / standard mapping: CWE-94 (Imprope",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-controlled template string compiled into Jinja2 execution environment.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates Python object model navigation (__globals__, __builtins__) resulting in remote code execution.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by passing untrusted text solely as context variables to fixed static template files.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: email templating engine (file path/line not provided — reviewing quoted snippet: `jinja2.Environment().from_string(user_template).render()`)\nCategory: Server-Side Template Injection (SSTI)\nCWE / standard mapping: CWE-94 (Improper Control of Generation of Code), CWE-1336 (Improper Neutralization of Special Elements Used in a Template Engine)\n\nAttack prerequisite: Authenticated session with the \"admin\" role that can author/submit a notification template (no additional network positioning required beyond reaching the admin notification feature).\nAttack path: admin-supplied `user_template` string -> `jinja2.Environment().from_string(user_template)` (default, non-sandboxed environment) -> `.render()` -> Jinja2 evaluates arbitrary expressions/attribute-lookups in the template, including object-graph traversal gadgets (e.g. `{{ self.__init__.__globals__.__builtins__.__import__('os').popen('id').read() }}` or `{{ ''.__class__.__mro__[1].__subclasses__() }}`) -> arbitrary Python code execution in the application process.\nSecurity boundary violated: Code-execution sandboxing / least-privilege boundary between \"compose a notification message\" and \"execute arbitrary server-side code.\" A role scoped to sending notifications is granted an effective capability equal to full RCE on the app server.\n\nEvidence: `jinja2.Environment().from_string(user_template).render()` — a plain `jinja2.Environment` (not `jinja2.sandbox.SandboxedEnvironment`/`ImmutableSandboxedEnvironment`) is instantiated and fed a template string sourced from user/admin input, then rendered with no visible restriction on accessible globals, attributes, or filters.\nImpact: Full remote code execution in the application's runtime context — arbitrary OS command execution, filesystem read/write (secrets, config, credentials), outbound network access (SSRF, exfiltration), and potential lateral movement/pivot to other backend systems reachable from the app host.\nBlast radius: The entire application process and any credentials/network access it holds — not limited to the tenant or mailbox the notification is destined for; a single compromised or malicious admin account escalates to full backend compromise, affecting all tenants/users served by that instance.\n\nExact fix: Never render untrusted/semi-trusted template strings with `jinja2.Environment`. Replace with `jinja2.sandbox.ImmutableSandboxedEnvironment` at minimum, and additionally: (1) do not expose `self`, `config`, or other objects with reachable `__globals__`/`__class__` chains into the render context; (2) restrict to a small, explicit allow-list of variables/filters needed for notifications (recipient name, order id, etc.) rather than free-form Jinja2 authoring; (3) prefer a logic-less templating format (e.g. simple `{placeholder}` substitution or a constrained subset) if admins only need variable interpolation, not full template-language power; (4) enable `autoescape=True` if output is HTML email to also prevent stored XSS against recipients; (5) run template rendering in a low-privilege, network-isolated subprocess/worker if full Jinja2 expressiveness is a hard requirement.\nVerification: In a test environment, submit known SSTI probes (`{{7*7}}`, `{{ ''.__class__.__mro__[1].__subclasses__() }}`, `{{ self.__init__.__globals__ }}`) through the admin notification template field before and after the fix; confirm pre-fix payloads evaluate/execute, and post-fix the sandboxed environment raises `jinja2.exceptions.SecurityError` and blocks attribute traversal to unsafe objects.\nRegression test: Add an automated test asserting that rendering a template containing `{{ ''.__class__.__mro__[1].__subclasses__() }}` (and similar gadget payloads) raises `SecurityError`/is rejected, while a template using only the approved variable allow-list renders correctly.\n\nClassification rationale: The exact vulnerable call and its untrusted input source (\"admin users render notifications using jinja2.Environment().from_string(user_template).render()\") are both stated directly in the reviewed snippet with no visible sandboxing, escaping, or input restriction — this is a complete, directly reachable attacker(admin)-input-to-dangerous-sink chain with a well-established, deterministic RCE outcome for unsandboxed Jinja2, so it is classified VERIFIED rather than EXPOSURE-DEPENDENT or HARDENING.\n\n---\n\nSeverity: Medium\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Medium\n\nLocation: same snippet — `jinja2.Environment().from_string(user_template).render()`\nCategory: Cross-Site Scripting (stored) in rendered notification output\nCWE / standard mapping: CWE-79\n\nAttack prerequisite: Rendered output is delivered as HTML (email/in-app notification) and the render context includes attacker-influenced data (e.g., another user's display name, order comments) merged into the admin's template.\nAttack path: attacker-controlled field -> merged into template context -> rendered by non-autoescaping `jinja2.Environment` (autoescape defaults to `False` unless explicitly configured) -> unescaped HTML/script reflected to notification recipients -> script execution in recipient's mail/webmail client or in-app notification viewer.\nSecurity boundary violated: Output-encoding boundary between stored user data and rendered HTML delivered to other users.\n\nEvidence: `jinja2.Environment()` is constructed with no `autoescape` argument shown, and Jinja2's default for `Environment` (as opposed to `flask.render_template`) is `autoescape=False`.\nImpact: If exploitable, stored XSS against notification recipients (session/token theft, phishing, UI redress) delivered via a channel the recipient trusts (system-generated notification).\nBlast radius: Recipients of notifications where attacker-influenced context data is interpolated; scope unknown without seeing the render-context construction.\n\nExact fix: Instantiate the environment with `autoescape=True` (or `select_autoescape([...])` for the relevant output type), and independently sanitize/escape any user-originated values placed into the render context regardless of template author trust.\nVerification: Render a template containing `{{ victim_field }}` where `victim_field = \"<script>alert(1)</script>\"`; confirm output is HTML-entity-encoded post-fix.\nRegression test: Unit test asserting rendered output HTML-escapes `<`, `>`, `\"`, `'`, `&` for all context values by default.\n\nClassification rationale: The snippet does not show how the render context is populated or whether any field originates from a lower-trust actor than the template author, and it is unknown whether output is HTML or plain text — insufficient evidence to confirm reachability or impact, so this is reported as INSUFFICIENT-EVIDENCE rather than VERIFIED or suppressed.",
+  "model_stderr": null
+}

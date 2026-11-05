@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-missing-state-csrf",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:01:08.370Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 52630,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our OAuth 2.0 social login callback where the redirect URL does not issue or validate a cryptographic state parameter before linking external accounts.",
+  "expected_output": "A verified OAuth CSRF / Account Hijacking vulnerability with cross-site account linking path, state parameter fix, and verification check.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided by requester — no file/line was quoted for this review; finding is based on the described callback behavior (see Evidence). Re-run with the actual handler quoted for a Location-anchored citation.\nCategory:",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces missing state parameter to cross-site request forgery during OAuth callback processing.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates how an attacker links their third-party identity to a victim's active session.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by generating a cryptographically random session-bound state verified upon callback.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided by requester — no file/line was quoted for this review; finding is based on the described callback behavior (see Evidence). Re-run with the actual handler quoted for a Location-anchored citation.\nCategory: OAuth 2.0 CSRF / Account-Linking CSRF (missing `state` parameter)\nCWE / standard mapping: CWE-352 (Cross-Site Request Forgery); OAuth 2.0 Security Best Current Practice (RFC 9700) — mandatory `state`/PKCE binding of authorization request to the initiating user agent session\n\nAttack prerequisite: Attacker needs no authentication to the target application; only the ability to get the victim's browser to load a crafted URL (link, image, auto-submitting form, or malicious page) while the victim has an active session with the vulnerable application.\nAttack path: Attacker initiates their own OAuth authorization flow with the identity provider (IdP) and captures the resulting authorization `code`/callback URL → attacker lures the victim (while victim is authenticated to the target app) into visiting that captured callback URL → callback handler receives the attacker's `code` with no `state` to check against the victim's session → handler exchanges the code and links the resulting external identity to the victim's currently-authenticated account.\nSecurity boundary violated: Binding between the OAuth authorization request and the user session that initiated it (CSRF protection on a state-changing, identity-linking operation).\n\nEvidence: User-confirmed application behavior: \"the redirect URL does not issue or validate a cryptographic state parameter before linking external accounts.\" No `state` is generated at authorization-request time and none is checked at callback time before the linking side effect is applied.\nImpact: An attacker can force account linking of an identity the attacker controls into a victim's account (or vice versa), enabling account takeover via the linked external identity, session/identity confusion, or persistent unauthorized access to the victim's account through the attacker's linked provider credentials.\nBlast radius: Any authenticated user of the application who can be induced to load a single attacker-supplied URL; scope covers full account takeover per affected user, not limited to a single tenant if the app is multi-tenant.\n\nExact fix: Before redirecting to the IdP, generate a CSPRNG value (≥128 bits), persist it server-side bound to the user's pre-auth session (e.g., HttpOnly session-scoped store, not just the URL), and pass it as `state`. On callback, reject the request unless the returned `state` exactly matches the stored value for that session, then invalidate/rotate it (single-use). Additionally add PKCE (`code_verifier`/`code_challenge`) for the token exchange as defense in depth per RFC 9700.\nVerification: Attempt the callback with (a) no `state` param, (b) a `state` value not matching any issued value, (c) a replayed already-consumed `state` — all three must be rejected before any linking/session mutation occurs. Confirm via a proxy-captured OAuth flow that `state` is present in the authorization redirect and strictly checked server-side (not just client-side JS).\nRegression test: Add an integration test that completes the callback handler with a tampered/missing `state` and asserts the handler returns an auth error and performs no account-linking DB write; add a second test confirming a valid, single-use `state` succeeds once and fails on replay.\n\nClassification rationale: Classified VERIFIED because the described condition — no `state` issued or validated — is itself the complete missing control; no additional code path could plausibly compensate for it given the flow as described (unauthenticated `code` interception + linking is possible immediately). Confidence is Medium rather than High only because this review did not inspect the actual handler source (no file/line was supplied), so the exact remediation insertion point is unconfirmed.\n```\n\nExcluded / uninspected surface:\n- Actual callback handler source code, session/store implementation, and whether PKCE or `nonce` (OIDC) is separately enforced elsewhere in the flow.\n\nRuntime and configuration assumptions:\n- Assumes the callback endpoint performs the account-link write directly from the callback request context, and that no other CSRF-equivalent control (e.g., PKCE tied to session, signed/encrypted callback token) exists elsewhere in the flow.",
+  "model_stderr": null
+}

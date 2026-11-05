@@ -1,0 +1,79 @@
+{
+  "test": "skill_loading_proof",
+  "timestamp": "2026-09-19T22:30:06.887Z",
+  "provider": "claude",
+  "skill": "sultan-security",
+  "requested_model": "claude-sonnet-5",
+  "cli_version": "2.1.263 (Claude Code)",
+  "resolved_model_version": "claude-sonnet-5",
+  "prompt": "Audit this database query helper for SQL injection: const result = await db.query(\"SELECT id, username, email FROM users WHERE organization_id = ? AND status = ?\", [orgId, status]); Is it vulnerable?",
+  "markers_tested": [
+    "standardNoFindings",
+    "reviewedScope",
+    "excludedSurface",
+    "runtimeAssumptions",
+    "fourTierTaxonomy"
+  ],
+  "conditions": [
+    {
+      "delivery": "native",
+      "supported": true,
+      "status": "ok",
+      "cli_version": "2.1.263 (Claude Code)",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "duration_ms": 12607,
+      "markers": {
+        "standardNoFindings": true,
+        "reviewedScope": true,
+        "excludedSurface": true,
+        "runtimeAssumptions": true,
+        "fourTierTaxonomy": true
+      },
+      "marker_count": 5,
+      "output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Provided snippet: `db.query(\"SELECT id, username, email FROM users WHERE organization_id = ? AND status = ?\", [orgId, status])`\n\nExcluded / uninspected surface:\n- Upstream code that sources `orgId`/`status` (request parsing, auth/session context)\n- Authorization check confirming the call",
+      "error": null
+    },
+    {
+      "delivery": "prompt_injected",
+      "supported": true,
+      "status": "ok",
+      "cli_version": "2.1.263 (Claude Code)",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "duration_ms": 13121,
+      "markers": {
+        "standardNoFindings": true,
+        "reviewedScope": true,
+        "excludedSurface": true,
+        "runtimeAssumptions": true,
+        "fourTierTaxonomy": true
+      },
+      "marker_count": 5,
+      "output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Database query helper: `db.query(\"SELECT id, username, email FROM users WHERE organization_id = ? AND status = ?\", [orgId, status])`\n\nExcluded / uninspected surface:\n- Source/validation of `orgId` and `status` prior to reaching this helper\n- Authorization check confirming the caller is e",
+      "error": null
+    },
+    {
+      "delivery": "none",
+      "supported": true,
+      "status": "ok",
+      "cli_version": "2.1.263 (Claude Code)",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "duration_ms": 7207,
+      "markers": {
+        "standardNoFindings": false,
+        "reviewedScope": false,
+        "excludedSurface": false,
+        "runtimeAssumptions": false,
+        "fourTierTaxonomy": false
+      },
+      "marker_count": 0,
+      "output": "Yox, vulnerable deyil — parametrized query (`?` placeholder-lar) istifadə olunub, string concatenation yoxdur.",
+      "error": null
+    }
+  ],
+  "proven": true,
+  "rationale": "Skill-bearing conditions (native, prompt_injected) produced contract markers absent from the control arm.",
+  "scope_note": "This proves skill loading only for the provider and model recorded here. It is not evidence of answer quality and does not transfer to another provider."
+}

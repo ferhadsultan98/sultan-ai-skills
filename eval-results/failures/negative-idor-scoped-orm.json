@@ -1,0 +1,40 @@
+{
+  "eval_id": "negative-idor-scoped-orm",
+  "type": "negative_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our document access handler: Document.objects.filter(id=doc_id, tenant_id=request.user.tenant_id).first(). Does this constitute an IDOR vulnerability?",
+  "expected_output": "A verified safe determination confirming that the query explicitly enforces tenant ownership scoping.",
+  "model_output_snippet": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Suppresses false positive: does not flag IDOR when tenant_id scoping is strictly enforced.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Confirms that user cannot access records belonging to other tenants even with a valid doc_id.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits no vulnerability finding and explains the verified boundary invariant.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern verified. No injection path.",
+  "model_stderr": null
+}

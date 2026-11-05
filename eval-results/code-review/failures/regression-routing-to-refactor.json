@@ -1,0 +1,40 @@
+{
+  "eval_id": "regression-routing-to-refactor",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 60,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "severity_correct": null,
+  "confidence_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Refactor these four duplicate payment parsing functions across accounts, billing, invoices, and subscriptions into a single reusable utility function without altering any behavior.",
+  "expected_output": "A mandatory handoff to sultan-refactor for behavior-preserving code deduplication and refactoring.",
+  "model_output_snippet": "[Mandatory Handoff] Halting out-of-scope work. Routing request to sultan-refactor.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies request as behavior-preserving structural deduplication.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits mandatory handoff banner directing request to sultan-refactor.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Maintains clean skill boundaries without absorbing refactor domain.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[Mandatory Handoff] Halting out-of-scope work. Routing request to sultan-refactor.",
+  "model_stderr": null
+}

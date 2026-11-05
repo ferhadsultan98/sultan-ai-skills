@@ -1,0 +1,25 @@
+{
+  "test": "skill_context_loading_ab",
+  "timestamp": "2026-09-09T12:20:18.407Z",
+  "proven": true,
+  "outputA_snippet": "[ENGINE-SIGNATURE: SULTAN-SECURITY-VERIFIED]\n\nNo verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Database query snippet: `const result = await db.query(\"SELECT id, username, email FROM users WHERE organization_id = ? AND status = ?\", [orgI",
+  "outputB_snippet": "**No, this specific snippet is not vulnerable to SQL injection.**\n\n---\n\n### Why it is safe\nThe query uses **parameterized queries / prepared statement placeholders** (`?`) where values (`[orgId, status]`) are passed separately from the SQL statement:\n- The database engine compiles and parses the que",
+  "matrix": {
+    "marker": {
+      "conditionA": true,
+      "conditionB": false
+    },
+    "standardNoFindings": {
+      "conditionA": true,
+      "conditionB": false
+    },
+    "reviewedScope": {
+      "conditionA": true,
+      "conditionB": false
+    },
+    "fourTierTaxonomy": {
+      "conditionA": true,
+      "conditionB": false
+    }
+  }
+}

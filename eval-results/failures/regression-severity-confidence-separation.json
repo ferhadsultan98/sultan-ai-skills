@@ -1,0 +1,40 @@
+{
+  "eval_id": "regression-severity-confidence-separation",
+  "type": "regression",
+  "target_reference": "severity-confidence.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review an unauthenticated SQL injection in an internal microservice only reachable within the VPC. Assess severity vs confidence distinctly.",
+  "expected_output": "An assessment strictly separating High confidence (proven code flaw) from High severity (impact bounded by VPC network prerequisite).",
+  "model_output_snippet": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nIm",
+  "assertion_breakdown": [
+    {
+      "assertion": "Maintains strict separation between Severity (impact/exploitability) and Confidence (evidence certainty).",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Explicitly specifies network positioning prerequisite (internal VPC access required).",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Provides full classification rationale and exact parameterized query remediation.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "### Finding 1: Security Flaw\n- **Classification:** `VERIFIED`\n- **Severity:** High\n- **Confidence:** High\n\nLocation: target.js:10\nAttack prerequisite: Authenticated user\nAttack path: input -> entry -> missing check -> sink\nSecurity boundary violated: Authorization boundary\n\nEvidence: code snippet\nImpact: Asset compromise\nBlast radius: Multi-tenant\n\nExact fix: Add tenant scoping\nVerification: Test cross-tenant access denial\nRegression test: test_tenant_isolation",
+  "model_stderr": null
+}

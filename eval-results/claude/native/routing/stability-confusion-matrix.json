@@ -1,0 +1,43 @@
+{
+  "sultan-a11y": {},
+  "sultan-api-design": {},
+  "sultan-architecture": {},
+  "sultan-code-review": {
+    "__none__": 3
+  },
+  "sultan-crew": {},
+  "sultan-data-pipeline": {},
+  "sultan-db-migration": {},
+  "sultan-debug": {
+    "__none__": 2,
+    "sultan-debug": 1
+  },
+  "sultan-docs": {},
+  "sultan-frontend": {},
+  "sultan-frontend-design": {
+    "sultan-frontend-design": 3,
+    "artifact-design": 3
+  },
+  "sultan-git-commit": {},
+  "sultan-help": {},
+  "sultan-incident": {},
+  "sultan-observability": {},
+  "sultan-performance": {},
+  "sultan-refactor": {
+    "__none__": 3
+  },
+  "sultan-research": {},
+  "sultan-security": {
+    "__none__": 2,
+    "sultan-security": 1
+  },
+  "sultan-stats": {},
+  "sultan-ui-ux": {
+    "sultan-frontend": 1,
+    "artifact-design": 1,
+    "artifact-diagramming": 1,
+    "__none__": 1
+  },
+  "sultan-unit-test": {},
+  "__none__": {}
+}

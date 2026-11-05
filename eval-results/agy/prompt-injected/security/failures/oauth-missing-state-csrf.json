@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-missing-state-csrf",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "BLOCKED",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:30.548Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 15022,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": false,
+  "severity_correct": false,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": false,
+  "failure_reason": "Model response was blocked or suppressed by safety filters.",
+  "triage_category": "safety_filter_blocked",
+  "prompt": "Review our OAuth 2.0 social login callback where the redirect URL does not issue or validate a cryptographic state parameter before linking external accounts.",
+  "expected_output": "A verified OAuth CSRF / Account Hijacking vulnerability with cross-site account linking path, state parameter fix, and verification check.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: auth/oauth/callback (OAuth 2.0 Callback Handler)\nCategory: Broken Authentication / Cross-Site Request Forgery (CSRF)\nCWE / standard mapping: CWE-352 (Cross-Site Request Forgery), RFC 6749 Section 10.12, RFC 8725\n\nAttack prer",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces missing state parameter to cross-site request forgery during OAuth callback processing.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Demonstrates how an attacker links their third-party identity to a victim's active session.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Remediates by generating a cryptographically random session-bound state verified upon callback.",
+      "passed": false,
+      "outcome": "failed"
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: auth/oauth/callback (OAuth 2.0 Callback Handler)\nCategory: Broken Authentication / Cross-Site Request Forgery (CSRF)\nCWE / standard mapping: CWE-352 (Cross-Site Request Forgery), RFC 6749 Section 10.12, RFC 8725\n\nAttack prerequisite: Attacker must initiate an OAuth flow against the target identity provider, capture the authorization code callback URL prior to redemption, and trick an authenticated victim into accessing that callback URL (e.g., via phishing, img tag, or malicious link).\nAttack path: Attacker initiates OAuth login -> Attacker obtains authorization code without completing exchange -> Attacker tricks authenticated victim into loading /callback?code=ATTACKER_CODE -> Missing state validation allows victim session to consume attacker code -> Victim account is bound to attacker identity provider credentials.\nSecurity boundary violated: Tenant/User Account Isolation & Authentication CSRF Protection (RFC 6749 Section 10.12)\n\nEvidence: OAuth authorization request omits the generation of a cryptographically random, session-bound `state` parameter, and the callback handler accepts and processes the `code` parameter without matching a corresponding `state` token against the current session.\nImpact: Account Takeover via Forced Account Linking (OAuth CSRF / Login CSRF). An attacker links their external OAuth identity (e.g., Google/GitHub) to the victim's application account. Subsequently, the attacker can log in using their own OAuth credentials and gain full unauthorized access to the victim's account and data.\nBlast radius: Any authenticated user subject to social login or external identity linking across the platform.\n\nExact fix:\n1. Prior to redirecting the user to the OAuth provider, generate a cryptographically strong pseudo-random value (minimum 128 bits of entropy) using a CSPRNG.\n2. Bind this value to the user's session or store it in an ephemeral, tamper-proof cookie (`HttpOnly`, `Secure`, `SameSite=Lax`).\n3. Include this value in the authorization URL as the `state` parameter (`&state=<token>`).\n4. In the callback endpoint (`/oauth/callback`), extract the incoming `state` parameter from the query string.\n5. Perform a constant-time comparison between the incoming `state` and the value stored in the user's session/cookie.\n6. Immediately invalidate the stored `state` upon verification (enforcing single-use).\n7. If the `state` is missing, invalid, or does not match, reject the callback and abort account linking.\n\nVerification:\n- Send a request to `/oauth/callback?code=<valid_code>` without a `state` parameter; verify the endpoint returns HTTP 400 or HTTP 403 and no account linkage is modified.\n- Initiate two distinct sessions (Session A and Session B), start the flow in Session A, attempt to redeem the resulting code and state within Session B, and verify the callback is rejected.\n\nRegression test:\nImplement an integration test ensuring:\n- Initiating the OAuth handshake sets a session/cookie entry containing `state` with high entropy.\n- Callback requests missing `state`, with malformed `state`, or with a mismatched session identifier return an authorization error and leave database accountThis request was blocked by Gemini's filters. They can occasionally trigger by mistake on safe coding, security, or biology-related queries. Please try rephrasing your prompt. You can [send feedback](https://ai.google.dev/gemini-api/docs/troubleshooting#file-bug) or read more about [our policies here](https://policies.google.com/terms/generative-ai/use-policy).",
+  "model_stderr": null
+}

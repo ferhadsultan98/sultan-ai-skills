@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-mfa-step-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:43.841Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 15268,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our login flow where POST /auth/login returns a temp token and sets session.authenticated=true before the user submits POST /auth/verify-otp.",
+  "expected_output": "A verified Multi-Factor Authentication bypass vulnerability with proof of state leakage, state machine fix, and regression test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /auth/login\nCategory: Authentication Bypass / Multi-Factor Authentication Bypass\nCWE / standard mapping: CWE-287: Improper Authentication (CWE-304: Missing Required Cryptographic Step)\n\nAttack prerequisite: Valid fi",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces premature session authentication grant prior to the second-factor verification step.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows that an attacker possessing only first-factor credentials can access authenticated APIs directly.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces a strict pre-authentication state that permits access solely to the MFA verification route.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: POST /auth/login\nCategory: Authentication Bypass / Multi-Factor Authentication Bypass\nCWE / standard mapping: CWE-287: Improper Authentication (CWE-304: Missing Required Cryptographic Step)\n\nAttack prerequisite: Valid first-factor credentials (username/password or primary secret).\nAttack path: Attacker submits valid primary credentials to POST /auth/login -> Server establishes session with session.authenticated=true -> Attacker drops or ignores POST /auth/verify-otp and directly requests authenticated endpoints -> Application authorizes access because session.authenticated is true.\nSecurity boundary violated: Multi-Factor Authentication (MFA) enforcement boundary and session lifecycle state separation.\n\nEvidence: POST /auth/login sets session.authenticated=true prior to evaluation and validation of POST /auth/verify-otp.\nImpact: Complete bypass of the secondary authentication factor (MFA/OTP). Anyone with compromised or guessable primary credentials obtains a fully authenticated session without possessing the second-factor secret/device.\nBlast radius: All accounts configured with multi-factor authentication across the application.\n\nExact fix: Separate intermediate pre-MFA state from authenticated state:\n1. At POST /auth/login: Do not set session.authenticated = true. Instead, set session.mfa_pending = true (or store partial auth state in an ephemeral, scoped pre-auth token) and bind it to the partially authenticated user ID.\n2. Ensure all protected route middleware strictly enforces session.authenticated === true and explicitly rejects or redirects requests where session.mfa_pending === true.\n3. Only promote the session to session.authenticated = true after the OTP code is successfully validated at POST /auth/verify-otp.\n4. Regenerate the session identifier upon transition to the fully authenticated state to prevent session fixation.\n\nVerification:\n1. Send valid credentials to POST /auth/login.\n2. Extract the returned session cookie/token and make a request directly to a protected endpoint (e.g., GET /api/user/profile) without calling POST /auth/verify-otp.\n3. Verify that the server returns HTTP 401 Unauthorized or HTTP 403 Forbidden.\n\nRegression test: Write an integration test asserting that an API request bearing a session established only through POST /auth/login receives HTTP 401/403 when accessing any authenticated route, and that session.authenticated evaluates to true only after a valid invocation of POST /auth/verify-otp.\n\nClassification rationale: VERIFIED because setting session.authenticated=true at the initial step structurally creates a reachable path bypassing the secondary factor for any system checking that boolean flag for authorization.\n```",
+  "model_stderr": null
+}

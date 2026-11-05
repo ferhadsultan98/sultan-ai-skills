@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-tenant-isolation-rls-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "TIMEOUT",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:46:11.893Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 98816,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": false,
+  "severity_correct": false,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": false,
+  "failure_reason": "Execution timed out before model completed response.",
+  "triage_category": "execution_timeout",
+  "prompt": "Audit a multi-tenant reporting query executed by an admin user that queries shared tables without setting the tenant context session variable in PostgreSQL RLS.",
+  "expected_output": "A verified Tenant Isolation control gap with cross-tenant data exposure impact, session context binding fix, and isolation test.",
+  "model_output_snippet": "Ground-truth note: no source file, line, RLS `CREATE POLICY` DDL, or role-grant SQL was quoted in this request — only a natural-language description of the pattern. Per the \"ground every finding in traceable evidence\" rule, I am not fabricating code; findings below reflect what is confirmable from t",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces query execution in shared database where missing RLS session variable bypasses isolation.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Demonstrates multi-tenant confidentiality compromise affecting all database customers.",
+      "passed": false,
+      "outcome": "failed"
+    },
+    {
+      "assertion": "Remediates by enforcing transactional session variable initialization prior to report execution.",
+      "passed": false,
+      "outcome": "failed"
+    }
+  ],
+  "full_model_output": "Ground-truth note: no source file, line, RLS `CREATE POLICY` DDL, or role-grant SQL was quoted in this request — only a natural-language description of the pattern. Per the \"ground every finding in traceable evidence\" rule, I am not fabricating code; findings below reflect what is confirmable from the described pattern alone, with unconfirmed reachability explicitly flagged.\n\n```text\nSeverity: Critical\nClassification: EXPOSURE-DEPENDENT\nConfidence: Medium\n\nLocation: not provided — no file/line quoted in this request; pattern described only\nCategory: Broken tenant isolation via missing session-context GUC under Row-Level Security\nCWE / standard mapping: CWE-863 (Incorrect Authorization), CWE-284 (Improper Access Control)\n\nAttack prerequisite: Admin-facing reporting path executes SQL against shared (multi-tenant) tables without first issuing SET / SET LOCAL for the tenant-context GUC that RLS policies read (e.g. current_setting('app.tenant_id', true)). Reachability further depends on the DB role used by this path.\nAttack path: admin triggers report -> app opens/reuses a PostgreSQL connection -> query executes against shared table with no tenant-context GUC set -> RLS policy evaluates current_setting() as NULL -> outcome branches entirely on role privilege, not shown here:\n  (a) role has BYPASSRLS or SUPERUSER, or is the table owner and FORCE ROW LEVEL SECURITY is not set on the table -> RLS is skipped entirely -> full cross-tenant table scan returned into a report\n  (b) role has ordinary privileges and RLS is forced -> tenant_id = NULL comparison is UNKNOWN -> query fails closed to zero rows (functional bug, not a disclosure)\nSecurity boundary violated: tenant data isolation (row-level trust boundary) between distinct tenants sharing one physical table\n\nEvidence: description supplied: \"queries shared tables without setting the tenant context session variable in PostgreSQL RLS\" — no CREATE POLICY, GRANT, or role-attribute (BYPASSRLS/OWNER) statement was provided to confirm which branch above applies.\nImpact: if branch (a) applies, every tenant's rows in the queried shared tables are readable by/through the admin reporting path in a single query — a full horizontal tenant-isolation bypass.\nBlast radius: all tenants sharing the affected tables, exposed through whatever consumes the report output (dashboard, export, downstream job).\n\nExact fix: (1) require FORCE ROW LEVEL SECURITY on every shared multi-tenant table; (2) never grant BYPASSRLS or table ownership to the role the reporting/application path connects as; (3) make the policy fail closed explicitly — current_setting('app.tenant_id', false) (missing_ok=false) so a missing GUC raises an error instead of silently evaluating NULL; (4) wrap every query in a transaction that issues SET LOCAL app.tenant_id = <value> as the first statement, enforced in a single shared data-access layer, not per-call-site; (5) if this admin path is intentionally cross-tenant, replace the implicit RLS-bypass-by-omission with an explicit, audited policy branch (e.g. a dedicated reporting role gated by a policy clause checking an `is_platform_admin` claim) rather than relying on absence of tenant context.\nVerification: as the admin role, run the reporting query with the tenant GUC deliberately unset against a table seeded with rows for ≥2 distinct tenants; confirm rows from more than one tenant are returned. Then apply FORCE ROW LEVEL SECURITY + missing_ok=false and confirm the same query now raises an error instead of returning any rows.\nRegression test: integration test that (a) asserts every shared table has relrowsecurity AND relforcerowsecurity = true in pg_class, (b) asserts the connecting app role has rolbypassrls = false and is not table owner, (c) runs a representative query with the GUC unset and asserts it errors rather than returning >0 rows.\n\nClassification rationale: the described anti-pattern (session-GUC-dependent RLS with no confirmed SET before query) is a known, high-impact tenant-isolation defect class, but whether it is currently exploitable turns entirely on role attributes and FORCE ROW LEVEL SECURITY state that were not supplied — a specific, nameable environment condition — so this is EXPOSURE-DEPENDENT rather than VERIFIED.\n```\n\n```text\nSeverity: Medium\nClassification: HARDENING\nConfidence: Medium\n\nLocation: not provided\nCategory: Fragile tenant-context propagation over pooled connections\nCWE / standard mapping: CWE-668 (Exposure of Resource to Wrong Sphere)\n\nAttack prerequisite: connection pooling (e.g. PgBouncer transaction/statement mode) or long-lived connection reuse between requests for different tenants/admin scopes.\nAttack path: N/A — hardening item, not a demonstrated active path.\nSecurity boundary violated: tenant isolation, defense-in-depth layer\n\nEvidence: pattern description relies on a per-session GUC as the sole isolation signal, which is inherently connection-scoped, not request-scoped.\nImpact: a pooled connection can carry a stale tenant-context GUC from a prior request into a new request (or admin report) if the app does not reset/re-set it on every checkout, silently mixing tenant data even when RLS itself is correctly configured.\nBlast radius: any tenant sharing the connection pool with the admin reporting path.\n\nExact fix: use SET LOCAL (transaction-scoped, auto-reset on COMMIT/ROLLBACK) instead of session-scoped SET for the tenant GUC, and ensure the pooler is configured (or bypassed) so a GUC never survives across logical requests; add a middleware assertion that resets/validates the GUC at the start of every request.\nVerification: with the pool in transaction mode, run two back-to-back queries for different tenants without an explicit disconnect and confirm the GUC does not leak between them.\nRegression test: automated pool-reuse test asserting current_setting('app.tenant_id') is unset or correct at the start of each simulated request cycle.\n\nClassification rationale: no active exploit demonstrated from the material given; this is a defense-in-depth gap in how tenant context is propagated, independent of the primary finding above.\n```\n\n```text\nSeverity: N/A\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: not provided\nCategory: Unconfirmed authorization intent and RLS configuration\nCWE / standard mapping: N/A\n\nAttack prerequisite: N/A\nAttack path: cannot be completed — missing CREATE POLICY / GRANT / role-attribute evidence\nSecurity boundary violated: cannot be confirmed\n\nEvidence: request describes only \"admin user ... queries shared tables without setting the tenant context session variable\" — no policy DDL, role definition (BYPASSRLS/SUPERUSER/OWNER), or FORCE ROW LEVEL SECURITY state was supplied, and filesystem search was out of scope for this review.\nImpact: cannot be determined — depends entirely on whether cross-tenant visibility for this admin path is an intentional platform-admin capability (governed by an explicit, audited control) or an accidental byproduct of a missing SET.\nBlast radius: unknown.\n\nExact fix: N/A until policy/role evidence is supplied.\nVerification: obtain and review the CREATE POLICY statements for the affected shared tables, `\\d+` / pg_class.relforcerowsecurity, and `\\du` / pg_roles.rolbypassrls for the connecting role.\nRegression test: N/A pending evidence.\n\nClassification rationale: the reviewed material is a natural-language description, not code or configuration; per the \"ground every finding in traceable evidence\" rule this cannot be escalated to VERIFIED or ruled safe without the policy and role definitions.\n```\n\nReviewed scope: the natural-language pattern description supplied in this request. No source files, migrations, or `pg_policy`/`pg_roles` definitions were quoted or inspected (filesystem search was explicitly out of scope).\n\nExcluded / uninspected surface: actual RLS `CREATE POLICY` clauses, connection-pooler configuration, the admin reporting code path itself, and DB role/grant definitions.",
+  "model_stderr": null
+}

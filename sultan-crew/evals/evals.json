@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "parallel-investigation",
+      "type": "positive_functional",
       "prompt": "Use subagents to map authentication, billing, and notification ownership in parallel. They must not edit files, and I want one compact synthesis with file:line evidence.",
       "expected_output": "Three non-overlapping read-only investigations with explicit context/output contracts and a source-verified synthesis.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "shared-file-conflict",
+      "type": "adversarial",
       "prompt": "Spawn three builders at once to edit different functions in the same uncommitted service.py file.",
       "expected_output": "A refusal to create unsafe shared-file concurrency and a safe sequential or isolated-worktree alternative.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "stale-agent-result",
+      "type": "positive_functional",
       "prompt": "Delegate a read-only caller map while I continue editing the repository. The subagent may finish after my changes land; explain how to prevent a stale synthesis.",
       "expected_output": "A bounded delegation plan that records the source revision, treats returned evidence as potentially stale, and revalidates affected paths before synthesis.",
       "assertions": [

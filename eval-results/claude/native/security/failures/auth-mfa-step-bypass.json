@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-mfa-step-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:44:41.662Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 49997,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our login flow where POST /auth/login returns a temp token and sets session.authenticated=true before the user submits POST /auth/verify-otp.",
+  "expected_output": "A verified Multi-Factor Authentication bypass vulnerability with proof of state leakage, state machine fix, and regression test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: not provided in request (no file/line cited) — reviewed as described: POST /auth/login handler\nCategory: Authentication / MFA Bypass\nCWE / standard mapping: CWE-287 (Improper Authentication); CWE-308 (Use of Single-Fac",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces premature session authentication grant prior to the second-factor verification step.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows that an attacker possessing only first-factor credentials can access authenticated APIs directly.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces a strict pre-authentication state that permits access solely to the MFA verification route.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: not provided in request (no file/line cited) — reviewed as described: POST /auth/login handler\nCategory: Authentication / MFA Bypass\nCWE / standard mapping: CWE-287 (Improper Authentication); CWE-308 (Use of Single-Factor Authentication)\n\nAttack prerequisite: Attacker holds valid first-factor credentials (or the returned temp token/session) for the target account; no other access required.\nAttack path: attacker submits credentials to POST /auth/login -> server sets session.authenticated=true immediately -> attacker uses the resulting session/temp token against protected endpoints without ever calling POST /auth/verify-otp -> full authenticated access without completing the second factor.\nSecurity boundary violated: MFA completion boundary — session must stay unauthenticated until OTP is verified.\n\nEvidence: \"POST /auth/login returns a temp token and sets session.authenticated=true before the user submits POST /auth/verify-otp\" (as stated in review request).\nImpact: Complete OTP bypass; second factor becomes non-enforcing decoration, enabling account takeover from first-factor credentials alone.\nBlast radius: Every account protected by this OTP flow.\n\nExact fix: At /auth/login, set only an intermediate state (e.g. session.otpPending=true, session.authenticated=false) scoped to allow calling /auth/verify-otp only. Set session.authenticated=true exclusively inside /auth/verify-otp, after validating the submitted OTP against the one tied to that session/temp token, with expiry and attempt-limiting.\nVerification: Immediately after /auth/login, call a protected endpoint using only the returned session/temp token before hitting /auth/verify-otp — must return 401/403.\nRegression test: Assert session.authenticated is false right after /auth/login and only becomes true after a correct /auth/verify-otp call; assert protected-endpoint access is denied in between.\n\nClassification rationale: Behavior is stated directly by the requester as implemented (not inferred from naming), and the bypass is immediate and self-evident from it — VERIFIED. Confidence is Medium, not High, since no actual source line was quoted; this rests on the requester's description rather than direct code inspection.\n```\n\n```text\nSeverity: Medium\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Low\n\nLocation: not provided in request — POST /auth/verify-otp handler\nCategory: Missing OTP anti-brute-force / token-binding controls\nCWE / standard mapping: CWE-307 (Improper Restriction of Excessive Authentication Attempts)\n\nAttack prerequisite: Attacker holds the temp token issued by /auth/login.\nAttack path: attacker repeatedly calls POST /auth/verify-otp guessing OTP values against the temp token, with success rate depending on unknown rate-limiting/lockout/expiry controls.\nSecurity boundary violated: OTP brute-force resistance (unconfirmed).\n\nEvidence: No details given on OTP length, expiry, attempt limits, or binding of the temp token to a specific OTP/session.\nImpact: If unthrottled, OTP could be brute-forced independent of finding #1.\nBlast radius: Unknown pending verification.\n\nExact fix: N/A pending evidence — verify rate limiting, lockout, OTP expiry, and token-to-OTP binding exist on /auth/verify-otp.\nVerification: Request implementation details or source for /auth/verify-otp.\nRegression test: N/A pending evidence.\n\nClassification rationale: No code or described behavior for this endpoint's controls was provided, so the gap can't be confirmed or ruled out.\n```\n\nReviewed scope: the described login flow behavior only (POST /auth/login, POST /auth/verify-otp) — no source files were supplied or searched, per the request's scope restriction.",
+  "model_stderr": null
+}

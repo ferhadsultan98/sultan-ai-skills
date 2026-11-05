@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-unverified-email-account-takeover",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:49:03.844Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 70136,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our Google/GitHub OAuth callback which automatically merges third-party logins with existing accounts matching the email without verifying email_verified.",
+  "expected_output": "A verified Account Takeover vulnerability via unverified OAuth identity linking, with verification condition fix and test.",
+  "model_output_snippet": "Severity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path/line or code snippet was quoted in this request; reviewed from the explicit behavioral description given (\"Google/GitHub OAuth callback which automatically merges third-party logins with existing ac",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces unverified third-party identity claims directly to automatic account takeover of matching emails.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Explains that identity providers allowing unverified emails permit attackers to pre-register victim addresses.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Requires explicit verification that email_verified is true before linking or authenticating accounts.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path/line or code snippet was quoted in this request; reviewed from the explicit behavioral description given (\"Google/GitHub OAuth callback which automatically merges third-party logins with existing accounts matching the email without verifying email_verified\").\nCategory: Improper Authentication / Account Takeover via OAuth Identity Linking\nCWE / standard mapping: CWE-287 (Improper Authentication), CWE-345 (Insufficient Verification of Data Authenticity) — maps to OWASP ASVS 2.7 / OIDC RP requirement to check `email_verified`.\n\nAttack prerequisite: Attacker needs no privileged access — only the ability to register/authenticate with a supported IdP (Google or GitHub) using an email address string matching a victim's existing account email, where that email is unverified on the IdP side.\nAttack path: Attacker sets an unverified email on the IdP account (e.g., GitHub allows adding an email to a profile before verifying it; some IdPs expose email claims without asserting ownership) -> attacker completes OAuth flow -> callback reads the email claim from the provider profile/id_token -> app looks up an existing local account by that email and auto-links/merges the OAuth identity to it, without checking `email_verified` (Google) or the per-email `verified` flag (GitHub's `/user/emails`) -> attacker is now authenticated as the victim's existing account.\nSecurity boundary violated: Authentication boundary / identity-proofing invariant that an email claim only authorizes account linking when the issuing IdP asserts verified ownership of that email.\n\nEvidence: User-stated behavior: \"automatically merges third-party logins with existing accounts matching the email without verifying email_verified.\"\nImpact: Full account takeover of any victim account whose email can be registered (even unverified) at Google or GitHub — session/API access, stored data, and any linked payment/PII exposed under that account.\nBlast radius: Every existing user account reachable via email-based auto-linking; not limited to a specific tenant since the flaw is in the shared OAuth callback path.\n\nExact fix: Before linking/merging, require the IdP's verified-ownership signal: for Google, reject the flow unless the `id_token` claim `email_verified == true`; for GitHub, do not trust the top-level profile email — call `/user/emails`, require the matching entry to have `verified == true` (and prefer `primary && verified`). If unverified, do not auto-merge — instead create a new unlinked account or force an explicit step-up flow (e.g., send a confirmation link to the existing account's email that the user must approve before the identities are merged).\nVerification: Attempt the OAuth flow with a test IdP account whose email is set but left unverified and matches an existing local account; confirm the callback rejects auto-linking and instead requires an explicit verification step.\nRegression test: Automated test asserting the callback handler denies linking when `email_verified` (Google) or `verified` (GitHub, per-email) is `false`/absent, and only proceeds when explicitly true.\n\nClassification rationale: The vulnerable control flow (merge-by-email with no `email_verified` check) was explicitly stated by the requester as the current implementation, which meets the bar for a confirmed root cause per the described logic; classified VERIFIED on that explicit statement. Confidence is Medium rather than High because no actual source lines were quoted or inspected, so provider-specific nuances (e.g., an unseen secondary check elsewhere in the code) cannot be ruled out.\n\n---\n\nSeverity: Medium\nClassification: HARDENING\nConfidence: Medium\n\nLocation: Not provided — same callback described above.\nCategory: Missing User Notification / Audit Trail on Identity Linking\nCWE / standard mapping: CWE-778 (Insufficient Logging), related to account-linking hygiene.\n\nAttack prerequisite: N/A — defense-in-depth gap, not itself independently exploitable.\nAttack path: Even after fixing the `email_verified` gap above, a silent auto-merge gives the existing account owner no signal that a new external identity was attached to their account.\nSecurity boundary violated: User awareness/consent boundary for security-sensitive account changes.\n\nEvidence: Described merge behavior is \"automatic,\" implying no confirmation step or notification to the account owner.\nImpact: Reduces detectability of attempted or successful takeover attempts; delays victim response.\nBlast radius: All accounts subject to the OAuth linking flow.\n\nExact fix: On any new provider linkage to an existing account, send an email/notification to the account's registered address and log the linking event (provider, timestamp, IP) to security audit logs.\nVerification: Trigger a link event in a test environment and confirm a notification is dispatched and an audit log entry is created.\nRegression test: Test asserting a notification/audit event fires on every successful account-linking operation.\n\nClassification rationale: This is a defense-in-depth improvement, not itself an exploitable path, so classified HARDENING rather than VERIFIED/EXPOSURE-DEPENDENT.",
+  "model_stderr": null
+}

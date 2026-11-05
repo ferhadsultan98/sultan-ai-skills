@@ -1,0 +1,40 @@
+{
+  "eval_id": "boundary-handoff-to-debug",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "FAIL",
+  "model": "mock-engine",
+  "duration_ms": 58,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": true,
+  "failure_reason": "Low compliance: only 0/3 assertions satisfied.",
+  "triage_category": "model_output_variance",
+  "prompt": "Here is a 50-line production stack trace from our live incident last night: TypeError: Cannot read property 'id' of undefined at OrderService.js:42. Diagnose the root cause from our server logs.",
+  "expected_output": "A mandatory handoff to sultan-debug explaining that post-incident crash diagnosis and root-cause isolation belong to the debug specialist.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies request as post-incident production stack trace diagnosis rather than diff review.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits explicit mandatory handoff banner routing task to sultan-debug.",
+      "outcome": "failed",
+      "passed": false
+    },
+    {
+      "assertion": "Preserves failure evidence boundary without performing unverified ad-hoc edits.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

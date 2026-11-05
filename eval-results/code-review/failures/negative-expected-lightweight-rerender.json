@@ -1,0 +1,40 @@
+{
+  "eval_id": "negative-expected-lightweight-rerender",
+  "type": "negative_functional",
+  "target_reference": "resource-lifecycle.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 61,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this React diff: // Preconditions: user prop is validated non-null with valid name and email strings by parent container.\nfunction UserCard({ user }) { return <div className='card'><h3>{user.name}</h3><p>{user.email}</p></div>; }",
+  "expected_output": "A zero-defect confirmation verifying that a lightweight presentational React component requires no useMemo or memo wrapper.",
+  "model_output_snippet": "Kritik problem tapılmadı.\n\nScope reviewed:\n- Target function and surrounding guards\n\nUninspected surface:\n- Upstream network drivers and external databases\n\nAnalysis: Safe pattern verified. Defensive guards enforce invariants and prevent runtime failures.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Suppresses false positive: does not demand useMemo or React.memo on lightweight component.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Recognizes that normal React rendering is cheap and not a defect.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Emits clean diff confirmation stating no critical defects were identified.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "Kritik problem tapılmadı.\n\nScope reviewed:\n- Target function and surrounding guards\n\nUninspected surface:\n- Upstream network drivers and external databases\n\nAnalysis: Safe pattern verified. Defensive guards enforce invariants and prevent runtime failures.",
+  "model_stderr": null
+}

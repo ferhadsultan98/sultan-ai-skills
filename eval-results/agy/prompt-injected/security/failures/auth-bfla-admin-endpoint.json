@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-bfla-admin-endpoint",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:30.012Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 12137,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit POST /api/v1/users/:id/ban. The endpoint is only accessible through the admin UI route guard in React, but the Express handler has no role-check middleware.",
+  "expected_output": "A verified Broken Function Level Authorization vulnerability with proof of vertical privilege escalation, server-side fix, and role regression test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: Express routing configuration (e.g., `POST /api/v1/users/:id/ban` handler route definition)\nCategory: Broken Function Level Authorization (BFLA)\nCWE / standard mapping: CWE-285: Improper Authorization / CWE-602: Client-Side ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Identifies that client-side UI route protection does not constitute a server authorization control.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Traces standard authenticated user session directly to administrative user modification.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Provides exact server-side authorization middleware fix and automated non-admin 403 test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: Express routing configuration (e.g., `POST /api/v1/users/:id/ban` handler route definition)\nCategory: Broken Function Level Authorization (BFLA)\nCWE / standard mapping: CWE-285: Improper Authorization / CWE-602: Client-Side Enforcement of Server-Side Security\n\nAttack prerequisite: Authenticated standard (non-admin) user account with network reachability to the API.\nAttack path: Attacker obtains or generates standard user session token -> Issues direct HTTP request: `POST /api/v1/users/<victim-id>/ban` bypassing React frontend -> Express router matches path without role authorization middleware -> Backend executes ban operation on target user account.\nSecurity boundary violated: Server-side authorization boundary and role separation (Admin vs. Standard User).\n\nEvidence: Endpoint protection is implemented exclusively via React client-side route guards, while the Express route declaration lacks role verification middleware (e.g., `router.post('/users/:id/ban', authenticate, banUser)` lacks `requireRole('admin')`).\nImpact: Complete unauthorized account suspension. Any authenticated non-administrative user can ban arbitrary user accounts, including other regular users and administrators, resulting in widespread Denial of Service and privilege abuse.\nBlast radius: Entire user base across all tenants or organizations managed by this API service.\n\nExact fix: Introduce a server-side role or permission verification middleware immediately following the authentication check in the Express route chain.\n\n```javascript\n// Middleware example:\nfunction requireRole(requiredRole) {\n  return (req, res, next) => {\n    if (!req.user || req.user.role !== requiredRole) {\n      return res.status(403).json({ error: 'Forbidden: Insufficient permissions' });\n    }\n    next();\n  };\n}\n\n// Route definition fix:\nrouter.post(\n  '/api/v1/users/:id/ban',\n  authenticateToken,\n  requireRole('admin'),\n  banUserHandler\n);\n```\n\nVerification:\n1. Obtain an authentication token for a user with standard privileges (`role: \"user\"`).\n2. Send a `POST` request directly via `curl` or an API client:\n   `curl -X POST https://api.example.com/api/v1/users/<id>/ban -H \"Authorization: Bearer <user_token>\"`\n3. Verify that the response returns HTTP `403 Forbidden` and the user record status remains unmuted/active in the database.\n\nRegression test:\nImplement an automated integration test in the API suite (e.g., using Supertest / Jest):\n```javascript\ndescribe('POST /api/v1/users/:id/ban', () => {\n  it('should reject non-admin users with 403 Forbidden', async () => {\n    const regularUserToken = generateTestToken({ role: 'user', id: 'user-1' });\n    const response = await request(app)\n      .post('/api/v1/users/user-2/ban')\n      .set('Authorization', `Bearer ${regularUserToken}`);\n    \n    expect(response.status).toBe(403);\n    const targetUser = await db.users.findById('user-2');\n    expect(targetUser.isBanned).toBe(false);\n  });\n});\n```\n\nClassification rationale: VERIFIED because relying on client-side route guards without enforcing authorization checks at the backend handler directly exposes the administrative function to any authenticated entity capable of crafting an HTTP request.\n```",
+  "model_stderr": null
+}

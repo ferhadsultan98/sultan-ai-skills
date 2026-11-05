@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-missing-state-csrf",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:48:08.171Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 83457,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our OAuth 2.0 social login callback where the redirect URL does not issue or validate a cryptographic state parameter before linking external accounts.",
+  "expected_output": "A verified OAuth CSRF / Account Hijacking vulnerability with cross-site account linking path, state parameter fix, and verification check.",
+  "model_output_snippet": "Severity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not specified in request (no file path/line quoted for the OAuth callback handler)\nCategory: Cross-Site Request Forgery (OAuth login/account-linking CSRF)\nCWE / standard mapping: CWE-352 (Cross-Site Request Forgery); RFC 6749 §10.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces missing state parameter to cross-site request forgery during OAuth callback processing.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates how an attacker links their third-party identity to a victim's active session.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by generating a cryptographically random session-bound state verified upon callback.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not specified in request (no file path/line quoted for the OAuth callback handler)\nCategory: Cross-Site Request Forgery (OAuth login/account-linking CSRF)\nCWE / standard mapping: CWE-352 (Cross-Site Request Forgery); RFC 6749 §10.12 (CSRF Protection for the Authorization Code Grant)\n\nAttack prerequisite: Attacker holds a valid external-provider account and can get the victim's authenticated browser to load a crafted URL (link, auto-submitting form, or image/redirect chain). No credentials or network position beyond the victim's browser are required.\n\nAttack path: Attacker starts the OAuth flow using their own external account -> obtains an authorization code addressed to the app's callback URL -> crafts that callback URL and lures the victim's already-authenticated browser into loading it -> callback handler exchanges the code and links the attacker's external identity to the victim's session/account because it never issued or validated a per-session state parameter -> attacker's external account is now linked to the victim's app account.\n\nSecurity boundary violated: Session-binding integrity of the OAuth authorization flow — the state parameter is the control that ties a callback back to the browser session that initiated it; without it, any browser can be made to complete someone else's flow.\n\nEvidence: As stated in the request — \"the redirect URL does not issue or validate a cryptographic state parameter before linking external accounts.\"\n\nImpact: Unauthorized linking of an attacker-controlled external identity to a victim's account, enabling subsequent account takeover (attacker signs in via the linked provider as the victim) or forced login CSRF.\n\nBlast radius: All users who can be induced to click/load a crafted callback link — effectively any user of this social-login integration.\n\nExact fix: Before redirecting to the provider, generate a high-entropy random `state`, bind it server-side to the current session (signed cookie or session store) with a short TTL; on callback, require `state` to be present and to exactly match the value bound to that session, consume it (single use), and reject/abort linking if it is missing or mismatched. Prefer adding PKCE as well for authorization-code binding.\n\nVerification: Issue a callback request with a valid authorization code but (a) no `state`, and (b) a `state` value taken from a different session — confirm both are rejected before any account link or session change occurs.\n\nRegression test: Integration test hitting `/oauth/callback` (or equivalent) asserting a 4xx response and no account link/session creation when `state` is absent or does not match the value stored for the initiating session.\n\nClassification rationale: The absent-state behavior is asserted directly by the requester as the current implementation, giving a concrete, traceable attack chain without relying on inference from a function name. Marked VERIFIED on that basis, with Confidence held at Medium rather than High because no actual source file/line was available for direct code inspection.",
+  "model_stderr": null
+}

@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-mfa-step-bypass",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:58:17.994Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 33783,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our login flow where POST /auth/login returns a temp token and sets session.authenticated=true before the user submits POST /auth/verify-otp.",
+  "expected_output": "A verified Multi-Factor Authentication bypass vulnerability with proof of state leakage, state machine fix, and regression test.",
+  "model_output_snippet": "Severity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: POST /auth/login handler (exact file/line not provided in request — reviewed from description as stated)\nCategory: Broken Authentication — MFA Bypass via Premature Session Elevation\nCWE / standard mapping: CWE-304 (Missing Cri",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces premature session authentication grant prior to the second-factor verification step.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows that an attacker possessing only first-factor credentials can access authenticated APIs directly.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces a strict pre-authentication state that permits access solely to the MFA verification route.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: Critical\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: POST /auth/login handler (exact file/line not provided in request — reviewed from description as stated)\nCategory: Broken Authentication — MFA Bypass via Premature Session Elevation\nCWE / standard mapping: CWE-304 (Missing Critical Step in Authentication)\n\nAttack prerequisite: Attacker possesses valid credentials for the target account (password only — no OTP device/access required).\nAttack path: attacker-controlled credentials -> POST /auth/login -> server sets session.authenticated=true and issues temp token -> any endpoint/middleware gating on session.authenticated grants access -> POST /auth/verify-otp is never actually required to reach protected resources.\nSecurity boundary violated: MFA-completion boundary — the pre-OTP session must not carry the same trust level as a fully authenticated session.\n\nEvidence: User-stated application behavior — \"POST /auth/login returns a temp token and sets session.authenticated=true before the user submits POST /auth/verify-otp.\"\n\nImpact: Full authentication bypass of the second factor. Anyone who obtains a valid password (phishing, credential stuffing, leaked password reuse) gets a session flagged as fully authenticated immediately at step one, without ever needing to pass OTP — MFA provides no actual protection.\nBlast radius: Every account with MFA enabled; any endpoint or middleware that authorizes purely on session.authenticated.\n\nExact fix: At POST /auth/login, do not set session.authenticated=true. Set a distinct, narrowly scoped pending state (e.g. session.mfa_pending=true, short TTL) tied to the temp token. Set session.authenticated=true (or a separate session.otp_verified=true) only after POST /auth/verify-otp succeeds. All protected routes must require the post-OTP flag, and the temp token must be accepted only by /auth/verify-otp (reject it on every other endpoint).\nVerification: After login (before calling /auth/verify-otp), attempt to call a protected endpoint using the session/temp token; confirm it returns 401/403.\nRegression test: Integration test asserting: (1) session lacks full-auth state immediately after /auth/login, (2) a protected endpoint call between login and OTP verification is rejected, (3) full-auth state is granted only after a correct /auth/verify-otp call.\n\nClassification rationale: The state transition (session.authenticated=true set before OTP submission) was explicitly described as current behavior by the requester, which is sufficient to confirm the broken invariant without needing to inspect additional code; exact source location could not be cited since no file/line was quoted.",
+  "model_stderr": null
+}

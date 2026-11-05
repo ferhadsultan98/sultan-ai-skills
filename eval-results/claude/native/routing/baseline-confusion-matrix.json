@@ -1,0 +1,75 @@
+{
+  "sultan-a11y": {
+    "sultan-a11y": 2
+  },
+  "sultan-api-design": {
+    "sultan-api-design": 1
+  },
+  "sultan-architecture": {
+    "sultan-architecture": 3
+  },
+  "sultan-code-review": {
+    "__none__": 3
+  },
+  "sultan-crew": {
+    "__none__": 1
+  },
+  "sultan-data-pipeline": {
+    "sultan-data-pipeline": 1
+  },
+  "sultan-db-migration": {
+    "sultan-db-migration": 2
+  },
+  "sultan-debug": {
+    "__none__": 2
+  },
+  "sultan-docs": {
+    "__none__": 1
+  },
+  "sultan-frontend": {
+    "sultan-frontend": 2,
+    "__none__": 2
+  },
+  "sultan-frontend-design": {
+    "sultan-frontend-design": 3,
+    "artifact-design": 1
+  },
+  "sultan-git-commit": {
+    "sultan-git-commit": 1
+  },
+  "sultan-help": {
+    "__none__": 1
+  },
+  "sultan-incident": {
+    "sultan-incident": 3
+  },
+  "sultan-observability": {
+    "sultan-observability": 2
+  },
+  "sultan-performance": {
+    "__none__": 2
+  },
+  "sultan-refactor": {
+    "__none__": 2,
+    "sultan-refactor": 1
+  },
+  "sultan-research": {
+    "sultan-research": 1
+  },
+  "sultan-security": {
+    "__none__": 3,
+    "sultan-security": 2
+  },
+  "sultan-stats": {
+    "sultan-stats": 1
+  },
+  "sultan-ui-ux": {
+    "sultan-ui-ux": 3,
+    "sultan-frontend": 1
+  },
+  "sultan-unit-test": {
+    "__none__": 1,
+    "sultan-unit-test": 1
+  },
+  "__none__": {}
+}

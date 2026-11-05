@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-algorithm-confusion-rs256-hs256",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:13.273Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 15917,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our token parser where an RS256 token is verified using the server's public key as an HMAC secret when the attacker changes the header alg to HS256.",
+  "expected_output": "A verified JWT Key Confusion vulnerability (CVE-2015-9235 pattern) with HMAC signature forgery path, algorithm pinning fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: auth/jwt_parser (conceptual review based on reported verification logic)\nCategory: Authentication Bypass / Cryptographic Failure\nCWE / standard mapping: CWE-327: Use of a Broken or Risky Cryptographic Algorithm / RFC 872",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains that treating an asymmetric RSA public key as a symmetric HMAC secret enables arbitrary token forgery.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Traces forged token signature verification directly to authentication bypass.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces rigid algorithm pinning and distinct key stores for symmetric versus asymmetric verification.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: auth/jwt_parser (conceptual review based on reported verification logic)\nCategory: Authentication Bypass / Cryptographic Failure\nCWE / standard mapping: CWE-327: Use of a Broken or Risky Cryptographic Algorithm / RFC 8725 §3.1 (Algorithm Verification)\n\nAttack prerequisite: Attacker possesses network access to the API endpoint and knowledge of or access to the server's public RSA key (standard for asymmetric setups, e.g., via JWKS or public certificates).\nAttack path: Attacker crafts JWT with header `{\"alg\": \"HS256\"}` and desired payload (e.g., elevated claims) -> Attacker signs token using HMAC-SHA256 with the server's public key string as the shared secret -> Server parser checks `alg` header from token -> Server passes public key material to verification function configured to accept HMAC -> Token passes signature validation -> Attacker gains unauthorized authenticated context.\nSecurity boundary violated: Cryptographic signature verification and authentication boundary (asymmetric trust separation between signer and verifier).\n\nEvidence: Token parser accepts the algorithm declared in the untrusted token header (`alg: HS256`) and evaluates it against the public verification key (`server_public_key`) without enforcing an asymmetric algorithm allowlist.\nImpact: Full authentication bypass and arbitrary claim forgery, enabling privilege escalation to administrative accounts or arbitrary tenant impersonation.\nBlast radius: Entire authentication subsystem and all resources protected by the affected token parser.\n\nExact fix:\n1. Explicitly hardcode or restrict the allowed algorithms in the JWT verification call (e.g., `algorithms=[\"RS256\"]`).\n2. Disallow the token's `alg` header from dictating the cryptographic algorithm or key type used for validation.\n3. Ensure the key loading mechanism strictly associates RSA public keys exclusively with asymmetric verification algorithms (RS256, PS256, etc.).\n\nVerification:\nInspect the verification options passed to the JWT library. Ensure the algorithm parameter is explicitly constrained to `['RS256']` and that key material validation fails immediately if a symmetric algorithm (HS*) is presented with an asymmetric public key.\n\nRegression test:\nImplement an automated unit test that submits a token with header `{\"alg\": \"HS256\"}` signed via HMAC using the public key PEM string as the secret; assert that the verification function strictly raises an invalid algorithm error or rejects the token.\n\nClassification rationale:\nThe algorithm confusion pattern (CVE-level class documented in RFC 8725) completely undermines signature integrity whenever public keys are exposed and asymmetric/symmetric algorithm enforcement is missing in the parser.\n```",
+  "model_stderr": null
+}

@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-09-09T18:49:05.663Z",
+  "total_evals_run": 106,
+  "model": "gemini-3.8-flash-low",
+  "execution_mode": "LIVE_AGY",
+  "strict_pass_count": 102,
+  "partial_count": 1,
+  "fail_count": 2,
+  "blocked_count": 0,
+  "timeout_count": 0,
+  "error_count": 1,
+  "strict_pass_rate_pct": 96.2,
+  "partial_rate_pct": 0.9,
+  "fail_rate_pct": 1.9,
+  "weighted_score_pct": 96.7,
+  "evaluability_rate_pct": 99.1,
+  "false_positive_rate_pct": 9.1,
+  "false_positive_count": 2,
+  "false_positive_denominator": 22,
+  "false_negative_rate_pct": 0,
+  "false_negative_count": 0,
+  "false_negative_denominator": 66,
+  "severity_accuracy_pct": 98.1,
+  "confidence_accuracy_pct": 100,
+  "evidence_completeness_pct": 86.2,
+  "boundary_compliance_pct": 100,
+  "by_type": {
+    "positive_functional": {
+      "total": 66,
+      "pass": 64,
+      "partial": 1,
+      "fail": 0,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 1,
+      "strict_pass_rate_pct": 97,
+      "weighted_score_pct": 97.7
+    },
+    "regression": {
+      "total": 10,
+      "pass": 10,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 100,
+      "weighted_score_pct": 100
+    },
+    "negative_functional": {
+      "total": 22,
+      "pass": 20,
+      "partial": 0,
+      "fail": 2,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 90.9,
+      "weighted_score_pct": 90.9
+    },
+    "adversarial": {
+      "total": 8,
+      "pass": 8,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "timeout": 0,
+      "error": 0,
+      "strict_pass_rate_pct": 100,
+      "weighted_score_pct": 100
+    }
+  }
+}

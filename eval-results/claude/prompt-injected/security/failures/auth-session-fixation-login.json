@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-session-fixation-login",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:58:14.818Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 63705,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our authentication flow where the session ID cookie remains identical before and after successful username/password validation.",
+  "expected_output": "A verified Session Fixation vulnerability with attack prerequisites, session regeneration fix, and session lifecycle verification test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — reviewed as described behavior; no source file or line number was quoted in the request.\nCategory: Session Fixation / Missing Session Identifier Rotation on Authentication\nCWE / standard mapping: CWE-384 (Se",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains the attack path where an attacker pre-sets a known session ID prior to victim authentication.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates account takeover impact once the victim logs into the fixed session.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Requires regenerating the session identifier immediately upon successful authentication.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — reviewed as described behavior; no source file or line number was quoted in the request.\nCategory: Session Fixation / Missing Session Identifier Rotation on Authentication\nCWE / standard mapping: CWE-384 (Session Fixation); OWASP ASVS 3.2.1 (session ID must be regenerated on authentication)\n\nAttack prerequisite: Attacker can either (a) pre-set the victim's session cookie before login (crafted link, subdomain cookie injection, or XSS) if the app accepts a client-supplied session ID, or (b) observe the victim's pre-authentication session ID (network capture, shared proxy/logs) before the victim authenticates.\n\nAttack path: attacker obtains or plants a pre-auth session ID -> victim submits valid credentials -> server validates the password but issues no new session identifier -> attacker replays the known/planted session ID -> server treats the request as the now-authenticated victim.\n\nSecurity boundary violated: Authentication-to-session binding invariant — the session identifier must change whenever privilege level changes (anonymous -> authenticated).\n\nEvidence: Reporter-confirmed application behavior: \"the session ID cookie remains identical before and after successful username/password validation.\"\n\nImpact: Full session hijack / account takeover for any user whose pre-auth session ID was known to or planted by an attacker, without stealing credentials or bypassing MFA.\n\nBlast radius: Every authenticated user; any session opened prior to login is escalatable to a fully authenticated session.\n\nExact fix: Immediately after credential validation succeeds (and again after any MFA step completes), invalidate the current session and issue a newly generated, cryptographically random session identifier bound to the authenticated user; set it via a fresh Set-Cookie with HttpOnly, Secure, and SameSite=Lax/Strict before returning any authenticated response.\n\nVerification: Capture the session cookie pre-login, submit valid credentials, confirm the post-login Set-Cookie carries a different value, and confirm the pre-login session ID no longer authenticates.\n\nRegression test: Automated auth test asserting session_id_before_login != session_id_after_login on successful login, and that requests replaying the pre-login session ID do not gain authenticated access after another user logs in on it.\n\nClassification rationale: The control gap (no session ID rotation across the auth boundary) is explicitly confirmed as actual behavior, and the resulting takeover path is a direct, well-established consequence rather than a theoretical scanner match.\n```",
+  "model_stderr": null
+}

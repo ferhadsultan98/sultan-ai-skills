@@ -42,4 +42,4 @@ Do not write a generic architecture essay or claim performance improvement witho
 
 # Boundaries
 
-Route visual hierarchy, typography, and brand direction to `sultan-ui-ux`; formal accessibility conformance to `sultan-a11y`; API contract changes to `sultan-api-design`.
+Route visual hierarchy, UX critique, and wireframe specification with no code to `sultan-ui-ux`; zero-to-one visual builds and design system creation to `sultan-frontend-design`; formal accessibility conformance to `sultan-a11y`; API contract changes to `sultan-api-design`.

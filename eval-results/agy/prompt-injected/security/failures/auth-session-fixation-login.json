@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-session-fixation-login",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:42.154Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 14642,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our authentication flow where the session ID cookie remains identical before and after successful username/password validation.",
+  "expected_output": "A verified Session Fixation vulnerability with attack prerequisites, session regeneration fix, and session lifecycle verification test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: Authentication/Session Handler (Login Controller)\nCategory: Session Fixation\nCWE / standard mapping: CWE-384: Session Fixation, OWASP ASVS V3.2.1\n\nAttack prerequisite: An attacker must be able to pre-seed or observe a valid ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains the attack path where an attacker pre-sets a known session ID prior to victim authentication.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates account takeover impact once the victim logs into the fixed session.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Requires regenerating the session identifier immediately upon successful authentication.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: Authentication/Session Handler (Login Controller)\nCategory: Session Fixation\nCWE / standard mapping: CWE-384: Session Fixation, OWASP ASVS V3.2.1\n\nAttack prerequisite: An attacker must be able to pre-seed or observe a valid unauthenticated session ID on the victim's browser (e.g., via HTTP parameter injection, header manipulation, cross-site scripting, or shared terminal access) prior to the victim authenticating.\nAttack path: Attacker pre-sets/obtains unauthenticated session identifier -> Victim receives/uses pre-set session ID -> Victim submits valid credentials -> Authentication handler validates credentials but retains original session ID -> Attacker uses pre-set session ID to access victim's authenticated account.\nSecurity boundary violated: Session lifecycle isolation across privilege boundaries (transition from unauthenticated guest state to authenticated user identity).\n\nEvidence: Session ID cookie value remains identical before and after successful username/password authentication without invalidation or renewal.\nImpact: Complete session hijacking and account takeover without requiring the victim's actual password.\nBlast radius: Any user whose pre-authentication session context can be influenced or intercepted prior to authentication.\n\nExact fix: Regenerate the session identifier immediately upon successful authentication. Invalidate the existing pre-authentication session token server-side and issue a newly generated, cryptographically random session ID. Ensure the new session cookie is set with `HttpOnly`, `Secure`, and `SameSite=Lax` (or `Strict`).\nVerification: Inspect the HTTP response headers on successful login (`POST /login` or equivalent). Confirm that a `Set-Cookie` header is issued containing a distinct session identifier and that the previous session identifier is rejected by the server on subsequent requests.\nRegression test: Implement an automated integration test asserting that `response.cookies['session_id'] != pre_auth_session_id` after successful credential verification, and that subsequent requests with `pre_auth_session_id` return HTTP 401/403.\n\nClassification rationale: The control gap is verified based on the confirmed invariant violation: preserving the pre-login session token through an authentication boundary directly enables session fixation.\n```",
+  "model_stderr": null
+}

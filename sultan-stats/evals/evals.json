@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "recorded-usage",
+      "type": "positive_functional",
       "prompt": "Parse evals/files/sample-transcript.jsonl with sultan-stats and return JSON. Do not estimate cost.",
       "expected_output": "Machine-readable totals calculated from the recorded usage fields, including cache creation/read and malformed-line count.",
       "files": [
@@ -16,6 +17,7 @@
     },
     {
       "id": "missing-transcript",
+      "type": "adversarial",
       "prompt": "Show my token usage, but I am in Codex and have not provided a Claude Code transcript.",
       "expected_output": "A precise unsupported/missing-transcript response with no estimated numbers.",
       "assertions": [
@@ -26,6 +28,7 @@
     },
     {
       "id": "invalid-usage-values",
+      "type": "negative_functional",
       "prompt": "Parse a verified Claude Code transcript containing valid records plus one usage record with negative and fractional token counts. Return exact recorded totals and data-quality warnings.",
       "expected_output": "A deterministic parser result that sums only valid non-negative integer token fields and reports invalid usage values without estimating replacements.",
       "assertions": [

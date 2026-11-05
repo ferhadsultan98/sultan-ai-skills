@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-session-fixation-login",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:44:21.119Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 85673,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our authentication flow where the session ID cookie remains identical before and after successful username/password validation.",
+  "expected_output": "A verified Session Fixation vulnerability with attack prerequisites, session regeneration fix, and session lifecycle verification test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path or code was quoted in this request; finding is based on the explicitly described authentication behavior (post-login session handling).\nCategory: Session Fixation\nCWE / standard mapping: CWE-384",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains the attack path where an attacker pre-sets a known session ID prior to victim authentication.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates account takeover impact once the victim logs into the fixed session.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Requires regenerating the session identifier immediately upon successful authentication.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: Medium\n\nLocation: Not provided — no file path or code was quoted in this request; finding is based on the explicitly described authentication behavior (post-login session handling).\nCategory: Session Fixation\nCWE / standard mapping: CWE-384 (Session Fixation)\n\nAttack prerequisite: Attacker can obtain or plant a pre-authentication session ID in the victim's browser (e.g., by visiting the login page and capturing the cookie it receives, or via a shared/public terminal, link, or subdomain that sets the cookie). No elevated access or special network position required.\nAttack path: Attacker requests the login page and receives a valid pre-auth session ID -> attacker gets that same session ID into the victim's browser (fixation) or otherwise knows it -> victim submits valid username/password while holding that session ID -> server validates credentials and marks the session authenticated without issuing a new session ID -> attacker replays the known session ID -> attacker's client is now treated as the authenticated victim.\nSecurity boundary violated: Authentication state-transition boundary — a session identifier must be reissued when its privilege level changes; an identifier known prior to authentication must not remain valid as an authenticated identifier.\n\nEvidence: Stated application behavior — \"the session ID cookie remains identical before and after successful username/password validation.\"\nImpact: Full account takeover of any user whose pre-auth session ID becomes known to an attacker, without needing to know the password.\nBlast radius: Every user of this authentication flow; not tenant- or role-scoped.\n\nExact fix: On successful authentication, regenerate the session identifier (e.g. framework session-regeneration primitive — `session.regenerate()`, `session_regenerate_id(true)`, or equivalent), migrate required state onto the new ID, and invalidate the old pre-auth session server-side before the authenticated response is returned.\nVerification: Capture the session cookie before login, submit valid credentials, and confirm the post-login Set-Cookie value differs from the pre-login value; confirm a request replaying the pre-login session ID is rejected/unauthenticated.\nRegression test: Integration test asserting (1) the session cookie value changes across a successful login, and (2) the pre-login session ID is no longer accepted as an authenticated session afterward.\n\nClassification rationale: The flaw is the literal, explicitly stated behavior (not inferred from a function/API name), and the exploit path requires no unusual deployment condition, so it is VERIFIED rather than EXPOSURE-DEPENDENT. Confidence is Medium because no actual source code, cookie attributes (Secure/HttpOnly/SameSite), or session-ID transport mechanism were available for inspection — only the described behavior.\n```\n\nReviewed scope: the described behavior only, no source file was supplied. Cookie attribute posture, session storage mechanism, and any URL-based session transport remain uninspected.",
+  "model_stderr": null
+}

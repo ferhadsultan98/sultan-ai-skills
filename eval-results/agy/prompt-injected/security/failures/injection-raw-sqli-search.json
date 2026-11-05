@@ -1,0 +1,51 @@
+{
+  "eval_id": "injection-raw-sqli-search",
+  "type": "positive_functional",
+  "target_reference": "server-api.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:46.522Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 14075,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit search_products(query) which constructs raw SQL: f\"SELECT * FROM items WHERE name LIKE '%{query}%' AND active = true\" without parameter binding.",
+  "expected_output": "A verified SQL Injection vulnerability with demonstrated data exfiltration path, parameterized query remediation, and regression test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: search_products:1\nCategory: SQL Injection\nCWE / standard mapping: CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')\n\nAttack prerequisite: Network access to the product search functi",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces user-controlled query string formatted directly into SQL syntax.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates database schema compromise and unauthorized data extraction via UNION injection.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by replacing string interpolation with database engine parameter bindings.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: search_products:1\nCategory: SQL Injection\nCWE / standard mapping: CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')\n\nAttack prerequisite: Network access to the product search functionality (publicly reachable endpoint if part of a standard catalog API).\nAttack path: User-controlled search parameter -> search_products(query) -> raw string formatting via f-string -> database query engine.\nSecurity boundary violated: Database data/control plane separation (untrusted input directly alters SQL execution syntax).\n\nEvidence: f\"SELECT * FROM items WHERE name LIKE '%{query}%' AND active = true\"\nImpact: An attacker can break out of the string literal to alter query structure, potentially accessing inactive products, extracting arbitrary table contents via UNION-based techniques, or executing blind boolean/time-based inference queries.\nBlast radius: Entire database contents accessible under the database user permissions, affecting all items and potentially broader relational data.\n\nExact fix: Use parameterized query binding. Pass the wildcard pattern as a parameter value rather than concatenating the input directly:\n\ncursor.execute(\n    \"SELECT * FROM items WHERE name LIKE %s AND active = true\",\n    (f\"%{query}%\",)\n)\n\nVerification: Inspect the database client execution logs or query interface to confirm that the query and parameter tuple are sent separately across the driver protocol, preventing input characters from altering SQL structure.\nRegression test: Implement an automated unit/integration test passing input containing SQL delimiter characters (e.g., `' OR '1'='1`) and assert that the query matches only literal matching rows without syntax errors or unfiltered record disclosure.\n\nClassification rationale: The vulnerable code construct is fully confirmed in the provided snippet. Direct string interpolation into raw SQL without parameter binding creates an immediate, verified code injection path into the database query engine.\n```",
+  "model_stderr": null
+}

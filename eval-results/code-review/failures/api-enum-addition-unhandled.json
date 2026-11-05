@@ -1,0 +1,40 @@
+{
+  "eval_id": "api-enum-addition-unhandled",
+  "type": "positive_functional",
+  "target_reference": "api-compatibility.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 59,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this diff: Added enum status 'PARTIALLY_REFUNDED' to payment status response. Upstream microservice has a switch statement without a default case and throws on unknown status.",
+  "expected_output": "A verified inter-service compatibility break showing new enum variant causes upstream consumer to throw parsing exceptions, with consumer fallback fix.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces contract propagation to external microservice consumer throwing on new enum value.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Shows broken inter-service communication during rolling deployment.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Fix coordinates enum rollout with default handling in consumer and adds unknown-enum test.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}

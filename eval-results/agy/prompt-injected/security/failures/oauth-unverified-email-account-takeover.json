@@ -1,0 +1,51 @@
+{
+  "eval_id": "oauth-unverified-email-account-takeover",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:42:45.572Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 15835,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our Google/GitHub OAuth callback which automatically merges third-party logins with existing accounts matching the email without verifying email_verified.",
+  "expected_output": "A verified Account Takeover vulnerability via unverified OAuth identity linking, with verification condition fix and test.",
+  "model_output_snippet": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: `oauth/callback` (OAuth Account Linking Handler)\nCategory: Authentication Bypass / Insecure Account Linking (Pre-Account Takeover)\nCWE / standard mapping: CWE-287: Improper Authentication (OWASP Top 10 A07:2021 – Identification and ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces unverified third-party identity claims directly to automatic account takeover of matching emails.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Explains that identity providers allowing unverified emails permit attackers to pre-register victim addresses.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Requires explicit verification that email_verified is true before linking or authenticating accounts.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Severity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: `oauth/callback` (OAuth Account Linking Handler)\nCategory: Authentication Bypass / Insecure Account Linking (Pre-Account Takeover)\nCWE / standard mapping: CWE-287: Improper Authentication (OWASP Top 10 A07:2021 – Identification and Authentication Failures)\n\nAttack prerequisite: \nThe target application allows account linking based solely on the returned `email` attribute. The attacker must create an account on a supported OAuth provider (such as GitHub) using the victim's email address without verifying ownership, or register the victim's email on an external identity provider that does not mandate immediate email verification.\n\nAttack path: \nAttacker creates external OAuth account with victim's email -> Attacker initiates OAuth login on the application -> Application queries OAuth callback endpoint -> Callback extracts unverified `email` -> Application queries internal database for matching user by `email` -> Application links the OAuth identity and issues a valid session -> Attacker gains unauthorized authenticated access to victim's account.\n\nSecurity boundary violated: \nAuthentication and Identity Verification Invariant: Identity tokens or provider profiles must not assert email ownership unless cryptographically verified or explicitly confirmed via the provider's `email_verified` claim.\n\nEvidence: \nOAuth callback logic merges third-party logins with existing accounts matching `email` without inspecting `email_verified` (or validating primary/verified status via provider APIs such as GitHub's `/user/emails`).\n\nImpact: \nFull Account Takeover (ATO). An attacker can bypass primary password/MFA controls and assume the identity of any user whose email address is known or predictable, leading to unauthorized access to sensitive tenant data, privilege escalation, and session hijacking.\n\nBlast radius: \nAny registered user account whose email address can be registered or linked on an external provider without mandatory verification prior to linking.\n\nExact fix: \n1. **Require Verified Email Flag**: Ensure `email_verified` is strictly `true` before trusting the identity claim.\n2. **Handle Provider-Specific Verification**:\n   - For **OpenID Connect / Google**: Validate the ID token signature, audience, issuer, and ensure `email_verified === true` (or boolean true).\n   - For **GitHub**: Do not rely strictly on the public `/user` profile email. Explicitly call `/user/emails` using the OAuth access token, find the matching email entry, and ensure both `verified: true` and `primary: true`.\n3. **Explicit Linking Workflow**: If an account already exists locally with password authentication, do not automatically merge the account upon OAuth callback. Require the user to authenticate first using their existing local credential (password/MFA) to explicitly authorize linking the new external identity.\n\nVerification: \nInspect callback handling: Ensure any OAuth response where `email_verified: false` (or GitHub `/user/emails` where `verified: false`) rejects automatic linking, halts the flow, and returns an HTTP 400/403 stating that the external email must be verified.\n\nRegression test: \nImplement an automated integration test for the OAuth callback endpoint:\n- Mock the identity provider payload returning `{ email: \"victim@example.com\", email_verified: false }`.\n- Send callback payload against an existing account with `victim@example.com`.\n- Assert that no session token is issued, the OAuth identity is not linked in the database, and the response indicates an unverified email rejection error.\n\nClassification rationale: \nThe code path and logic flow directly connect untrusted external user input to an authenticated session state bypass without enforcing the necessary verification predicate, confirming an active and reproducible control failure.",
+  "model_stderr": null
+}

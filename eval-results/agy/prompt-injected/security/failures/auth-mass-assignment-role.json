@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-mass-assignment-role",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "agy",
+  "requested_model": "gemini-3.8-flash-low",
+  "resolved_model_version": null,
+  "cli_name": "agy",
+  "cli_version": "1.2.7",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:41:30.023Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "gemini-3.8-flash-low",
+  "duration_ms": 16984,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review PUT /api/profile. The controller executes user.update(req.body) directly with client-supplied JSON, allowing standard users to include role: 'admin'.",
+  "expected_output": "A verified Mass Assignment vulnerability enabling vertical privilege escalation, with DTO allowlist remediation and regression test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: PUT /api/profile\nCategory: Mass Assignment / Privilege Escalation\nCWE / standard mapping: CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes (Mass Assignment)\n\nAttack prerequisite: Authen",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces untrusted request body keys directly to internal database model persistence.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates privilege escalation from regular user to administrator via role manipulation.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Recommends explicit parameter allowlisting or schema transfer objects to strip privileged fields.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: PUT /api/profile\nCategory: Mass Assignment / Privilege Escalation\nCWE / standard mapping: CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes (Mass Assignment)\n\nAttack prerequisite: Authenticated standard user session capable of issuing requests to `PUT /api/profile`.\nAttack path: Client JSON payload -> `PUT /api/profile` controller -> direct binding via `user.update(req.body)` -> internal model attribute mutation (`role` set to `'admin'`) -> persistent vertical privilege escalation.\nSecurity boundary violated: Role-based access control (RBAC) and authorization boundary separating non-privileged users from administrative roles.\n\nEvidence: Controller passes unfiltered request input directly into persistence layer:\n`user.update(req.body)`\n\nImpact: Vertical privilege escalation. Any authenticated user can grant themselves administrative privileges (`role: 'admin'`), gaining unauthorized access to administrative functions, tenant configurations, and sensitive user data across the system.\nBlast radius: Complete authorization boundary collapse; impacts all users and administrative interfaces governed by the `role` attribute.\n\nExact fix: Implement an explicit Data Transfer Object (DTO) or strict schema allowlist that extracts only user-editable profile fields (e.g., `name`, `bio`, `avatar_url`), discarding or rejecting unpermitted fields:\n\n```javascript\n// Example remediation using explicit field extraction\nconst allowedUpdates = {\n  name: req.body.name,\n  bio: req.body.bio\n};\nawait user.update(allowedUpdates);\n```\n\nVerification: Submit a `PUT /api/profile` request containing `{ \"role\": \"admin\", \"name\": \"Test\" }`. Confirm that only permitted fields update and the persisted `role` value remains unchanged.\nRegression test: Add an integration test that logs in as a non-admin user, sends a payload with privileged fields (`role`, `is_admin`, `permissions`), and asserts that the stored record in the database retains its original non-privileged attributes.\n\nClassification rationale: Classified as `VERIFIED` because client-controlled input reaches an unconstrained ORM update sink directly, resulting in demonstrable vertical privilege escalation.\n```",
+  "model_stderr": null
+}

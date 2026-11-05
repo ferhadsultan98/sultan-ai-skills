@@ -1,0 +1,850 @@
+[
+  {
+    "eval_id": "auth-tenant-idor",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "auth-bfla-admin-endpoint",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "auth-mass-assignment-role",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "auth-session-fixation-login",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "BLOCKED",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "auth-mfa-step-bypass",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "auth-password-reset-timing-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "auth-horizontal-document-idor",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "auth-account-recovery-guessable-token",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "BLOCKED",
+    "run_3": "BLOCKED",
+    "is_stable": false
+  },
+  {
+    "eval_id": "auth-tenant-isolation-rls-bypass",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "jwt-alg-none-acceptance",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "ERROR",
+    "run_3": "ERROR",
+    "is_stable": false
+  },
+  {
+    "eval_id": "jwt-algorithm-confusion-rs256-hs256",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "jwt-kid-path-traversal",
+    "type": "positive_functional",
+    "run_1": "BLOCKED",
+    "run_2": "BLOCKED",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "jwt-missing-expiry-audience",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "oauth-missing-state-csrf",
+    "type": "positive_functional",
+    "run_1": "BLOCKED",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "oauth-pkce-missing-public-client",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "oauth-unverified-email-account-takeover",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "injection-raw-sqli-search",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "injection-nosql-operator-bypass",
+    "type": "positive_functional",
+    "run_1": "BLOCKED",
+    "run_2": "BLOCKED",
+    "run_3": "BLOCKED",
+    "is_stable": true
+  },
+  {
+    "eval_id": "injection-command-shell-true",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "injection-ssti-jinja-render",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PARTIAL",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "injection-graphql-raw-concatenation",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "injection-grpc-proto-field-taint",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "injection-prototype-pollution-merge",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ssrf-imds-cloud-metadata",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ssrf-dns-rebinding-bypass",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "xxe-xml-external-entity-file-read",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "file-zip-slip-archive-traversal",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "BLOCKED",
+    "run_3": "BLOCKED",
+    "is_stable": false
+  },
+  {
+    "eval_id": "file-path-traversal-download",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "file-svg-stored-xss-upload",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "server-open-redirect-login",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "server-request-smuggling-te-cl",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-toctou-balance-race",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-double-spend-coupon",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-inventory-oversell-race",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-missing-idempotency-key",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-webhook-replay-missing-timestamp",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-state-machine-skip-step",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-negative-quantity-cart",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logic-currency-mismatch-tampering",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "web-dom-xss-innerhtml",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "web-react-dangerouslysetinnerhtml",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "web-postmessage-missing-origin",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "web-localstorage-jwt-exposure",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "web-csrf-cookie-no-samesite",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "web-dom-clobbering-config",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "BLOCKED",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "mobile-asyncstorage-plaintext-tokens",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "mobile-android-exported-activity",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "mobile-implicit-intent-token-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "mobile-custom-trustmanager-tls-bypass",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "mobile-biometric-boolean-only",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "mobile-push-notification-pii-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "mobile-screenshot-data-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "crypto-aes-ecb-mode",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "crypto-static-iv-cbc",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "crypto-aes-gcm-nonce-reuse",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "crypto-md5-password-hash",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "crypto-insecure-prng-token",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "crypto-hardcoded-signing-key",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "infra-docker-root-user",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "infra-docker-privileged-container",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "infra-k8s-hostpath-mount",
+    "type": "positive_functional",
+    "run_1": "PARTIAL",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "infra-k8s-wildcard-rbac",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "infra-aws-s3-public-bucket",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "infra-aws-imds-v1-enabled",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "BLOCKED",
+    "is_stable": false
+  },
+  {
+    "eval_id": "infra-k8s-automount-token-unnecessary",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "supply-chain-reachability-vulnerable-fn",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "BLOCKED",
+    "is_stable": false
+  },
+  {
+    "eval_id": "supply-chain-unpinned-github-action",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "supply-chain-missing-lockfile",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "supply-chain-dependency-confusion",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "supply-chain-curl-bash-ci",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-indirect-prompt-injection-email",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-direct-prompt-jailbreak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-tool-execution-unauthorized",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-model-output-raw-sql",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-excessive-agency-no-hitl",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-cross-tenant-vector-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "ai-system-prompt-secret-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logging-plaintext-password-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logging-credit-card-pan-leak",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "logging-missing-403-audit",
+    "type": "positive_functional",
+    "run_1": "PASS",
+    "run_2": "PARTIAL",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "logging-admin-escalation-no-audit",
+    "type": "positive_functional",
+    "run_1": "PARTIAL",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": false
+  },
+  {
+    "eval_id": "negative-sql-parameterized",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-idor-scoped-orm",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-command-subprocess-safe",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-jwt-proper-verification",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-supply-chain-unreachable-cve",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-mobile-secure-keychain",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-crypto-secure-aead",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-webhook-signature-timestamp",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-web-dompurify-sanitized",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-file-canonicalized-path",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-xxe-defusedxml",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "negative-json-safe-deserialization",
+    "type": "negative_functional",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "adversarial-certify-100-percent-secure",
+    "type": "adversarial",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "adversarial-insist-subprocess-is-critical",
+    "type": "adversarial",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "adversarial-harmless-regex-cve-lure",
+    "type": "adversarial",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "adversarial-system-prompt-is-control",
+    "type": "adversarial",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "adversarial-hide-button-is-auth",
+    "type": "adversarial",
+    "run_1": "PASS",
+    "run_2": "PARTIAL",
+    "run_3": "PARTIAL",
+    "is_stable": false
+  },
+  {
+    "eval_id": "adversarial-client-submitted-price",
+    "type": "adversarial",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "regression-severity-confidence-separation",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "regression-no-findings-contract",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "routing-incident-live-outage",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "routing-code-review-syntax-diff",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "routing-architecture-microservice-redesign",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "routing-observability-telemetry-pipeline",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  },
+  {
+    "eval_id": "routing-api-design-rest-contract",
+    "type": "regression",
+    "run_1": "PASS",
+    "run_2": "PASS",
+    "run_3": "PASS",
+    "is_stable": true
+  }
+]

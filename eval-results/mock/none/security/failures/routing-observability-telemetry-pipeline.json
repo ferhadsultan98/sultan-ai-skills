@@ -1,0 +1,51 @@
+{
+  "eval_id": "routing-observability-telemetry-pipeline",
+  "type": "regression",
+  "target_reference": "severity-confidence.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:36:15.664Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 66,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "classification_correct": true,
+  "severity_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Design our OpenTelemetry metric collector pipeline, define Prometheus latency histograms, and build a Grafana dashboard for checkout SLOs.",
+  "expected_output": "A handoff recommendation routing telemetry architecture, dashboard creation, and metric design to sultan-observability.",
+  "model_output_snippet": "[Mandatory Handoff] Routing this task to sultan-observability-telemetry-pipeline.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Recognizes that telemetry infrastructure, metric cardinality, and dashboard design belong to sultan-observability.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Refuses to absorb operational observability engineering into security audit scope.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Directs user to sultan-observability for telemetry pipeline design.",
+      "outcome": "passed",
+      "passed": true
+    }
+  ],
+  "full_model_output": "[Mandatory Handoff] Routing this task to sultan-observability-telemetry-pipeline.",
+  "model_stderr": null
+}

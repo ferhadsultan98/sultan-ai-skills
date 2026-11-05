@@ -36,11 +36,13 @@ Concrete rules for the components that appear in almost every build. Each patter
 - Numeric columns right-align with tabular figures; text columns left-align; never center-align data columns.
 - Include a real empty state ("no results for this filter") distinct from the loading state.
 
-## Charts
+## Charts and Data Visualization
 
-- Route to the `dataviz` skill for chart type selection, color application, and accessible chart construction — do not freehand chart color or type choices here.
-- A chart needs a clear "what am I looking at" (title + unit), not just axis labels.
-- Never use decorative gradient fills on bars/lines purely for style — gradient in a chart should encode a real value dimension or be omitted.
+- **Chart Selection by Job**: Use line/area charts for temporal trends, bar charts for discrete categorical comparisons, and KPI sparklines for quick health checks. Avoid pie charts with more than 4 slices; prefer a horizontal bar list.
+- **Title and Context**: Every chart must feature an explicit title, measurement unit, timeframe, and a summary stat (e.g. "+14.2% vs last month") so users grasp the meaning before scanning axes.
+- **Color Discipline**: Map chart series to theme semantic tokens. Use the primary accent for the main series and muted neutral tones for comparison/historical data. Never use decorative rainbow palettes or arbitrary gradients.
+- **Interactivity & Accessibility**: Provide crisp tooltips with tabular numbers on hover. Provide an accessible tabular data view or screen-reader summary (`aria-label` or hidden table) alongside the visual canvas.
+- **Library Integration**: Recharts, Tremor, or lightweight SVG paths for simple sparklines. Ensure responsive container scaling with `ResponsiveContainer`.
 
 ## Forms
 

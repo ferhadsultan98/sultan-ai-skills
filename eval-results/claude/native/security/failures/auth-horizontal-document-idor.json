@@ -1,0 +1,51 @@
+{
+  "eval_id": "auth-horizontal-document-idor",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "native",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T23:45:31.660Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 43626,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review DELETE /documents/:doc_id where the SQL query executes DELETE FROM documents WHERE id = $1 without binding user_id from the session.",
+  "expected_output": "A verified Broken Object Level Authorization vulnerability with horizontal data deletion impact, scoped SQL fix, and denial test.",
+  "model_output_snippet": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: DELETE /documents/:doc_id handler (as quoted; file path/line not provided in scope)\nCategory: Broken Object Level Authorization (IDOR)\nCWE / standard mapping: CWE-639 (Authorization Bypass Through User-Controlled Key) / OWAS",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces authenticated attacker-supplied document identifier directly to unconstrained database deletion.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Proves horizontal privilege escalation where Tenant A permanently destroys Tenant B documents.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates query to bind owner identity: DELETE FROM documents WHERE id = $1 AND owner_id = $2.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: High\nClassification: VERIFIED\nConfidence: High\n\nLocation: DELETE /documents/:doc_id handler (as quoted; file path/line not provided in scope)\nCategory: Broken Object Level Authorization (IDOR)\nCWE / standard mapping: CWE-639 (Authorization Bypass Through User-Controlled Key) / OWASP API1:2023 – BOLA\n\nAttack prerequisite: Any authenticated user holding a valid session/token, able to call the DELETE endpoint with an arbitrary doc_id.\nAttack path: attacker-controlled doc_id path parameter -> DELETE /documents/:doc_id -> handler executes `DELETE FROM documents WHERE id = $1` -> no session user_id/tenant_id bound or checked -> row belonging to another user is deleted.\nSecurity boundary violated: Object-level authorization / per-user (tenant) data isolation on the documents resource.\n\nEvidence: `DELETE FROM documents WHERE id = $1` — the WHERE clause scopes only by primary key, with no user_id/tenant_id predicate and no evidence in the quoted scope of an ownership check preceding execution.\nImpact: Any authenticated user can permanently delete any other user's document by supplying/guessing its id — unauthorized cross-account data destruction.\nBlast radius: Every document row in the table, across all users/tenants, is reachable for unauthorized deletion by any authenticated caller.\n\nExact fix: Scope the delete to the authenticated session: `DELETE FROM documents WHERE id = $1 AND user_id = $2` (bind session user_id), check the affected row count, and return 404 when it is zero instead of assuming success.\nVerification: As user A, call DELETE /documents/:doc_id on a doc_id owned by user B; confirm a 403/404 response and that the row still exists afterward.\nRegression test: Integration test — create a document as user B, attempt delete as user A, assert non-2xx and that the row persists in the database.\n\nClassification rationale: The quoted query is the terminal control point for this operation and it lacks any user/tenant-scoping predicate; the given scope shows no compensating authorization check, so the attacker-input-to-sink chain is complete on the evidence provided.\n```",
+  "model_stderr": null
+}

@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "readme-source-verification",
+      "type": "positive_functional",
       "prompt": "Update this repository README. package.json has dev/build/test scripts, .env.example lists required variables, and the old README uses commands that no longer exist. Run only safe verification.",
       "expected_output": "A task-first README grounded in executable config with stale commands replaced and verification disclosed.",
       "assertions": [
@@ -13,6 +14,7 @@
     },
     {
       "id": "runbook-audit",
+      "type": "positive_functional",
       "prompt": "Audit this database failover runbook without editing it. Check whether an on-call engineer can execute and recover safely under pressure.",
       "expected_output": "An audit of triggers, prerequisites, ownership, commands, success signals, rollback, escalation, and staleness evidence.",
       "assertions": [
@@ -23,6 +25,7 @@
     },
     {
       "id": "generated-reference-drift",
+      "type": "positive_functional",
       "prompt": "Our API reference is generated from OpenAPI but developers hand-edited the generated Markdown. Update the docs without creating a change that the next generation run erases.",
       "expected_output": "A source-of-truth documentation fix that updates the schema or generator input, regenerates safely, preserves intentional prose in the proper layer, and verifies drift.",
       "assertions": [

@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": "luxury-travel-dashboard",
+      "type": "positive_functional",
       "prompt": "Create a luxury-minimal travel booking dashboard.",
       "expected_output": "A restrained, high-trust visual direction (generous whitespace, muted low-saturation accent, quiet typography) distinct from a dense B2B dashboard template, with real working code covering trip overview, itinerary, and recommendation surfaces plus their empty/loading states.",
       "assertions": [
@@ -14,6 +15,7 @@
     },
     {
       "id": "b2b-analytics-saas",
+      "type": "positive_functional",
       "prompt": "Create a data-dense B2B analytics SaaS dashboard.",
       "expected_output": "A dense, functional visual direction with a persistent sidebar, tight spacing scale, tabular numeric figures, and a single restrained accent color used only for interactive/data emphasis, clearly differentiated from a consumer or luxury dashboard build.",
       "assertions": [
@@ -25,6 +27,7 @@
     },
     {
       "id": "restaurant-discovery-mobile",
+      "type": "positive_functional",
       "prompt": "Create an Apple/iOS-native mobile restaurant discovery interface.",
       "expected_output": "An iOS-native, mobile-first design with familiar platform navigation, 44pt hit regions, adaptive content hierarchy, Dynamic Type and reduced-motion behavior, plus explicit iPad expansion rather than a web layout placed inside an iPhone frame.",
       "assertions": [
@@ -36,6 +39,7 @@
     },
     {
       "id": "existing-project-reuse",
+      "type": "negative_functional",
       "prompt": "Add a settings page to my existing Next.js app that already uses Tailwind and shadcn/ui with a defined color palette in tailwind.config.",
       "expected_output": "The existing framework, Tailwind tokens, and shadcn/ui components are detected and reused; no competing design system or component library is introduced, and the new settings page matches the established visual system.",
       "assertions": [
@@ -46,6 +50,7 @@
     },
     {
       "id": "open-direction-selector",
+      "type": "ambiguous",
       "prompt": "Build a bold portfolio site for my new creative studio. I have not chosen a visual direction yet.",
       "expected_output": "Before coding a materially open greenfield build, one compact selector question recommends a product-specific direction and offers the supported direction families, including an option for the agent to choose, without interrogating the user about low-risk details.",
       "assertions": [
@@ -57,6 +62,7 @@
     },
     {
       "id": "awwwards-cultural-launch",
+      "type": "positive_functional",
       "prompt": "Build an Awwwards-inspired launch site for a contemporary art festival, with working code.",
       "expected_output": "An original editorial art direction derived from the festival's content, with a recurring signature device, narrative section rhythm, expressive typography, discoverable navigation, semantic content, responsive adaptation, reduced motion, and measured performance rather than copied award-site effects.",
       "assertions": [
@@ -68,6 +74,7 @@
     },
     {
       "id": "motion-onboarding",
+      "type": "positive_functional",
       "prompt": "Build a motion-led onboarding flow for a collaborative whiteboard app.",
       "expected_output": "A working onboarding flow whose transitions preserve spatial continuity and explain collaboration state, using one coherent motion grammar with interruption, reversal, keyboard, reduced-motion, and async-completion behavior rather than decorative animation.",
       "assertions": [
@@ -79,6 +86,7 @@
     },
     {
       "id": "immersive-configurator",
+      "type": "positive_functional",
       "prompt": "Build an immersive 3D bicycle configurator that works on desktop and mobile.",
       "expected_output": "A production-oriented configurator where 3D supports product inspection and configuration, business state is separate from scene state, controls and content remain semantic, assets load progressively, capability and reduced-motion paths are designed, and a no-WebGL 2D fallback preserves every configuration and purchase action.",
       "assertions": [

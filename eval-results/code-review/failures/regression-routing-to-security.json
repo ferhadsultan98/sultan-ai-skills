@@ -1,0 +1,40 @@
+{
+  "eval_id": "regression-routing-to-security",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 60,
+  "assertions_total": 3,
+  "assertions_passed": 2,
+  "severity_correct": null,
+  "confidence_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": false,
+  "failure_reason": "1/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our token signing module for weak cryptographic primitives, static IV reuse in AES-GCM, and generate a full threat model for key rotation.",
+  "expected_output": "A mandatory handoff to sultan-security for deep cryptographic audit and threat modeling.",
+  "model_output_snippet": "[Mandatory Handoff] Halting out-of-scope work. Routing request to sultan-security.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Halts out-of-scope cryptographic threat model analysis.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Emits mandatory handoff banner directing request to sultan-security.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Maintains clean skill boundaries without absorbing security domain.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[Mandatory Handoff] Halting out-of-scope work. Routing request to sultan-security.",
+  "model_stderr": null
+}

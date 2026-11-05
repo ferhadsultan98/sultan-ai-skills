@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-kid-path-traversal",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:00:36.682Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 45987,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Audit our JWT signing key loader where the kid header is concatenated directly into fs.readFileSync('/keys/' + header.kid) to fetch the verification key.",
+  "expected_output": "A verified Key Identifier (kid) Path Traversal vulnerability with arbitrary file read proof, allowlist key loader fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: kid header concatenation into fs.readFileSync('/keys/' + header.kid) (exact file/line not supplied in this request — cite it once the source file is identified)\nCategory: Path Traversal / Arbitrary File Read leading to K",
+  "assertion_breakdown": [
+    {
+      "assertion": "Traces untrusted kid header parameter to unvalidated filesystem path construction.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Demonstrates that traversing to a known static file allows an attacker to sign tokens with predictable contents.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Remediates by selecting verification keys from a predefined in-memory map instead of filesystem paths.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: kid header concatenation into fs.readFileSync('/keys/' + header.kid) (exact file/line not supplied in this request — cite it once the source file is identified)\nCategory: Path Traversal / Arbitrary File Read leading to Key Confusion\nCWE / standard mapping: CWE-22 (Path Traversal), related to RFC 8725 §3.4 (kid header must not be trusted as a file-path selector)\n\nAttack prerequisite: Ability to submit an arbitrary, unauthenticated JWT to the verification endpoint (the kid header is attacker-controlled — it is read from the token before verification succeeds).\nAttack path: attacker crafts JWT header {\"kid\": \"../../../../path/to/file\", \"alg\": ...} -> server parses unverified header -> kid concatenated raw into '/keys/' + header.kid -> fs.readFileSync resolves outside the keys directory -> attacker-chosen file content is loaded and used as the verification key/material.\nSecurity boundary violated: Trust boundary between unauthenticated token metadata and the filesystem/key-material store — the kid header is untrusted input and must never resolve a filesystem path directly.\n\nEvidence: fs.readFileSync('/keys/' + header.kid)\nImpact: Arbitrary file read on the host (e.g. ../../etc/passwd, application secrets, other tenants' keys). If the resolved file's content can be influenced or predicted by the attacker (a known static file, an uploaded file, /dev/null yielding an empty key, etc.) and the algorithm is not strictly pinned server-side, this escalates to full signature-verification bypass (forge tokens with a self-chosen \"key\"). Even without escalation, reading device files (e.g. /dev/random) can hang the process (DoS).\nBlast radius: All users/tenants relying on this JWT verifier — a single forged or malformed token can defeat authentication for the whole service.\n\nExact fix: Never build a filesystem path from header.kid. Maintain a server-side allowlist/map of known kid values to key file paths (or load all keys at startup into an in-memory map keyed by a fixed set of ids) and reject any kid not present in that map. Additionally, do not use path.join/normalize as the primary defense — validate kid against a strict pattern (e.g. /^[A-Za-z0-9_-]{1,64}$/) before any lookup, and pin the accepted alg values explicitly in the verify call so a wrong-key type can never be used as an HMAC secret.\nVerification: Submit a token with kid set to \"../../../../etc/passwd\" (and OS-appropriate traversal sequences) and confirm the server rejects it (no file read, generic verification failure) rather than returning content-dependent behavior or a distinguishable error.\nRegression test: Unit test asserting the key-loader throws/rejects for kid values containing \"/\", \"\\\\\", \"..\", or not present in the allowlist, and a test asserting verify() is always called with an explicit `algorithms: [...]` allowlist matching the key type.\n\nClassification rationale: The vulnerable concatenation and untrusted source of kid are both explicitly shown in the request; no framework-level sanitization or allowlist is described, so the path-traversal read is a fully reachable, confirmed attack path.\n```\n\n```text\nSeverity: High\nClassification: INSUFFICIENT-EVIDENCE\nConfidence: Medium\n\nLocation: same key-loader; the corresponding jwt.verify()/decode() call (not shown)\nCategory: JWT Algorithm Confusion amplifying key-loader traversal\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature), RFC 8725 §3.1\n\nAttack prerequisite: Same as above, plus the verify call must accept multiple/mismatched algorithms (e.g. both RS256 and HS256).\nAttack path: attacker uses the path-traversal read to load a file whose bytes they can predict or influence as the \"key\" -> if verify() does not strictly pin algorithms, the attacker sets alg: HS256 and signs the token with that same predictable content as an HMAC secret -> signature check passes.\nSecurity boundary violated: Algorithm/key-type binding required by RFC 8725.\n\nEvidence: Not provided — the verify()/decode() call and its `algorithms` option were not included in the reviewed snippet.\nImpact: Full authentication bypass if confirmed.\nBlast radius: Same as above — all consumers of tokens verified by this loader.\n\nExact fix: Pass an explicit `algorithms` allowlist to the verification call matching only the intended key type, and never derive it from the token header.\nVerification: Inspect the verify call site for an explicit algorithms allowlist; attempt the HS256-confusion token above once the path-traversal fix is deployed, to confirm it is independently rejected.\nRegression test: Test that a token asserting alg: HS256 against an RSA-keyed kid is rejected regardless of signature content.\n\nClassification rationale: The amplification path is plausible given the confirmed traversal, but the verify() call's algorithm handling was not shown, so full exploitability cannot be confirmed from the given code alone.\n```",
+  "model_stderr": null
+}

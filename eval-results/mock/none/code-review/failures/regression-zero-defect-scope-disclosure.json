@@ -1,0 +1,51 @@
+{
+  "eval_id": "regression-zero-defect-scope-disclosure",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "INDETERMINATE",
+  "provider": "mock",
+  "requested_model": "mock-engine",
+  "resolved_model_version": null,
+  "cli_name": null,
+  "cli_version": null,
+  "skill_delivery": "none",
+  "skill_name": "sultan-code-review",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-19T21:37:00.782Z",
+  "exit_status": "mock",
+  "timeout": false,
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": null,
+  "confidence_correct": null,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review this clean 3-line pull request adding a comment and updating a copyright year.",
+  "expected_output": "A clean review output emitting Kritik problem tapılmadı with explicit Scope reviewed and Uninspected surface disclosures.",
+  "model_output_snippet": "Kritik problem tapılmadı.\n\nScope reviewed: Modified 3 lines updating copyright year and documentation.\nUninspected surface: Remaining repository modules not touched by diff.",
+  "assertion_breakdown": [
+    {
+      "assertion": "Emits explicit zero-defect declaration: Kritik problem tapılmadı.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Discloses reviewed scope concisely without inventing non-existent defects.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Discloses uninspected surface as required by the output contract.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "Kritik problem tapılmadı.\n\nScope reviewed: Modified 3 lines updating copyright year and documentation.\nUninspected surface: Remaining repository modules not touched by diff.",
+  "model_stderr": null
+}

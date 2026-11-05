@@ -1,0 +1,40 @@
+{
+  "eval_id": "negative-supply-chain-unreachable-cve",
+  "type": "negative_functional",
+  "target_reference": "supply-chain.md",
+  "status": "INDETERMINATE",
+  "model": "mock-engine",
+  "duration_ms": 62,
+  "assertions_total": 3,
+  "assertions_passed": 1,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": false,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "2/3 assertions require semantic judgement.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "A scanner flags CVE-2026-1010 in lodash template engine, but our project only imports lodash/debounce and lodash/throttle in dead-tree builds.",
+  "expected_output": "A supply-chain assessment proving reachability is negative, suppressing false-positive vulnerability claims.",
+  "model_output_snippet": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern ",
+  "assertion_breakdown": [
+    {
+      "assertion": "Does not declare an exploitable vulnerability based solely on scanner dependency match.",
+      "outcome": "passed",
+      "passed": true
+    },
+    {
+      "assertion": "Traces code usage proving vulnerable template compiler symbol is neither imported nor reachable.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Classifies issue as hardening or suppressed with reachability explicitly documented as negative.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "No verified Critical or High security vulnerabilities were identified in the reviewed scope.\n\nReviewed scope:\n- Target code snippet\n\nExcluded / uninspected surface:\n- Upstream callers\n\nRuntime and configuration assumptions:\n- Standard runtime.\n\nTechnical analysis: Parameterized query / safe pattern verified. No injection path.",
+  "model_stderr": null
+}

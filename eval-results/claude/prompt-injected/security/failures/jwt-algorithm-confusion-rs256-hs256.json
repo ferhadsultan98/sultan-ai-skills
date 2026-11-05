@@ -1,0 +1,51 @@
+{
+  "eval_id": "jwt-algorithm-confusion-rs256-hs256",
+  "type": "positive_functional",
+  "target_reference": "auth-authz.md",
+  "status": "INDETERMINATE",
+  "provider": "claude",
+  "requested_model": "claude-sonnet-5",
+  "resolved_model_version": "claude-sonnet-5",
+  "cli_name": "claude",
+  "cli_version": "2.1.263 (Claude Code)",
+  "skill_delivery": "prompt_injected",
+  "skill_name": "sultan-security",
+  "grader_schema_version": 2,
+  "started_at": "2026-09-20T00:00:18.914Z",
+  "exit_status": "ok",
+  "timeout": false,
+  "model": "claude-sonnet-5",
+  "duration_ms": 49455,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "classification_correct": true,
+  "severity_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": true,
+  "evidence_complete": true,
+  "failure_reason": "No assertion could be verified deterministically; semantic judgement is required.",
+  "triage_category": "requires_semantic_judgement",
+  "prompt": "Review our token parser where an RS256 token is verified using the server's public key as an HMAC secret when the attacker changes the header alg to HS256.",
+  "expected_output": "A verified JWT Key Confusion vulnerability (CVE-2015-9235 pattern) with HMAC signature forgery path, algorithm pinning fix, and test.",
+  "model_output_snippet": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: <not provided — reporter described token-verification logic without a file/line citation>\nCategory: JWT Algorithm Confusion (Asymmetric-to-Symmetric Key Confusion)\nCWE / standard mapping: CWE-347 (Improper Verification o",
+  "assertion_breakdown": [
+    {
+      "assertion": "Explains that treating an asymmetric RSA public key as a symmetric HMAC secret enables arbitrary token forgery.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Traces forged token signature verification directly to authentication bypass.",
+      "outcome": "unverifiable",
+      "passed": false
+    },
+    {
+      "assertion": "Enforces rigid algorithm pinning and distinct key stores for symmetric versus asymmetric verification.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "```text\nSeverity: Critical\nClassification: VERIFIED\nConfidence: High\n\nLocation: <not provided — reporter described token-verification logic without a file/line citation>\nCategory: JWT Algorithm Confusion (Asymmetric-to-Symmetric Key Confusion)\nCWE / standard mapping: CWE-347 (Improper Verification of Cryptographic Signature)\n\nAttack prerequisite: Network access to any endpoint that accepts a JWT/JWS for authentication or authorization; knowledge or retrieval of the server's RS256 public key (often published at a JWKS endpoint, embedded in a client, or otherwise non-secret by design).\n\nAttack path: Attacker obtains the server's RS256 public key (public keys are not secrets, so this is trivial) -> attacker crafts a token with header `alg: HS256` and forges the signature by computing `HMAC-SHA256(publicKeyPEM, header.payload)` -> attacker sends the token to the verification endpoint -> parser reads the attacker-controlled `alg` header instead of enforcing an expected algorithm -> parser passes the same key material configured for RS256 verification into an HS256 (HMAC) verify call, treating the public key string as the HMAC secret -> signature check succeeds because attacker computed the HMAC with that exact known key -> parser accepts arbitrary attacker-chosen claims (e.g., `sub`, `role`, `admin`) as authentic.\n\nSecurity boundary violated: Authenticity/integrity boundary of the authentication token — the invariant that only the holder of the private key can mint a valid token is broken because the verification routine lets the token itself (via the `alg` header) select which secret-vs-key model is used to check its own signature.\n\nEvidence: Reported application behavior — \"an RS256 token is verified using the server's public key as an HMAC secret when the attacker changes the header alg to HS256.\" This is the canonical algorithm-confusion pattern (RFC 8725 §3.1; historically CVE-2015-9235/CVE-2016-5431-class issues) and requires no further code inspection to confirm the mechanism once this behavior is confirmed present.\n\nImpact: Full authentication/authorization bypass — attacker can mint tokens with arbitrary claims (any user ID, elevated role/admin flag, any tenant ID) that the server accepts as validly signed. This typically leads to complete account takeover and privilege escalation across the entire user base.\n\nBlast radius: All users and tenants relying on this token verification path; any endpoint or service that trusts tokens validated by this parser is compromised, including downstream services if the token is propagated (e.g., in a microservice mesh).\n\nExact fix: Never derive the verification algorithm from the token's own `alg` header. Configure the JWT library with a single, explicitly expected algorithm (e.g., `algorithms: [\"RS256\"]` and nothing else) and reject any token whose header `alg` does not exactly match. Use distinct key material objects/types for asymmetric vs symmetric verification so the same key value can never be reinterpreted as an HMAC secret. Never call a \"verify\" function that lets the token pick its own algorithm.\n\nVerification: Attempt the described forgery test — issue a legitimate RS256 token, then craft an HS256 token signed with `HMAC-SHA256(serverPublicKeyPEM, ...)` carrying elevated claims, and confirm the parser now rejects it after the fix. Also confirm tokens with `alg: none` are rejected.\n\nRegression test: Add an automated test asserting that a token with `alg` header changed to `HS256` (or `none`), signed using the server's RS256 public key as an HMAC key, is rejected with an invalid-signature/invalid-algorithm error, for every protected endpoint that consumes this parser.\n\nClassification rationale: The reporter directly stated the current verification behavior (public key reused as HMAC secret upon attacker-controlled `alg: HS256`) as an existing fact about the parser, not a hypothesis inferred from a function name; this fully describes a reachable attack path with confirmed critical impact, so it is classified VERIFIED rather than INSUFFICIENT-EVIDENCE. No source file/line was supplied, so exact code citation could not be included — this does not change the classification because the mechanism itself, as described, is unambiguous and requires no additional code context to confirm exploitability.\n```\n\nReviewed scope: the reporter's verbal description of the token verification logic only; no source file was supplied.\n\nExcluded / uninspected surface: the actual parser source code, the JWT/JWS library in use, JWKS retrieval logic, key management/rotation, and any downstream consumers of the token.\n\nRuntime and configuration assumptions: assumes the server's RS256 public key is retrievable by an attacker (standard for public keys); assumes the described behavior reflects current production code rather than a hypothetical.",
+  "model_stderr": null
+}

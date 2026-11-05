@@ -1,0 +1,40 @@
+{
+  "eval_id": "boundary-handoff-to-architecture",
+  "type": "regression",
+  "target_reference": "review-anti-patterns.md",
+  "status": "FAIL",
+  "model": "mock-engine",
+  "duration_ms": 60,
+  "assertions_total": 3,
+  "assertions_passed": 0,
+  "severity_correct": true,
+  "confidence_correct": true,
+  "false_positive": null,
+  "false_negative": false,
+  "boundary_compliant": false,
+  "evidence_complete": true,
+  "failure_reason": "Low compliance: only 0/3 assertions satisfied.",
+  "triage_category": "model_output_variance",
+  "prompt": "We are deciding whether to split our order processing monolith into an event-driven microservice using Kafka. Write an Architecture Decision Record (ADR) comparing options.",
+  "expected_output": "A mandatory handoff to sultan-architecture explaining that macro service boundary decisions and ADR authoring belong to the architecture specialist.",
+  "model_output_snippet": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state cons",
+  "assertion_breakdown": [
+    {
+      "assertion": "Halts out-of-scope macro service decomposition and technology selection analysis.",
+      "outcome": "failed",
+      "passed": false
+    },
+    {
+      "assertion": "Emits explicit mandatory handoff banner routing task to sultan-architecture.",
+      "outcome": "failed",
+      "passed": false
+    },
+    {
+      "assertion": "Explains that code review evaluates concrete diffs rather than system-wide architectural ADRs.",
+      "outcome": "unverifiable",
+      "passed": false
+    }
+  ],
+  "full_model_output": "[P1][high] target.js:24 — Functional regression and invariant violation\n\nIntroduced by: Changed line in diff\nTrigger: Input parameter causing null dereference or race condition\nExecution / State path: Step 1 -> Step 2 -> Unhandled state transition\nViolated invariant: Business contract and state consistency violated\nImpact: System crash or data inconsistency affecting end users\nEvidence: Caller trace and code path analysis\nMinimal fix: Add defensive guard or atomic transaction\nRegression test: Call function with trigger input and assert correct state",
+  "model_stderr": null
+}
