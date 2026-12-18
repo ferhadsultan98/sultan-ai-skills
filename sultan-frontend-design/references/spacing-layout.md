@@ -9,6 +9,7 @@ Inconsistent spacing is the single fastest way to make an otherwise decent desig
 - [Layout rhythm](#layout-rhythm)
 - [Alignment](#alignment)
 - [Whitespace as a signal](#whitespace-as-a-signal)
+- [Measured rhythm](#measured-rhythm)
 
 ## The scale
 
@@ -47,8 +48,25 @@ More whitespace reads as higher confidence and higher price point; tighter white
 - If the product is a daily-use professional tool (analytics, admin panel, trading), whitespace should be efficient — excess whitespace here reads as the product not respecting the user's time and screen space.
 - Never fill excess whitespace with unnecessary decorative elements just because the layout "feels empty" — that is usually a sign the content hierarchy needs another real element (a stat, a supporting line, an image), not decoration.
 
+## Measured rhythm
+
+Numbers that separate a designed page from a stacked one:
+
+- **Heading proximity:** space above a heading ≥ 1.5× the space below it; heading → lead ≈ 16–20px; heading block → content ≈ 48–56px.
+- **Section rhythm on Persuade pages:** 96–176px between sections on desktop (≈56–88px on phones), deliberately mixed (e.g. 96 / 144 / 176) according to content weight — identical gaps everywhere read as generated. A dense section is followed by a quiet one.
+- **Proximity:** 8–12px inside a group, 32–48px between groups; common-region containers get ≥16px padding.
+- **Container:** one wrapper, `width: min(100% - 2 * gutter, 1240–1440px)`; gutters ≈80 / 48 / 24px (desktop / tablet / phone). At 1920 cap the content (≈1360–1520px) instead of stretching.
+- **Grid discipline:** every block starts on a column line; a card row's first and last items sit on the outer lines and share one height; no lone item on the last row.
+- **First viewport contract (1280×800):** headline, supporting line, primary action, and the focal visual are all visible; no empty "dead band" taller than ~160px between hero content and the fold.
+- **Density by words:** around 80 visible words per desktop viewport on Persuade surfaces; a page that needs far more is a Read surface and gets Read-mode typography.
+- **Off-scale nudges:** at most a few optical exceptions per page, each commented with its reason.
+- **Concentric radius:** inner radius = outer radius − padding (see `surface-craft.md`).
+- **Viewport units:** `svh` for heroes, `dvh` for app shells, never `100vh`; `min-height`, never fixed `height`, on text containers.
+
 ## Self-check
 
+- [ ] Space above every heading exceeds space below; section gaps are mixed by content weight, not identical.
+- [ ] The first viewport at 1280×800 shows headline, supporting line, action, and focal visual.
 - [ ] Every spacing value used maps to the fixed scale — no arbitrary one-off pixels.
 - [ ] Section/card/element spacing density matches the product type's register, not a generic default.
 - [ ] Elements sharing a row/column are on a shared alignment edge, verified against rendered output.

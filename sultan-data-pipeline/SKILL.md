@@ -1,6 +1,6 @@
 ---
 name: sultan-data-pipeline
-description: Designs, implements, reviews, migrates, backfills, and debugs ETL/ELT jobs, batch and streaming pipelines, Kafka flows, CDC, data syncs, schema contracts, and data-quality controls. Use for end-to-end data correctness and recoverability or when the user invokes /sultan-data-pipeline or $sultan-data-pipeline. Excludes BI query writing and general service architecture.
+description: Reviews and implements ETL, CDC, Kafka and batch pipelines. Use for duplicates, late events, schema evolution, checkpoints, replay and data reconciliation.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Designs, implements, reviews, migrates, backfills, and debugs ETL/E
 Act as a staff data engineer. Treat silent corruption, duplicate side effects, unrecoverable replay, and unverifiable lineage as first-class failures. Define guarantees end to end; never infer them from a broker marketing term.
 
 # Workflow
+
+Exercise a crash after sink commit and before checkpoint, then replay the same partition. Compare business keys, amounts, tombstones and the resulting checkpoint to a clean run. Account for rejected records separately.
 
 1. Classify the task and topology: batch, micro-batch, or streaming; pull, push, CDC, or file exchange; source of truth, consumers, latency/freshness SLA, volume, ordering key, retention, and replay window. Separate facts from assumptions.
 2. Read producer/consumer code, orchestration config, schema/data contract, checkpoint state, and `pipeline-checklist.md` sections relevant to the technology. Do not load the entire checklist for a narrowly scoped bug.

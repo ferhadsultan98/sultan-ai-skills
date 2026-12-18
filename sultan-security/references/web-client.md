@@ -118,4 +118,4 @@ A Content Security Policy provides defense-in-depth against XSS and data exfiltr
 ## Client-Side Authorization Illusions
 
 - **Hiding UI Elements**: Disabling a "Delete User" button, hiding an admin panel navigation item, or redirecting via client-side route guards is a UX convenience, **not a security control**.
-- **Rule**: If an authenticated non-admin user can issue the underlying API request (`DELETE /api/users/42`) and have it succeed, it is a Critical Broken Access Control vulnerability on the backend (`references/auth-authz.md`).
+- **Rule**: If an authenticated non-admin user can issue the underlying API request (`DELETE /api/users/42`) and have it succeed, it is a Critical Broken Access Control vulnerability on the backend (`auth-authz.md`).

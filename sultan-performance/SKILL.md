@@ -1,6 +1,6 @@
 ---
 name: sultan-performance
-description: Investigates and improves latency, throughput, CPU, memory, I/O, query count, startup time, bundle/runtime cost, and resource efficiency. Use for suspected bottlenecks, N+1 queries, workload-aware profiling, /sultan-performance, or $sultan-performance. Requires comparable before/after evidence and routes unmeasured frontend architecture work to sultan-frontend.
+description: Profiles slow code, N+1 queries and UI interactions. Use to benchmark latency, throughput, memory or bundle changes and prove the before and after impact.
 ---
 
 # Role
@@ -14,6 +14,8 @@ Act as a staff performance engineer. Optimize the measured critical path without
 - **Review**: assess benchmark/profiling methodology and performance regressions.
 
 # Workflow
+
+Retain raw samples, units, warm-up policy and correctness checks. Compare like workloads and state the variability. If the change is within noise or a secondary budget regresses, report the trade-off without claiming a verified overall improvement.
 
 1. Define the workload and objective: operation, representative input/data size, concurrency, environment/hardware, cache/warmup state, current distribution (not only average), target, and correctness invariants. Read the relevant `performance-checklist.md` section.
 2. Reproduce a stable baseline with the same measurement method used later. Capture p50/p95/p99 or distribution as appropriate plus throughput and relevant resources. Separate cold start, warm steady-state, client time, queue time, dependency time, and server time when possible. Never run an unbounded saturation test against production; require explicit authorization, rate/duration/abort guards, and a production-like target or bounded canary that protects users and data.

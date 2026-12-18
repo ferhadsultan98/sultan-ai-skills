@@ -72,7 +72,7 @@ function classifyExecution(modelResult) {
   const exitCode = modelResult ? modelResult.exitCode : 0;
   const durationMs = modelResult ? modelResult.durationMs : 0;
 
-  if ((error && (error.includes('ETIMEDOUT') || error.includes('timed out'))) || durationMs > 90000) {
+  if ((error && (error.includes('ETIMEDOUT') || error.includes('timed out'))) || modelResult?.timeout === true || (modelResult?.timeout === undefined && exitCode !== 0 && durationMs > 90000)) {
     return { status: STATUS.TIMEOUT, reason: 'Execution timed out before model completed response.' };
   }
   const blocked =

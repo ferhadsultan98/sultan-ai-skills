@@ -83,9 +83,4 @@ A rich, non-cliché ambient glow using modern color spaces:
 
 ## 4. Fallback Image Strategy
 
-When live images are required in code before custom AI generation:
-1. Use high-resolution Unsplash images with fixed IDs and semantic descriptors:
-   - Architecture: `https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80`
-   - Workspace / Tech: `https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80`
-   - Abstract Texture: `https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&q=80`
-2. Always provide an SVG placeholder fallback on `onError` so broken image icons never appear.
+Use supplied or licensed local assets. If unavailable, build a local SVG or CSS fallback with stable dimensions. Provide meaningful alt text for informative media and empty alt text for decoration. Test offline loading and failure states.

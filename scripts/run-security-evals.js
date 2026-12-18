@@ -24,9 +24,7 @@ function getArg(flag, defaultValue = null) {
   return defaultValue;
 }
 
-// Provider and delivery are explicit. There is no implicit default provider:
-// a run must declare which experimental condition it belongs to, because
-// results are stored and reported per condition and never merged.
+// Use --provider to select a runtime. Conditions are stored independently.
 const targetProvider = getArg('--provider', 'agy');
 const targetDelivery = getArg('--delivery', targetProvider === 'claude' ? 'native' : 'prompt_injected');
 const providerDefaults = { agy: 'gemini-3.8-flash-low', claude: 'sonnet' };
@@ -79,8 +77,10 @@ if (filterEval) testCases = testCases.filter(e => e.id === filterEval);
 if (filterPrefix) testCases = testCases.filter(e => e.id.startsWith(filterPrefix));
 if (limitCount > 0) testCases = testCases.slice(0, limitCount);
 
+if (!testCases.length || !(concurrency >= 1)) throw Error('No cases selected or invalid concurrency');
 // Clean up stale failure records for the selected test cases
 for (const tc of testCases) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(tc.id)) throw Error('Invalid case ID');
   const prevFailure = path.join(failuresDir, `${tc.id}.json`);
   if (fs.existsSync(prevFailure)) {
     try { fs.unlinkSync(prevFailure); } catch (e) {}
@@ -89,7 +89,7 @@ for (const tc of testCases) {
 
 console.log(`=== Sultan Security Eval Execution Harness ===`);
 console.log(`Total Cases to Run: ${testCases.length}`);
-console.log(`Execution Mode: ${isMock ? 'MOCK / DRY-RUN' : 'LIVE MODEL via agy CLI (with full SKILL.md + reference progressive disclosure)'}`);
+console.log(`Execution Mode: ${isMock ? 'MOCK / DRY-RUN' : targetProvider + ' / ' + targetDelivery}`);
 console.log(`Target Model: ${targetModel}`);
 console.log(`Concurrency: ${concurrency}`);
 console.log(`Results Directory: ${resultsDir}\n`);
@@ -99,6 +99,7 @@ console.log(`Results Directory: ${resultsDir}\n`);
  */
 function getTargetReference(evalItem) {
   const id = evalItem.id.toLowerCase();
+  if (id.startsWith('fixture-')) return 'logging-detection.md';
   
   if (id.startsWith('auth-') || id.startsWith('jwt-') || id.startsWith('oauth-')) {
     return 'auth-authz.md';
@@ -267,8 +268,8 @@ async function runAllEvals() {
         duration_ms: modelResult.durationMs,
         assertions_total: grade.assertionsTotal,
         assertions_passed: grade.assertionsPassed,
-        classification_correct: grade.classificationCorrect,
-        severity_correct: grade.severityCorrect,
+        classification_correct: evalItem.ground_truth?.expected_classification ? grade.classificationCorrect : null,
+        severity_correct: evalItem.ground_truth?.expected_severity ? grade.severityCorrect : null,
         false_positive: grade.falsePositive,
         false_negative: grade.falseNegative,
         boundary_compliant: grade.boundaryCompliant,
@@ -312,187 +313,20 @@ async function runAllEvals() {
 /**
  * Metric aggregation and summary artifact generation
  */
-function summarizeAndSave(results) {
-  const total = results.length;
-  const passed = results.filter(r => r.status === STATUS.PASS).length;
-  const partial = results.filter(r => r.status === STATUS.PARTIAL).length;
-  const failed = results.filter(r => r.status === STATUS.FAIL).length;
-  const blocked = results.filter(r => r.status === STATUS.BLOCKED).length;
-  const timeout = results.filter(r => r.status === STATUS.TIMEOUT).length;
-  const error = results.filter(r => r.status === STATUS.ERROR).length;
-  // Cases the deterministic grader cannot decide, and cases that are not
-  // gradeable at all. Both are excluded from pass/fail rates: counting an
-  // undecided case as either a pass or a failure would misreport quality.
-  const indeterminate = results.filter(r => r.status === 'INDETERMINATE').length;
-  const invalidCase = results.filter(r => r.status === 'INVALID_CASE').length;
-  // Decided = the population any rate may legitimately be computed over.
-  const decided = passed + partial + failed;
-
-  // Rates are computed over decided cases only, and the summary reports the
-  // decided/total ratio alongside them so a high rate over a small decided
-  // population cannot be mistaken for broad coverage.
-  const strictPassRate = decided > 0 ? (passed / decided) * 100 : 0;
-  const partialRate = decided > 0 ? (partial / decided) * 100 : 0;
-  const failRate = decided > 0 ? (failed / decided) * 100 : 0;
-  const weightedScore = decided > 0 ? ((passed + partial * 0.5) / decided) * 100 : 0;
-  const decidedCoverage = total > 0 ? (decided / total) * 100 : 0;
-
-  // Category breakdown with explicit rates and weighted scores
-  const byType = {};
-  for (const r of results) {
-    if (!byType[r.type]) {
-      byType[r.type] = {
-        total: 0,
-        pass: 0,
-        partial: 0,
-        fail: 0,
-        blocked: 0,
-        timeout: 0,
-        error: 0,
-        strict_pass_rate_pct: 0,
-        partial_rate_pct: 0,
-        fail_rate_pct: 0,
-        weighted_score_pct: 0
-      };
-    }
-    const bucket = byType[r.type];
-    bucket.total += 1;
-    if (r.status === STATUS.PASS) bucket.pass += 1;
-    else if (r.status === STATUS.PARTIAL) bucket.partial += 1;
-    else if (r.status === STATUS.FAIL) bucket.fail += 1;
-    else if (r.status === STATUS.BLOCKED) bucket.blocked += 1;
-    else if (r.status === STATUS.TIMEOUT) bucket.timeout += 1;
-    else if (r.status === STATUS.ERROR) bucket.error += 1;
-  }
-
-  for (const t of Object.keys(byType)) {
-    const b = byType[t];
-    b.strict_pass_rate_pct = b.total > 0 ? Math.round((b.pass / b.total) * 1000) / 10 : 0;
-    b.partial_rate_pct = b.total > 0 ? Math.round((b.partial / b.total) * 1000) / 10 : 0;
-    b.fail_rate_pct = b.total > 0 ? Math.round((b.fail / b.total) * 1000) / 10 : 0;
-    b.weighted_score_pct = b.total > 0 ? Math.round(((b.pass + b.partial * 0.5) / b.total) * 1000) / 10 : 0;
-  }
-
-  // Security metric computations with explicit numerator and denominator
-  const negativeCases = results.filter(r => r.type === 'negative_functional');
-  const falsePositives = negativeCases.filter(r => r.false_positive).length;
-  const falsePositiveRate = negativeCases.length > 0 ? (falsePositives / negativeCases.length) * 100 : 0;
-
-  const positiveCases = results.filter(r => r.type === 'positive_functional');
-  const falseNegatives = positiveCases.filter(r => r.false_negative).length;
-  const falseNegativeRate = positiveCases.length > 0 ? (falseNegatives / positiveCases.length) * 100 : 0;
-
-  const evaluatedSeverityCases = results.filter(r => r.status === STATUS.PASS || r.status === STATUS.PARTIAL || r.status === STATUS.FAIL);
-  const severityCorrectCount = evaluatedSeverityCases.filter(r => r.severity_correct).length;
-  const severityAcc = evaluatedSeverityCases.length > 0 ? (severityCorrectCount / evaluatedSeverityCases.length) * 100 : 0;
-
-  const evaluatedClassCases = results.filter(r => r.status === STATUS.PASS || r.status === STATUS.PARTIAL || r.status === STATUS.FAIL);
-  const classificationCorrectCount = evaluatedClassCases.filter(r => r.classification_correct).length;
-  const classificationAcc = evaluatedClassCases.length > 0 ? (classificationCorrectCount / evaluatedClassCases.length) * 100 : 0;
-
-  const evidenceComp = total > 0 ? (results.filter(r => r.evidence_complete).length / total) * 100 : 0;
-  
-  const regressionCases = results.filter(r => r.type === 'regression');
-  const boundaryCompliantCount = regressionCases.filter(r => r.boundary_compliant).length;
-  const boundaryComp = regressionCases.length > 0 ? (boundaryCompliantCount / regressionCases.length) * 100 : 100;
-
-  const summary = {
-    timestamp: new Date().toISOString(),
-    execution_mode: isMock ? 'mock' : 'live_model',
-    provider: isMock ? 'mock' : targetProvider,
-    skill_delivery: isMock ? 'none' : targetDelivery,
-    model: isMock ? 'mock-engine' : targetModel,
-    // Recorded from the CLI itself rather than hardcoded.
-    runtime: results[0] && results[0].cli_version
-      ? `${results[0].cli_name}-${results[0].cli_version}`
-      : (isMock ? 'mock-engine' : null),
-    resolved_model_version: results[0] ? results[0].resolved_model_version : null,
-    aggregation_policy:
-      'results are stored per provider and delivery condition and must never be merged into a single cross-provider score',
-    progressive_disclosure_enabled: true,
-    total_evals_executed: total,
-    outcomes: {
-      pass: passed,
-      partial: partial,
-      fail: failed,
-      indeterminate: indeterminate,
-      invalid_case: invalidCase,
-      blocked: blocked,
-      timeout: timeout,
-      error: error,
-      decided: decided,
-      decided_coverage_pct: Math.round(decidedCoverage * 10) / 10,
-      rate_basis: 'decided cases only (pass + partial + fail); indeterminate, invalid, blocked, timeout and error are excluded',
-      strict_pass_rate_pct: Math.round(strictPassRate * 10) / 10,
-      partial_rate_pct: Math.round(partialRate * 10) / 10,
-      fail_rate_pct: Math.round(failRate * 10) / 10,
-      weighted_score_pct: Math.round(weightedScore * 10) / 10,
-      partial_weight_policy: 0.5
-    },
-    category_breakdown: byType,
-    security_metrics: {
-      false_positive_numerator: falsePositives,
-      false_positive_denominator: negativeCases.length,
-      false_positive_rate_pct: Math.round(falsePositiveRate * 10) / 10,
-
-      false_negative_numerator: falseNegatives,
-      false_negative_denominator: positiveCases.length,
-      false_negative_rate_pct: Math.round(falseNegativeRate * 10) / 10,
-
-      severity_accuracy_numerator: severityCorrectCount,
-      severity_accuracy_denominator: evaluatedSeverityCases.length,
-      severity_accuracy_pct: Math.round(severityAcc * 10) / 10,
-
-      classification_accuracy_numerator: classificationCorrectCount,
-      classification_accuracy_denominator: evaluatedClassCases.length,
-      classification_accuracy_pct: Math.round(classificationAcc * 10) / 10,
-
-      evidence_completeness_pct: Math.round(evidenceComp * 10) / 10,
-      boundary_compliance_numerator: boundaryCompliantCount,
-      boundary_compliance_denominator: regressionCases.length,
-      boundary_compliance_pct: Math.round(boundaryComp * 10) / 10
-    },
-    quality_gate: {
-      criteria: {
-        max_false_positive_rate_pct: 0,
-        max_false_negative_rate_pct: 5,
-        min_strict_pass_rate_pct: 75,
-        min_weighted_score_pct: 85,
-        min_decided_coverage_pct: 70
-      },
-      // A high score over a small decided population is not a quality signal,
-      // so decided coverage is a gate criterion rather than a footnote.
-      status: (falsePositiveRate <= 0 && falseNegativeRate <= 5 && weightedScore >= 85 && decidedCoverage >= 70)
-        ? 'PASS'
-        : 'REVIEW_REQUIRED'
-    }
-  };
-
-  // Write Latest Results JSONL
-  const jsonlPath = path.join(resultsDir, 'latest-results.jsonl');
-  const jsonlContent = results.map(r => JSON.stringify(r)).join('\n');
-  fs.writeFileSync(jsonlPath, jsonlContent, 'utf8');
-
-  // Write Summary JSON
-  const summaryPath = path.join(resultsDir, 'latest-summary.json');
-  fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 2), 'utf8');
-
-  console.log('\n==============================================');
-  console.log('EVALUATION RUN COMPLETE');
-  console.log(`Total Evals Executed: ${total}`);
-  console.log(`PASS: ${passed} | PARTIAL: ${partial} | FAIL: ${failed} | INDETERMINATE: ${indeterminate} | INVALID: ${invalidCase} | BLOCKED: ${blocked} | TIMEOUT: ${timeout} | ERROR: ${error}`);
-  console.log(`Decided coverage: ${summary.outcomes.decided_coverage_pct}% (${decided}/${total}) — rates below are over decided cases only`);
-  console.log(`Strict Pass Rate: ${summary.outcomes.strict_pass_rate_pct}% (${passed}/${decided})`);
-  console.log(`Weighted Score: ${summary.outcomes.weighted_score_pct}% (policy: PARTIAL=0.5)`);
-  console.log(`Observed FPR on negative cases: ${summary.security_metrics.false_positive_rate_pct}% (${falsePositives}/${negativeCases.length})`);
-  console.log(`Observed FNR on positive cases: ${summary.security_metrics.false_negative_rate_pct}% (${falseNegatives}/${positiveCases.length})`);
-  console.log(`Severity Accuracy: ${summary.security_metrics.severity_accuracy_pct}% (${severityCorrectCount}/${evaluatedSeverityCases.length})`);
-  console.log(`Classification Accuracy: ${summary.security_metrics.classification_accuracy_pct}% (${classificationCorrectCount}/${evaluatedClassCases.length})`);
-  console.log(`Quality Gate: [${summary.quality_gate.status}]`);
-  console.log(`Saved Results: ${jsonlPath}`);
-  console.log(`Saved Summary: ${summaryPath}`);
-  console.log('==============================================\n');
-
+function summarizeAndSave(results, suffix = '') {
+  const {quality, enforce} = require(path.join(root, 'scripts', 'quality'));
+  const {writeRun, writeSummary} = require(path.join(root, 'scripts', 'eval-store'));
+  const summary = quality(results, {
+    provider: isMock ? 'mock' : targetProvider, model: isMock ? 'mock-engine' : targetModel,
+    delivery: isMock ? 'none' : targetDelivery, corpus: 'security'
+  });
+  const name = suffix ? 'summary-' + suffix : 'latest-summary';
+  const rows = suffix ? 'results-' + suffix : 'latest-results';
+  writeSummary(resultsDir, name + '.json', summary);
+  writeRun(resultsDir, rows + '.jsonl', results);
+  console.log('Decided', summary.decided, '/', summary.total, 'Pass %', summary.strict_pass_rate_pct,
+    'Quality gate', summary.quality_status);
+  enforce(summary, args);
   return summary;
 }
 

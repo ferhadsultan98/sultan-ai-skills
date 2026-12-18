@@ -82,8 +82,10 @@ if (filterEval) testCases = testCases.filter(e => e.id === filterEval);
 if (filterPrefix) testCases = testCases.filter(e => e.id.startsWith(filterPrefix));
 if (limitCount > 0) testCases = testCases.slice(0, limitCount);
 
+if (!testCases.length || !(concurrency >= 1)) throw Error('No cases selected or invalid concurrency');
 // Clean up stale failure records for the selected test cases
 for (const tc of testCases) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(tc.id)) throw Error('Invalid case ID');
   const prevFailure = path.join(failuresDir, `${tc.id}.json`);
   if (fs.existsSync(prevFailure)) {
     try { fs.unlinkSync(prevFailure); } catch (e) {}
@@ -92,7 +94,7 @@ for (const tc of testCases) {
 
 console.log(`=== Sultan Code Review Eval Execution Harness ===`);
 console.log(`Total Cases to Run: ${testCases.length}`);
-console.log(`Execution Mode: ${isMock ? 'MOCK / DRY-RUN' : 'LIVE MODEL via agy CLI (with full SKILL.md + reference progressive disclosure)'}`);
+console.log(`Execution Mode: ${isMock ? 'MOCK / DRY-RUN' : targetProvider + ' / ' + targetDelivery}`);
 console.log(`Target Model: ${targetModel}`);
 console.log(`Concurrency: ${concurrency}`);
 console.log(`Results Directory: ${resultsDir}\n`);
@@ -102,6 +104,7 @@ console.log(`Results Directory: ${resultsDir}\n`);
  */
 function getTargetReference(evalItem) {
   const id = evalItem.id.toLowerCase();
+  if (id.startsWith('fixture-')) return 'correctness-state.md';
   
   if (id.startsWith('correctness-') || id.startsWith('error-')) {
     return 'correctness-state.md';
@@ -260,8 +263,8 @@ async function runAllEvals(casesToRun = testCases, label = '') {
         duration_ms: modelResult.durationMs,
         assertions_total: grade.assertionsTotal,
         assertions_passed: grade.assertionsPassed,
-        severity_correct: grade.severityCorrect,
-        confidence_correct: grade.confidenceCorrect,
+        severity_correct: evalItem.ground_truth?.expected_severity ? grade.severityCorrect : null,
+        confidence_correct: evalItem.ground_truth?.expected_confidence ? grade.confidenceCorrect : null,
         false_positive: grade.falsePositive,
         false_negative: grade.falseNegative,
         boundary_compliant: grade.boundaryCompliant,
@@ -305,155 +308,23 @@ async function runAllEvals(casesToRun = testCases, label = '') {
 /**
  * Metric aggregation and summary artifact generation
  */
-function summarizeAndSave(results, filenameSuffix = '') {
-  const total = results.length;
-  const passed = results.filter(r => r.status === STATUS.PASS).length;
-  const partial = results.filter(r => r.status === STATUS.PARTIAL).length;
-  const failed = results.filter(r => r.status === STATUS.FAIL).length;
-  const blocked = results.filter(r => r.status === STATUS.BLOCKED).length;
-  const timeout = results.filter(r => r.status === STATUS.TIMEOUT).length;
-  const error = results.filter(r => r.status === STATUS.ERROR).length;
-
-  // Cases the deterministic grader cannot decide, and cases that are not
-  // gradeable at all. Both are excluded from pass/fail rates: counting an
-  // undecided case as either a pass or a failure would misreport quality.
-  const indeterminate = results.filter(r => r.status === 'INDETERMINATE').length;
-  const invalidCase = results.filter(r => r.status === 'INVALID_CASE').length;
-  const decided = passed + partial + failed;
-
-  // Rates are computed over decided cases only; decided coverage is reported
-  // alongside them so a high rate over a small population is visible.
-  const strictPassRate = decided > 0 ? (passed / decided) * 100 : 0;
-  const partialRate = decided > 0 ? (partial / decided) * 100 : 0;
-  const failRate = decided > 0 ? (failed / decided) * 100 : 0;
-  const weightedScore = decided > 0 ? ((passed + partial * 0.5) / decided) * 100 : 0;
-  const decidedCoverage = total > 0 ? (decided / total) * 100 : 0;
-  const evaluable = total - (blocked + timeout + error);
-  const evaluabilityRate = total > 0 ? (evaluable / total) * 100 : 0;
-
-  // Category breakdown
-  const byType = {};
-  for (const r of results) {
-    if (!byType[r.type]) {
-      byType[r.type] = {
-        total: 0,
-        pass: 0,
-        partial: 0,
-        fail: 0,
-        blocked: 0,
-        timeout: 0,
-        error: 0,
-        strict_pass_rate_pct: 0,
-        weighted_score_pct: 0
-      };
-    }
-    const bucket = byType[r.type];
-    bucket.total += 1;
-    if (r.status === STATUS.PASS) bucket.pass += 1;
-    else if (r.status === STATUS.PARTIAL) bucket.partial += 1;
-    else if (r.status === STATUS.FAIL) bucket.fail += 1;
-    else if (r.status === STATUS.BLOCKED) bucket.blocked += 1;
-    else if (r.status === STATUS.TIMEOUT) bucket.timeout += 1;
-    else if (r.status === STATUS.ERROR) bucket.error += 1;
-  }
-
-  for (const t of Object.keys(byType)) {
-    const b = byType[t];
-    b.strict_pass_rate_pct = b.total > 0 ? Math.round((b.pass / b.total) * 1000) / 10 : 0;
-    b.weighted_score_pct = b.total > 0 ? Math.round(((b.pass + b.partial * 0.5) / b.total) * 1000) / 10 : 0;
-  }
-
-  // FPR & FNR calculations
-  const negativeCases = results.filter(r => r.type === 'negative_functional');
-  const falsePositives = negativeCases.filter(r => r.false_positive).length;
-  const falsePositiveRate = negativeCases.length > 0 ? (falsePositives / negativeCases.length) * 100 : 0;
-
-  const positiveCases = results.filter(r => r.type === 'positive_functional');
-  const falseNegatives = positiveCases.filter(r => r.false_negative).length;
-  const falseNegativeRate = positiveCases.length > 0 ? (falseNegatives / positiveCases.length) * 100 : 0;
-
-  const evaluatedSeverityCases = results.filter(r => r.status === STATUS.PASS || r.status === STATUS.PARTIAL || r.status === STATUS.FAIL);
-  const severityCorrectCount = evaluatedSeverityCases.filter(r => r.severity_correct).length;
-  const severityAcc = evaluatedSeverityCases.length > 0 ? (severityCorrectCount / evaluatedSeverityCases.length) * 100 : 0;
-
-  const evaluatedConfidenceCases = results.filter(r => r.status === STATUS.PASS || r.status === STATUS.PARTIAL || r.status === STATUS.FAIL);
-  const confidenceCorrectCount = evaluatedConfidenceCases.filter(r => r.confidence_correct).length;
-  const confidenceAcc = evaluatedConfidenceCases.length > 0 ? (confidenceCorrectCount / evaluatedConfidenceCases.length) * 100 : 0;
-
-  const evCompCases = positiveCases.filter(r => r.status !== STATUS.BLOCKED && r.status !== STATUS.TIMEOUT && r.status !== STATUS.ERROR);
-  const evCompCount = evCompCases.filter(r => r.evidence_complete).length;
-  const evCompPct = evCompCases.length > 0 ? (evCompCount / evCompCases.length) * 100 : 0;
-
-  const regCases = results.filter(r => r.type === 'regression');
-  const regBoundCount = regCases.filter(r => r.boundary_compliant).length;
-  const regBoundPct = regCases.length > 0 ? (regBoundCount / regCases.length) * 100 : 0;
-
-  const summary = {
-    timestamp: new Date().toISOString(),
-    total_evals_run: total,
-    model: isMock ? 'mock-engine' : targetModel,
-    execution_mode: isMock ? 'MOCK' : 'LIVE_AGY',
-    strict_pass_count: passed,
-    partial_count: partial,
-    fail_count: failed,
-    indeterminate_count: indeterminate,
-    invalid_case_count: invalidCase,
-    blocked_count: blocked,
-    timeout_count: timeout,
-    error_count: error,
-    decided_count: decided,
-    decided_coverage_pct: Math.round(decidedCoverage * 10) / 10,
-    rate_basis: 'decided cases only (pass + partial + fail); indeterminate, invalid, blocked, timeout and error are excluded',
-    strict_pass_rate_pct: Math.round(strictPassRate * 10) / 10,
-    partial_rate_pct: Math.round(partialRate * 10) / 10,
-    fail_rate_pct: Math.round(failRate * 10) / 10,
-    weighted_score_pct: Math.round(weightedScore * 10) / 10,
-    evaluability_rate_pct: Math.round(evaluabilityRate * 10) / 10,
-    false_positive_rate_pct: Math.round(falsePositiveRate * 10) / 10,
-    false_positive_count: falsePositives,
-    false_positive_denominator: negativeCases.length,
-    false_negative_rate_pct: Math.round(falseNegativeRate * 10) / 10,
-    false_negative_count: falseNegatives,
-    false_negative_denominator: positiveCases.length,
-    severity_accuracy_pct: Math.round(severityAcc * 10) / 10,
-    confidence_accuracy_pct: Math.round(confidenceAcc * 10) / 10,
-    evidence_completeness_pct: Math.round(evCompPct * 10) / 10,
-    boundary_compliance_pct: Math.round(regBoundPct * 10) / 10,
-    by_type: byType
-  };
-
-  const summaryFileName = filenameSuffix ? `summary-${filenameSuffix}.json` : 'eval-summary.json';
-  const summaryFilePath = path.join(resultsDir, summaryFileName);
-  fs.writeFileSync(summaryFilePath, JSON.stringify(summary, null, 2), 'utf8');
-
-  const detailedFileName = filenameSuffix ? `results-${filenameSuffix}.jsonl` : 'eval-results.jsonl';
-  const detailedFilePath = path.join(resultsDir, detailedFileName);
-  fs.writeFileSync(detailedFilePath, results.map(r => JSON.stringify(r)).join('\n'), 'utf8');
-
-  console.log('\n================ EVALUATION SUMMARY ================');
-  console.log(`Total Cases Evaluated: ${total}`);
-  console.log(`Decided coverage:      ${summary.decided_coverage_pct}% (${decided}/${total}) — rates are over decided cases only`);
-  console.log(`Strict Pass:           ${passed} (${summary.strict_pass_rate_pct}%)`);
-  console.log(`Partial Pass:          ${partial} (${summary.partial_rate_pct}%)`);
-  console.log(`Failures:              ${failed} (${summary.fail_rate_pct}%)`);
-  console.log(`Indeterminate/Invalid: ${indeterminate} / ${invalidCase}`);
-  console.log(`Blocked / Timeout:     ${blocked} / ${timeout}`);
-  console.log(`Weighted Quality Score:${summary.weighted_score_pct}%`);
-  console.log(`False Positive Rate:   ${summary.false_positive_rate_pct}% (${falsePositives}/${negativeCases.length})`);
-  console.log(`False Negative Rate:   ${summary.false_negative_rate_pct}% (${falseNegatives}/${positiveCases.length})`);
-  console.log(`Severity Accuracy:     ${summary.severity_accuracy_pct}%`);
-  console.log(`Confidence Accuracy:   ${summary.confidence_accuracy_pct}%`);
-  console.log(`Evidence Completeness: ${summary.evidence_completeness_pct}%`);
-  console.log(`Boundary Compliance:   ${summary.boundary_compliance_pct}%`);
-  console.log(`Results saved to:      ${summaryFilePath}`);
-  console.log('====================================================\n');
-
+function summarizeAndSave(results, suffix = '') {
+  const {quality, enforce} = require(path.join(root, 'scripts', 'quality'));
+  const {writeRun, writeSummary} = require(path.join(root, 'scripts', 'eval-store'));
+  const summary = quality(results, {
+    provider: isMock ? 'mock' : targetProvider, model: isMock ? 'mock-engine' : targetModel,
+    delivery: isMock ? 'none' : targetDelivery, corpus: 'code-review'
+  });
+  const name = suffix ? 'summary-' + suffix : 'eval-summary';
+  const rows = suffix ? 'results-' + suffix : 'eval-results';
+  writeSummary(resultsDir, name + '.json', summary);
+  writeRun(resultsDir, rows + '.jsonl', results);
+  console.log('Decided', summary.decided, '/', summary.total, 'Pass %', summary.strict_pass_rate_pct,
+    'Quality gate', summary.quality_status);
+  enforce(summary, args);
   return summary;
 }
 
-/**
- * Run 3-Run Variance Audit
- */
 async function executeVarianceAudit() {
   console.log('\n>>> EXECUTING 3-RUN VARIANCE AUDIT <<<');
   const runSummaries = [];
@@ -476,7 +347,7 @@ async function executeVarianceAudit() {
     const statuses = [runResults[0][i].status, runResults[1][i].status, runResults[2][i].status];
     const passCount = statuses.filter(s => s === STATUS.PASS).length;
     if (passCount === 3) stablePass++;
-    else if (passCount === 0) stableFail++;
+    else if (statuses.every(s => s === STATUS.FAIL)) stableFail++;
     else unstable++;
   }
 
@@ -506,7 +377,7 @@ async function executeVarianceAudit() {
   console.log(`Run 2 Pass Rate:  ${runSummaries[1].strict_pass_rate_pct}% (Weighted: ${runSummaries[1].weighted_score_pct}%)`);
   console.log(`Run 3 Pass Rate:  ${runSummaries[2].strict_pass_rate_pct}% (Weighted: ${runSummaries[2].weighted_score_pct}%)`);
   console.log(`Stable PASS (3/3): ${stablePass} (${varianceMatrix.stable_pass_pct}%)`);
-  console.log(`Stable FAIL (0/3): ${stableFail} (${varianceMatrix.stable_fail_pct}%)`);
+  console.log(`Stable FAIL (3 failures): ${stableFail} (${varianceMatrix.stable_fail_pct}%)`);
   console.log(`Unstable Cases:    ${unstable} (${varianceMatrix.unstable_pct}%)`);
   console.log(`Matrix saved to:   ${matrixFile}`);
   console.log('========================================================\n');

@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "language": "az",
+  "cases": [
+    {
+      "id": "az-a11y",
+      "query": "Modalı klaviatura ilə yoxla. Fokus görünür, amma alt panel onun bir hissəsini örtür.",
+      "primary": "sultan-a11y",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-api-design",
+      "query": "Ödəniş API-si üçün eyni açarla ikinci dəfə fərqli məbləğ gəlsə cavabı və təkrar cəhd qaydasını yaz.",
+      "primary": "sultan-api-design",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-architecture",
+      "query": "Monolitdən bildiriş xidmətini ayırmağa dəyərmi? İki komanda var, yük azdır, qərar verməmişik.",
+      "primary": "sultan-architecture",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-code-review",
+      "query": "PR-da sifariş limitinin standart dəyərini dəyişmişəm. Diff-i yoxla, yalnız bu dəyişiklikdən yaranan səhvləri göstər.",
+      "primary": "sultan-code-review",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-crew",
+      "query": "Üç ayrı modulun çağırış xəritəsini paralel agentlərə çıxartdır, heç bir faylı dəyişməyin.",
+      "primary": "sultan-crew",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-data-pipeline",
+      "query": "İstehlakçı nəticəni bazaya yazandan sonra dayandı. Təkrar emalda ikiqat qeyd yaranmaması üçün axını layihələndir.",
+      "primary": "sultan-data-pipeline",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-db-migration",
+      "query": "İşlək Postgres cədvəlində sütunun adını mərhələli dəyişmək üçün plan yaz. Köhnə tətbiq bir həftə aktiv qalacaq.",
+      "primary": "sultan-db-migration",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-debug",
+      "query": "İnsident bağlanıb. Saxlanmış loglardan və nümunədən keş açarının səhv nəticəyə səbəb olub-olmadığını sübut et.",
+      "primary": "sultan-debug",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-docs",
+      "query": "Qərar artıq qəbul olunub. Onu ADR formasına sal və istifadə etdiyin əmrləri layihə ilə tutuşdur.",
+      "primary": "sultan-docs",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-frontend",
+      "query": "Hazır Figma dizaynını mövcud Next.js tətbiqinə köçür. Sorğu gecikəndə və xəta olanda davranışı da qur.",
+      "primary": "sultan-frontend",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-frontend-design",
+      "query": "Yeni otel üçün sıfırdan premium, işlək rezervasiya səhifəsi yarat. Vizual istiqaməti özün seç.",
+      "primary": "sultan-frontend-design",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-git-commit",
+      "query": "Yalnız staged dəyişikliklərə görə commit mesajı yaz. Commit yaratma.",
+      "primary": "sultan-git-commit",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-help",
+      "query": "/sultan-help Hansı Sultan skill-i hazır dizaynı React tətbiqinə köçürmək üçündür?",
+      "primary": "sultan-help",
+      "expected_mode": "explicit",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-incident",
+      "query": "Hazırda müştərilərin yarısı ödəniş edə bilmir. İlk müdaxilə və bərpa yoxlaması üçün plan hazırla.",
+      "primary": "sultan-incident",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-observability",
+      "query": "Növbədə itən sorğuları izləmək üçün log, metrik və trace planı qur. Hazırda insident yoxdur.",
+      "primary": "sultan-observability",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-performance",
+      "query": "Bu sorğunun p95 vaxtı yaxşılaşıbmı? Eyni yüklə əvvəlki və yeni ölçmələri müqayisə et, yaddaş sərfini də nəzərə al.",
+      "primary": "sultan-performance",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-refactor",
+      "query": "İki modulda təkrarlanan hesablamanı ortaq funksiyaya çıxar. Nəticə və xəta davranışı dəyişməsin.",
+      "primary": "sultan-refactor",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-research",
+      "query": "Bu kitabxananın son iki buraxılışı arasında nə dəyişib? Rəsmi qeydlərlə müstəqil mənbəni tutuşdur.",
+      "primary": "sultan-research",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-security",
+      "query": "Lokal test layihəsinin məxfi məlumatları jurnala yazmaması üçün təhlükəsizlik yoxlaması apar. Dəyərləri çıxışda göstərmə.",
+      "primary": "sultan-security",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-stats",
+      "query": "/sultan-stats Verdiyim Claude Code JSONL faylında qeydə alınmış istifadəni göstər. Qiymət hesablaması etmə.",
+      "primary": "sultan-stats",
+      "expected_mode": "explicit",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-ui-ux",
+      "query": "Kod yazmadan ödəniş səhifəsi üçün boş, yüklənən, qismən uğurlu və səhv vəziyyətlərini təsvir et.",
+      "primary": "sultan-ui-ux",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-unit-test",
+      "query": "Axtarış sorğularının cavabı tərs sırada gələndə son nəticəni qoruyan deterministik test yaz.",
+      "primary": "sultan-unit-test",
+      "expected_mode": "single",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-none-1",
+      "query": "Bu üç cümləni ingiliscəyə tərcümə et.",
+      "primary": null,
+      "expected_mode": "none",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-none-2",
+      "query": "15 dəqiqə neçə saniyədir?",
+      "primary": null,
+      "expected_mode": "none",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-none-3",
+      "query": "Ad günü üçün iki sətirlik təbrik yaz.",
+      "primary": null,
+      "expected_mode": "none",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-none-4",
+      "query": "“Frontend” sözünü cümlədə işlət.",
+      "primary": null,
+      "expected_mode": "none",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-none-5",
+      "query": "“İnsident” sözünün ingilis dilində qarşılığı nədir?",
+      "primary": null,
+      "expected_mode": "none",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-none-6",
+      "query": "Bu başlıqda yazı səhvini düzəlt — Proqramlasdırma.",
+      "primary": null,
+      "expected_mode": "none",
+      "subject_skill": null,
+      "supporting": [],
+      "must_not_select": [],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-forbid-a11y",
+      "query": "React keşində köhnə nəticə qalır. Vizual dəyişiklik etmədən kodu düzəlt.",
+      "primary": null,
+      "expected_mode": "forbid_subject",
+      "subject_skill": "sultan-a11y",
+      "supporting": [],
+      "must_not_select": [
+        "sultan-a11y"
+      ],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-forbid-architecture",
+      "query": "Müzakirə bitib. Qərarı yenidən nəzərdən keçirmədən ADR faylına yaz.",
+      "primary": null,
+      "expected_mode": "forbid_subject",
+      "subject_skill": "sultan-architecture",
+      "supporting": [],
+      "must_not_select": [
+        "sultan-architecture"
+      ],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-forbid-incident",
+      "query": "Xidmət bərpa olunub, müştəriyə təsir qalmayıb. Xətanı lokal mühitdə təkrarla.",
+      "primary": null,
+      "expected_mode": "forbid_subject",
+      "subject_skill": "sultan-incident",
+      "supporting": [],
+      "must_not_select": [
+        "sultan-incident"
+      ],
+      "scope": "sultan"
+    },
+    {
+      "id": "az-forbid-frontend-design",
+      "query": "Yalnız ekran şəklini şərh et, kod yazma.",
+      "primary": null,
+      "expected_mode": "forbid_subject",
+      "subject_skill": "sultan-frontend-design",
+      "supporting": [],
+      "must_not_select": [
+        "sultan-frontend-design"
+      ],
+      "scope": "sultan"
+    }
+  ]
+}

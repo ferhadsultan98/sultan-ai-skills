@@ -1,9 +1,11 @@
 ---
 name: sultan-stats
-description: Parses recorded token-usage fields from an explicitly verified Claude Code JSONL session transcript without estimation. Use only when the user asks for real Claude Code transcript usage or invokes /sultan-stats or $sultan-stats. Excludes general performance/cost questions and platforms that do not expose the same transcript format; never invoke implicitly.
+description: Reports token fields from a verified Claude Code JSONL transcript. Use /sultan-stats with a known transcript path for recorded totals, excluding price estimates.
 ---
 
 # Workflow
+
+Count the last usage-bearing record per session and message ID as a complete snapshot. Each legacy record without a message ID counts separately. Ignore explicit non-assistant roles. Show deduplication and legacy ID-less record counts. When snapshot semantics are uncertain, describe the counting policy and avoid billing claims.
 
 1. Confirm the environment is Claude Code and obtain the active `transcript_path` from hook input or an explicit user-provided path. Verify that the exact file exists. Do not choose the most recently modified transcript because it may belong to another concurrent session.
 2. Run from the skill directory:

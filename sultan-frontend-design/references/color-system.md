@@ -12,6 +12,9 @@ Color is the fastest tell of a generic AI build (the blue-to-purple gradient) an
 - [Semantic colors](#semantic-colors)
 - [Gradients](#gradients)
 - [Contrast is non-negotiable](#contrast-is-non-negotiable)
+- [Working in OKLCH](#working-in-oklch)
+- [Color strategy and dosage](#color-strategy-and-dosage)
+- [Dark mode is re-derived](#dark-mode-is-re-derived)
 
 ## Structure: primitives, neutrals, semantics
 
@@ -76,8 +79,49 @@ Every text/background and icon/background pairing must be checked against real c
 - Non-text UI (icon-only buttons, input borders, focus indicators) ≥ 3:1 against adjacent background.
 - Check both light and dark mode independently — a pairing that passes in one theme can fail in the other; this has caused real regressions before (a token that passed light mode failed dark mode with the same nominal color).
 
+## Working in OKLCH
+
+Define tokens in OKLCH (with a hex fallback only where tooling requires it): equal lightness steps look equal, chroma is controllable, and hue stays stable while lightness changes.
+
+| Role | Lightness (L) | Chroma (C) |
+|---|---|---|
+| Light paper / background | 92–98% | 0.005–0.015 (tinted toward the accent or ink hue, never pure gray) |
+| Ink on light | 16–24% | 0.01–0.03 |
+| Dark paper | 12–18% | 0.005–0.02 |
+| Ink on dark | 88–96% | ≤0.02 |
+| Brand accent | 45–65% | 0.08–0.15 (0.15–0.22 only for small highlights; >0.25 only for deliberately electronic styles) |
+
+- Build 5–9 tinted neutrals between paper and ink; hairlines are the ink at ~8–15% alpha rather than a separate gray.
+- Pair every accent with an `accent-ink` token checked at 4.5:1; darken the accent about one step (a "600" shade) when it is used for text or links.
+- Two chromatic colors must differ by ≥60° in hue or ≥0.3 in L, otherwise they read as a mistake rather than a pair.
+- Reduce chroma near white and near black; avoid stacking semi-transparent colors (alpha chains) that drift across surfaces.
+- Avoid the generated-UI violet band (OKLCH hue ≈270–330 at high chroma) as a default accent; use it only when the brand or subject requires it.
+- Never pure #000 text on pure #fff for large surfaces; use tinted ink and paper.
+
+## Color strategy and dosage
+
+Choose one strategy before choosing hues — color commits at page scale:
+
+| Strategy | Accent share of the viewport | Fits |
+|---|---|---|
+| Restrained | ≤5–10%; at most ~2 visible accent uses per screen (links and focus count) | Operate and Read surfaces, finance, B2B, luxury |
+| Committed | one saturated color covers 30–60% of the surface | brand-led launches, campaigns |
+| Full palette | 3–4 named roles, each with a job | editorial, education, children, data-rich storytelling |
+| Drenched | the surface is the color; type and imagery carry contrast | posters, events, culture |
+
+Pixel budget for Restrained: neutrals 70–90%, accent 5–10%, semantic 0–5%, effects <1%. Highlight by contrast and position before color. On colored surfaces, secondary text is a tint of that surface's hue, never gray.
+
+## Dark mode is re-derived
+
+- Choose light or dark from the physical use scene (bright office, evening reading, control room), not from the category.
+- Re-derive tokens instead of inverting: elevation goes lighter (≈+3% L per level), accent chroma drops 0.02–0.04 and L rises 5–10 points, shadows give way to subtle inset rings, and body text may step down one weight (e.g. 400 → 350) with slightly more leading to compensate for irradiation.
+- Light-on-dark small text gets about +0.01em tracking and a little more line-height.
+- Check every pairing in both themes independently, ship `color-scheme` and a no-flash theme script, and set `theme-color` per scheme.
+
 ## Self-check
 
+- [ ] Tokens are in OKLCH with tinted neutrals; a color strategy is named and its dosage respected.
+- [ ] Dark mode is re-derived for its use scene, not inverted.
 - [ ] Exactly one primary accent chosen with a stated functional reason, used sparingly.
 - [ ] Components reference semantic tokens, not raw hex values, so theming/dark-mode is possible without a rewrite.
 - [ ] Neutral ramp has enough steps for real background/surface/border hierarchy, not just two grays.

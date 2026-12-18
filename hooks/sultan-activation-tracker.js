@@ -1,71 +1,38 @@
 #!/usr/bin/env node
-// UserPromptSubmit hook. Reads the submitted prompt from stdin JSON, detects
-// which sultan-* skill/command it targets, and writes that name to a flag
-// file so the statusline script can show "Sultan: <skill> active" this turn.
-// Silent-fails on any error — must never block prompt submission.
+'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const crypto = require('node:crypto');
 
-const CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-const FLAG_PATH = path.join(CONFIG_DIR, '.sultan-active');
-
-const KNOWN_SKILLS = [
-  'sultan-code-review', 'sultan-unit-test', 'sultan-debug', 'sultan-ui-ux',
-  'sultan-frontend', 'sultan-refactor', 'sultan-git-commit', 'sultan-performance',
-  'sultan-api-design', 'sultan-db-migration', 'sultan-security', 'sultan-docs',
-  'sultan-a11y', 'sultan-stats', 'sultan-crew', 'sultan-help',
-  'sultan-architecture', 'sultan-data-pipeline', 'sultan-incident', 'sultan-observability',
-];
-
-function safeWriteFlag(content) {
-  try {
-    const tmp = FLAG_PATH + '.tmp-' + process.pid;
-    fs.writeFileSync(tmp, content, { mode: 0o600 });
-    fs.renameSync(tmp, FLAG_PATH);
-  } catch (e) {
-    // silent — never block the prompt
+function main(input) {
+  const root = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+  const skills = path.join(root, 'skills');
+  const valid = name => /^sultan-[a-z0-9-]+$/.test(name) &&
+    fs.existsSync(path.join(skills, name, 'SKILL.md'));
+  const session = typeof input.session_id === 'string' && input.session_id;
+  const flag = session && path.join(root, '.sultan-' + crypto.createHash('sha256').update(session).digest('hex'));
+  if (process.argv.includes('--status')) {
+    if (flag && Date.now() - fs.statSync(flag).mtimeMs < 3600000) {
+      const value = fs.readFileSync(flag, 'utf8');
+      if (valid(value)) process.stdout.write('[Sultan requested: ' + value + ']');
+    }
+    return;
   }
+  const match = /^\/(sultan-[a-z0-9-]+)(?:\s|$)/.exec(String(input.prompt || input.user_prompt || '').trim());
+  if (!match || !valid(match[1])) {
+    if (flag) fs.rmSync(flag, {force: true});
+    return;
+  }
+  if (flag) {
+    const tmp = flag + '.' + crypto.randomUUID();
+    fs.writeFileSync(tmp, match[1], {mode: 0o600, flag: 'wx'});
+    try { fs.renameSync(tmp, flag); } finally { fs.rmSync(tmp, {force: true}); }
+  }
+  console.log(JSON.stringify({hookSpecificOutput: {
+    hookEventName: 'UserPromptSubmit', additionalContext: 'Requested command: /' + match[1]
+  }}));
 }
 
-function safeClearFlag() {
-  try {
-    if (fs.existsSync(FLAG_PATH)) fs.unlinkSync(FLAG_PATH);
-  } catch (e) {
-    // silent
-  }
-}
-
-function main() {
-  let prompt = '';
-  try {
-    const stdinData = fs.readFileSync(0, 'utf8');
-    const input = JSON.parse(stdinData);
-    prompt = input.prompt || input.user_prompt || '';
-  } catch (e) {
-    process.exit(0);
-  }
-
-  const trimmed = prompt.trim();
-  const match = KNOWN_SKILLS.find(
-    (name) => trimmed === '/' + name || trimmed.startsWith('/' + name + ' ')
-  );
-
-  if (match) {
-    safeWriteFlag(match);
-    const output = {
-      hookSpecificOutput: {
-        hookEventName: 'UserPromptSubmit',
-        additionalContext: `Sultan Skills: ${match} activated for this turn.`,
-      },
-    };
-    console.log(JSON.stringify(output));
-  } else {
-    safeClearFlag();
-  }
-
-  process.exit(0);
-}
-
-main();
+try { main(JSON.parse(fs.readFileSync(0, 'utf8'))); } catch { /* cosmetic only */ }

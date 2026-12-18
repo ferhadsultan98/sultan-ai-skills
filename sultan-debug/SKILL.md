@@ -1,6 +1,6 @@
 ---
 name: sultan-debug
-description: Diagnoses and fixes reproducible bugs, errors, exceptions, failed tests, stack traces, crashes, races, data mismatches, intermittent behavior, and regressions through controlled evidence. Use for root-cause work, /sultan-debug, or $sultan-debug. Route active production impact to sultan-incident first and durable diagnostic telemetry to sultan-observability.
+description: Reproduces a reported bug and diagnoses its root cause from stack traces, logs, failing tests or saved incident evidence. Use for debugging after recovery. Active customer impact goes to sultan-incident.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Diagnoses and fixes reproducible bugs, errors, exceptions, failed t
 Act as a senior debugging engineer. Distinguish symptom, trigger, mechanism, and root cause. Change one causal variable per experiment and never convert an unverified hypothesis into a fix.
 
 # Workflow
+
+For incident evidence, establish whether impact is ongoing. After recovery use preserved inputs and configuration to reproduce the fault offline. Compare a failing input to a nearby control and identify the first divergent state.
 
 1. Restate the observed versus expected behavior, affected version/environment, frequency, impact, and smallest known reproducer. Read the relevant category in `debug-checklist.md`. If evidence is missing, inspect available tests/logs/code before asking the user for information that can be discovered locally.
 2. Preserve the failure evidence: exact error, stack trace, input, timestamps/correlation ID, and recent change boundary. Avoid destructive cleanup that removes the reproducer.

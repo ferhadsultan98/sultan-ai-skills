@@ -12,6 +12,7 @@
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const claude = require('./claude');
@@ -107,17 +108,26 @@ async function execute({
     throw new Error(`Unknown skill delivery "${skillDelivery}". Allowed: ${DELIVERIES.join(', ')}`);
   }
 
+  if (!/^sultan-[a-z0-9-]+$/.test(skillName) || (referenceFile && !/^[a-z0-9-]+\.md$/.test(referenceFile))) {
+    throw Error('Invalid skill or reference name');
+  }
   const provider = getProvider(providerName);
   const prompt = composePrompt({ skillName, taskPrompt, skillDelivery, referenceFile });
 
-  const result = await provider.run({
-    prompt,
-    model: model || provider.defaultModel,
-    skillDelivery,
-    executablePath,
-    cwd,
-    timeoutMs
-  });
+  const scratch = providerName === 'agy' ? fs.mkdtempSync(path.join(os.tmpdir(),'sultan-agy-')) : null;
+  let result;
+  try {
+    result = await provider.run({
+      prompt,
+      model: model || provider.defaultModel,
+      skillDelivery,
+      executablePath,
+      cwd: scratch || cwd,
+      timeoutMs
+    });
+  } finally {
+    if (scratch) fs.rmSync(scratch, {recursive:true,force:true,maxRetries:3});
+  }
 
   return {
     ...result,
@@ -136,6 +146,7 @@ function toGraderInput(result) {
     output: result.stdout,
     error: result.stderr || null,
     exitCode: result.status === 'ok' ? 0 : (result.exit_code === 0 ? 1 : result.exit_code ?? 1),
+    timeout: Boolean(result.timeout),
     durationMs: result.duration_ms
   };
 }

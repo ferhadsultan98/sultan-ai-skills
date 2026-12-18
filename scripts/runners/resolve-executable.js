@@ -64,13 +64,15 @@ function resolveExecutable({ command, envVar, explicit }) {
 
   if (explicit) {
     attempted.push(`explicit option: ${explicit}`);
-    if (isExecutableFile(explicit)) return { path: explicit, source: 'explicit' };
+    if (isExecutableFile(explicit)) return { path: path.resolve(explicit), source: 'explicit' };
+    throw Error('Invalid explicitly configured executable');
   }
 
   const fromEnv = envVar ? process.env[envVar] : null;
   if (fromEnv) {
     attempted.push(`${envVar}=${fromEnv}`);
-    if (isExecutableFile(fromEnv)) return { path: fromEnv, source: 'env' };
+    if (isExecutableFile(fromEnv)) return { path: path.resolve(fromEnv), source: 'env' };
+    throw Error('Invalid executable configured by ' + envVar);
   } else if (envVar) {
     attempted.push(`${envVar} (not set)`);
   }
@@ -91,19 +93,8 @@ function resolveExecutable({ command, envVar, explicit }) {
  */
 function probeVersion(executable, args = ['--version']) {
   try {
-    // `.cmd` and `.bat` wrappers are not directly executable by CreateProcess,
-    // so they must go through the shell on Windows.
-    // `.cmd` and `.bat` wrappers are not directly executable by CreateProcess.
-    // Invoke them through cmd.exe with argv passed separately, rather than
-    // spawnSync's `shell: true`, which concatenates args without escaping.
-    const needsShell = isWindows && /\.(cmd|bat)$/i.test(executable);
-    const result = needsShell
-      ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', executable, ...args], {
-          encoding: 'utf8',
-          timeout: 60000,
-          windowsVerbatimArguments: false
-        })
-      : spawnSync(executable, args, { encoding: 'utf8', timeout: 60000 });
+    if (isWindows && /\.(cmd|bat)$/i.test(executable)) return null;
+    const result = spawnSync(executable, args, {encoding:'utf8', timeout:60000, windowsHide:true});
     if (result.status !== 0) return null;
     const text = `${result.stdout || ''}`.trim();
     return text ? text.split(/\r?\n/)[0].trim() : null;

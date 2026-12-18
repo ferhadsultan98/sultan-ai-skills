@@ -45,6 +45,16 @@ function validateEval(skill, evalFile) {
     for (const item of data.evals) {
       if (!item.id || ids.has(item.id)) problem(skill, 'eval IDs must be present and unique');
       ids.add(item.id);
+      if (item.ground_truth?.file) {
+        const {file,line,symbol} = item.ground_truth;
+        const target = path.resolve(root, file);
+        if (!file.startsWith('evals/files/') || path.relative(root,target).startsWith('..') || !fs.existsSync(target)) {
+          problem(skill, 'missing fixture for ' + item.id);
+        } else {
+          const source = fs.readFileSync(target,'utf8').split(/\r?\n/)[line - 1];
+          if (!source?.includes(symbol) || !item.prompt.includes(source)) problem(skill,'fixture drift for ' + item.id);
+        }
+      }
       if (!item.prompt || !item.expected_output) problem(skill, `eval ${item.id || '?'} lacks prompt/expected_output`);
       if (typeof item.prompt === 'string') {
         const normalized = item.prompt.trim().toLowerCase();
@@ -120,6 +130,7 @@ const skillDirs = fs.readdirSync(root, { withFileTypes: true })
   .sort();
 
 if (skillDirs.length === 0) errors.push('No sultan-* skill directories found');
+if (fs.existsSync(path.join(root, 'SULTAN-CONTRACT.md')) && skillDirs.length !== 22) errors.push('Incomplete Sultan release inventory');
 
 for (const skill of skillDirs) {
   const dir = path.join(root, skill);
@@ -136,6 +147,10 @@ for (const skill of skillDirs) {
   }
   const keys = Object.keys(parsed.fields).sort();
   if (keys.join(',') !== 'description,name') problem(skill, 'frontmatter must contain only name and description');
+  if (/^description:\s*[>|]/m.test(parsed.raw)) {
+    const block = parsed.raw.match(/^description:\s*[>|][+-]?\r?\n((?:[ \t]+.*(?:\r?\n|$))+)/m);
+    parsed.fields.description = block ? block[1].trim().replace(/\s+/g,' ') : '';
+  }
   if (parsed.fields.name !== skill) problem(skill, 'frontmatter name must match directory');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill) || skill.length > 64) problem(skill, 'invalid skill name');
   const description = parsed.fields.description || '';
@@ -160,7 +175,10 @@ for (const skill of skillDirs) {
     if (!display) problem(skill, 'openai.yaml display_name must be a quoted string');
     if (!short || short.length < 25 || short.length > 64) problem(skill, 'short_description must be a quoted 25..64 character string');
     if (!prompt || !prompt.startsWith(`Use $${skill} `)) problem(skill, `default_prompt must start with "Use $${skill} "`);
-    if (implicit && !['sultan-help', 'sultan-stats'].includes(skill)) {
+    if (['sultan-help','sultan-stats'].includes(skill) && implicit !== 'false') {
+      problem(skill, 'explicit utility needs allow_implicit_invocation: false');
+    }
+    if (implicit === 'false' && !['sultan-help', 'sultan-stats'].includes(skill)) {
       problem(skill, 'only explicit utility skills may disable implicit invocation');
     }
   }
@@ -175,6 +193,7 @@ for (const skill of skillDirs) {
     }
     if (/`[^`\r\n]*\\[^`\r\n]*`/.test(supportText)) problem(skill, `${entry.name} contains a Windows-style path`);
   }
+  require('./validate-links')(dir, message => problem(skill, message));
   validateEval(skill, path.join(dir, 'evals', 'evals.json'));
 }
 

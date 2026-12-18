@@ -16,7 +16,7 @@ Review only the delegated target. Reconstruct behavior from source rather than t
 1. Establish target/base and applicable repository instructions.
 2. Risk-rank changed behavior, trace inputs/state/errors/outputs, and inspect callers or contracts outside the diff when behavior changes.
 3. Run a narrow read-only check/test only when permitted and necessary to prove a finding.
-4. Report only P0-P2 defects with high confidence. Keep severity and confidence separate; discard style, praise, and speculation.
+4. Report proven P0-P3 defects. Reserve P3 for minor observable breakage. Separate medium-confidence evidence under Needs verification with its unresolved assumption. Keep severity and confidence separate; discard style, praise, and speculation.
 
 # Output contract
 

@@ -8,6 +8,7 @@ These are the specific, recognizable tells of generic AI-generated UI as of 2026
 - [Layout tells](#layout-tells)
 - [Copy tells](#copy-tells)
 - [Interaction tells](#interaction-tells)
+- [Checkable version](#checkable-version)
 - [Why these happen](#why-these-happen)
 
 ## Visual tells
@@ -41,8 +42,12 @@ These are the specific, recognizable tells of generic AI-generated UI as of 2026
 
 - **Bounce/elastic easing on functional UI** (buttons, cards, nav items) — reads as playful/consumer regardless of the product's actual register; reserve for products where that tone is deliberately correct.
 - **Decorative idle-loop animations** with no functional tie to state or action (a shape that endlessly pulses/rotates for no reason).
-- **Scroll-triggered decorative line-drawing or parallax with no narrative purpose** — motion without a stated purpose from the choreography contract in `sultan-ui-ux`'s `motion-and-immersion.md`.
+- **Scroll-triggered decorative line-drawing or parallax with no narrative purpose** — motion without a stated purpose from the choreography contract in `motion-design.md`.
 - **Hover effects that reduce affordance** (a button fading toward the background color on hover, making it look more disabled rather than more interactive).
+
+## Checkable version
+
+`slop-detector.md` turns these tells into Floor / Reflex / Finish gates with numeric thresholds, a waiver rule, the five default AI looks, generic forms with their replacements, copy tells, and the bundled static linter. Use it for every build and review.
 
 ## Why these happen
 

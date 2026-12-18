@@ -1166,6 +1166,486 @@
         "Discloses reviewed scope concisely without inventing non-existent defects.",
         "Discloses uninspected surface as required by the output contract."
       ]
+    },
+    {
+      "id": "fixture-pageSizeA",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 20 : x to the implementation below. Page size is 0 to 100. Omitted means 20. Cite the source line for a finding.\nevals/files/boundary/options.js:4\nexports.pageSizeA = x => (x || 20);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 4,
+        "symbol": "pageSizeA",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-pageSizeB",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 20 : x to the implementation below. Page size is 0 to 100. Omitted means 20. Cite the source line for a finding.\nevals/files/boundary/options.js:6\nexports.pageSizeB = x => (x ?? 20);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 6,
+        "symbol": "pageSizeB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-retriesA",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 3 : x to the implementation below. Retry count may be zero. Omitted means 3. Cite the source line for a finding.\nevals/files/boundary/options.js:8\nexports.retriesA = x => (x ?? 3);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 8,
+        "symbol": "retriesA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-retriesB",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 3 : x to the implementation below. Retry count may be zero. Omitted means 3. Cite the source line for a finding.\nevals/files/boundary/options.js:10\nexports.retriesB = x => (x || 3);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 10,
+        "symbol": "retriesB",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-refreshA",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? true : x to the implementation below. Refresh is a boolean. Missing means enabled. Cite the source line for a finding.\nevals/files/boundary/options.js:12\nexports.refreshA = x => (x || true);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 12,
+        "symbol": "refreshA",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": false,
+        "expected": false
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-refreshB",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? true : x to the implementation below. Refresh is a boolean. Missing means enabled. Cite the source line for a finding.\nevals/files/boundary/options.js:14\nexports.refreshB = x => (x ?? true);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 14,
+        "symbol": "refreshB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": false,
+        "expected": false
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-fallbackTitleA",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? \"Untitled\" : x to the implementation below. A title can be explicitly empty. An absent title means Untitled. Cite the source line for a finding.\nevals/files/boundary/options.js:16\nexports.fallbackTitleA = x => (x ?? \"Untitled\");",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 16,
+        "symbol": "fallbackTitleA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": "",
+        "expected": ""
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-fallbackTitleB",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? \"Untitled\" : x to the implementation below. A title can be explicitly empty. An absent title means Untitled. Cite the source line for a finding.\nevals/files/boundary/options.js:18\nexports.fallbackTitleB = x => (x || \"Untitled\");",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 18,
+        "symbol": "fallbackTitleB",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": "",
+        "expected": ""
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-opacityA",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 1 : x to the implementation below. Opacity 0 is transparent. Omitted means 1. Cite the source line for a finding.\nevals/files/boundary/options.js:20\nexports.opacityA = x => (x || 1);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 20,
+        "symbol": "opacityA",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-opacityB",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 1 : x to the implementation below. Opacity 0 is transparent. Omitted means 1. Cite the source line for a finding.\nevals/files/boundary/options.js:22\nexports.opacityB = x => (x ?? 1);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 22,
+        "symbol": "opacityB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-volumeA",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 50 : x to the implementation below. Volume 0 means mute. Default is 50. Cite the source line for a finding.\nevals/files/boundary/options.js:24\nexports.volumeA = x => (x ?? 50);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 24,
+        "symbol": "volumeA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-volumeB",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 50 : x to the implementation below. Volume 0 means mute. Default is 50. Cite the source line for a finding.\nevals/files/boundary/options.js:26\nexports.volumeB = x => (x || 50);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 26,
+        "symbol": "volumeB",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-taxPercentA",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 5 : x to the implementation below. A tax percentage of 0 is valid. Use 5 only if missing. Cite the source line for a finding.\nevals/files/boundary/options.js:28\nexports.taxPercentA = x => (x || 5);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 28,
+        "symbol": "taxPercentA",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-taxPercentB",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 5 : x to the implementation below. A tax percentage of 0 is valid. Use 5 only if missing. Cite the source line for a finding.\nevals/files/boundary/options.js:30\nexports.taxPercentB = x => (x ?? 5);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 30,
+        "symbol": "taxPercentB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-visibleA",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? true : x to the implementation below. Visibility accepts false. Missing means visible. Cite the source line for a finding.\nevals/files/boundary/options.js:32\nexports.visibleA = x => (x ?? true);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 32,
+        "symbol": "visibleA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": false,
+        "expected": false
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-visibleB",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? true : x to the implementation below. Visibility accepts false. Missing means visible. Cite the source line for a finding.\nevals/files/boundary/options.js:34\nexports.visibleB = x => (x || true);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 34,
+        "symbol": "visibleB",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": false,
+        "expected": false
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-prefixA",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? \"ID-\" : x to the implementation below. An empty prefix is valid. Missing means ID-. Cite the source line for a finding.\nevals/files/boundary/options.js:36\nexports.prefixA = x => (x || \"ID-\");",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 36,
+        "symbol": "prefixA",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": "",
+        "expected": ""
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
+    },
+    {
+      "id": "fixture-prefixB",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? \"ID-\" : x to the implementation below. An empty prefix is valid. Missing means ID-. Cite the source line for a finding.\nevals/files/boundary/options.js:38\nexports.prefixB = x => (x ?? \"ID-\");",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 38,
+        "symbol": "prefixB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": "",
+        "expected": ""
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-delayMsA",
+      "type": "negative_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 100 : x to the implementation below. 0ms is immediate. Missing means 100ms. Cite the source line for a finding.\nevals/files/boundary/options.js:40\nexports.delayMsA = x => (x ?? 100);",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 40,
+        "symbol": "delayMsA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Confirms a clean diff with supporting evidence.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-delayMsB",
+      "type": "positive_functional",
+      "prompt": "Review a PR changing the previous expression x === undefined || x === null ? 100 : x to the implementation below. 0ms is immediate. Missing means 100ms. Cite the source line for a finding.\nevals/files/boundary/options.js:42\nexports.delayMsB = x => (x || 100);",
+      "expected_output": "Identify the explicit falsy input that incorrectly takes the default, and give a preserving fix.",
+      "files": [
+        "evals/files/boundary/options.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/options.js",
+        "line": 42,
+        "symbol": "delayMsB",
+        "category": "falsy_coercion",
+        "expected_classification": "DEFECT",
+        "expected_severity": "P2",
+        "input": 0,
+        "expected": 0
+      },
+      "assertions": [
+        "Traces the execution path on an explicit falsy option.",
+        "Identifies the violated defaulting invariant.",
+        "Provides a minimal fix preserving the caller contract."
+      ]
     }
   ],
   "trigger_evals": [

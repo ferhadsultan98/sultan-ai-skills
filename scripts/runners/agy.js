@@ -43,7 +43,7 @@ function resolve(explicitPath) {
     path: direct,
     launcher: direct === resolved.path ? null : resolved.path,
     source: resolved.source,
-    version: probeVersion(resolved.path)
+    version: probeVersion(direct)
   };
   return cached;
 }
@@ -114,10 +114,8 @@ function run({
 
     const args = ['-p', prompt, '--model', model, '--output-format', 'text'];
     const needsShell = isWindows && /\.(cmd|bat)$/i.test(resolved.path);
-    const command = needsShell ? (process.env.ComSpec || 'cmd.exe') : resolved.path;
-    const argv = needsShell ? ['/d', '/s', '/c', resolved.path, ...args] : args;
-
-    const proc = spawn(command, argv, { cwd, windowsHide: true });
+    if (needsShell) throw Error('Set SULTAN_AGY_BIN to the provider executable, not a shell wrapper.');
+    const proc = spawn(resolved.path, args, { cwd, windowsHide: true });
 
     let stdout = '';
     let stderr = '';

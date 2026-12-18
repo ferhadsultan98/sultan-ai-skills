@@ -1,6 +1,6 @@
 # Modern Tech Stack & Library Engine
 
-A world-class frontend design assistant installs the exact, battle-tested modern libraries needed for high-end web experiences, avoiding dependency hell, deprecated packages, or version conflicts.
+Use existing dependencies first. Treat recipes as optional examples. Check framework support and lockfile compatibility before any install.
 
 ---
 
@@ -88,13 +88,17 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       smoothWheel: true,
     });
 
+    let frame: number;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      frame = requestAnimationFrame(raf);
     }
-    requestAnimationFrame(raf);
+    frame = requestAnimationFrame(raf);
 
-    return () => lenis.destroy();
+    return () => {
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
   }, []);
 
   return <>{children}</>;

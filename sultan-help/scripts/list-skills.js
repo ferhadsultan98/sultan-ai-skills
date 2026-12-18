@@ -16,8 +16,27 @@ function skillMetadata(skillFile) {
   const text = fs.readFileSync(skillFile, 'utf8');
   const match = text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
   if (!match) throw new Error('missing YAML frontmatter');
-  const name = match[1].match(/^name:\s*(.+)$/m)?.[1]?.trim();
-  const description = match[1].match(/^description:\s*(.+)$/m)?.[1]?.trim();
+  const lines = match[1].split(/\r?\n/);
+  function field(key) {
+    const keys = lines.filter(line => line.startsWith(key + ':'));
+    if (keys.length !== 1) throw Error('expected one ' + key);
+    const line = keys[0];
+    let value = line.slice(key.length + 1).trim();
+    if (/^[>|][-+]?$/.test(value)) {
+      const block = [];
+      for (const next of lines.slice(lines.indexOf(line) + 1)) {
+        if (next && !/^ +/.test(next)) break;
+        block.push(next.trim());
+      }
+      value = block.join(value[0] === '>' ? ' ' : '\n').trim();
+    } else if (value.startsWith('"')) value = JSON.parse(value);
+    else if (/^'.*'$/.test(value)) value = value.slice(1,-1).replace(/''/g,"'");
+    else if (/^[|>!&*'[{]/.test(value)) throw Error('unsupported YAML ' + key);
+    if (typeof value !== 'string' || !value.trim()) throw Error('invalid ' + key);
+    return value;
+  }
+  const name = field('name');
+  const description = field('description');
   if (!name || !description) throw new Error('missing name or description');
   return { name, description };
 }

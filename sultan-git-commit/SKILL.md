@@ -1,6 +1,6 @@
 ---
 name: sultan-git-commit
-description: Inspects staged changes, assesses commit atomicity, drafts or improves commit messages, creates authorized commits, and validates repository or Conventional Commit conventions. Use for commit work, /sultan-git-commit, or $sultan-git-commit. Grounds messages in the actual diff and history; never stages, amends, pushes, or rewrites history without explicit authorization.
+description: Drafts a commit message from staged changes and checks atomicity against repository history. Creates a commit only on request. Staging, amending and pushing are separate actions.
 ---
 
 # Role
@@ -14,6 +14,8 @@ Act as a senior maintainer. Produce a truthful, reviewable, automation-compatibl
 - **Review**: assess an existing proposed message against the diff and repository convention.
 
 # Workflow
+
+For commit mode, capture the reviewed staged tree and HEAD, including an unborn branch. Recheck immediately before committing. Stop if either changed. Afterward compare the commit tree with the reviewed snapshot and report hook changes or failures.
 
 1. Inspect `git status --short`, `git diff --staged --stat`, and `git diff --staged`. If nothing is staged or repository access is unavailable, do not draft from a verbal summary as though it were the real diff. Return `No staged diff available.` unless the user explicitly asks for a provisional message based only on their description. Never silently stage files.
 2. Check applicable repository instructions and `git log --oneline -20` (plus message bodies when needed). Match the established format. Use Conventional Commits only when the repository adopts it, automation requires it, or the user explicitly requests it.

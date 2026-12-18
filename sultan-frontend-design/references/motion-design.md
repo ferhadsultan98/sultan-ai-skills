@@ -21,6 +21,8 @@ If purpose is only "looks premium," remove or redesign it.
 - Stagger only when order communicates hierarchy. Large decorative cascades delay comprehension.
 - Animate transform and opacity when they express the intended effect, but do not distort semantics merely to chase compositor-friendly properties.
 
+Exact durations, easing curves, springs, component recipes, choreography limits, interruption rules, and motion QA live in `motion-tokens.md`. Gate every animation by frequency of use first.
+
 ## Implementation choice
 
 Use the smallest mechanism that fits:

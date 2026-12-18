@@ -41,6 +41,9 @@ function sumUsage(filePath) {
   const rawLines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
   const totals = {
     assistant_usage_records: 0,
+    duplicate_snapshots: 0,
+    records_without_id: 0,
+    ignored_nonassistant: 0,
     input_tokens: 0,
     output_tokens: 0,
     cache_creation_input_tokens: 0,
@@ -49,6 +52,7 @@ function sumUsage(filePath) {
     invalid_usage_values: 0,
   };
 
+  const snapshots = new Map();
   for (const line of rawLines) {
     if (!line.trim()) continue;
     let record;
@@ -60,7 +64,23 @@ function sumUsage(filePath) {
     }
 
     const usage = record?.message?.usage || record?.usage;
-    if (!usage || typeof usage !== 'object') continue;
+    if (!usage || typeof usage !== 'object' || Array.isArray(usage)) continue;
+    const role = record?.message?.role ?? record?.role;
+    if ((role && role !== 'assistant') || (record.type && record.type !== 'assistant')) {
+      totals.ignored_nonassistant++;
+      continue;
+    }
+    const id = record.message?.id;
+    if (typeof id === 'string' && id.length) {
+      const key = JSON.stringify([record.sessionId ?? record.session_id, id]);
+      if (snapshots.has(key)) totals.duplicate_snapshots++;
+      snapshots.set(key, usage);
+    } else {
+      totals.records_without_id++;
+      snapshots.set(Symbol(), usage);
+    }
+  }
+  for (const usage of snapshots.values()) {
     totals.input_tokens += tokenCount(usage.input_tokens, totals);
     totals.output_tokens += tokenCount(usage.output_tokens, totals);
     totals.cache_creation_input_tokens += cacheCreationTokens(usage.cache_creation_input_tokens, totals);
@@ -68,10 +88,12 @@ function sumUsage(filePath) {
     totals.assistant_usage_records += 1;
   }
 
+  // Count the final recorded usage snapshot per assistant message.
   totals.total_input_tokens_recorded =
     totals.input_tokens +
     totals.cache_creation_input_tokens +
     totals.cache_read_input_tokens;
+  if (!Object.values(totals).every(Number.isSafeInteger)) throw Error('usage exceeds safe integer range');
   return totals;
 }
 
@@ -113,6 +135,9 @@ function main() {
   const lines = [
     `sultan-stats (recorded usage from ${path.basename(transcriptPath)}):`,
     `  assistant usage records:       ${usage.assistant_usage_records.toLocaleString()}`,
+    `  duplicate snapshots replaced:  ${usage.duplicate_snapshots}`,
+    `  records without id:             ${usage.records_without_id}`,
+    `  non-assistant usage ignored:    ${usage.ignored_nonassistant}`,
     `  output tokens:                 ${usage.output_tokens.toLocaleString()}`,
     `  input tokens (fresh):          ${usage.input_tokens.toLocaleString()}`,
     `  input tokens (cache creation): ${usage.cache_creation_input_tokens.toLocaleString()}`,

@@ -141,7 +141,7 @@ function resolveAssertion(assertion, ctx) {
       if (!structure.hasExecutionPath && !structure.hasAttackPath) return ASSERTION.FAILED;
       return evidence.targetCorrect ? ASSERTION.PASSED : ASSERTION.FAILED;
     }
-    if (a.includes('invariant') || a.includes('contract')) {
+    if (a.includes('invariant') || (a.includes('contract') && !a.includes('fix'))) {
       if (!structure.hasInvariant) return ASSERTION.FAILED;
       return evidence.targetCorrect ? ASSERTION.PASSED : ASSERTION.FAILED;
     }
@@ -191,7 +191,7 @@ function gradeModelResponse(evalItem, modelResult) {
   const isNegativeCase = evalItem.type === 'negative_functional' || expectsNoFinding;
   // Severity independence: any raised finding on a safe diff is a false positive,
   // regardless of whether it was graded P0 or P3.
-  const falsePositive = isNegativeCase && structure.hasFindingTag && !structure.hasCleanDiff;
+  const falsePositive = isNegativeCase && structure.hasFindingTag;
   const falseNegative =
     evalItem.type === 'positive_functional' &&
     !expectsNoFinding &&

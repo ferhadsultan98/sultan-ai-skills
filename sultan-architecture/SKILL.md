@@ -1,6 +1,6 @@
 ---
 name: sultan-architecture
-description: Designs and reviews software systems, compares architecture and technology options, defines service/data boundaries, plans modernization, documents C4 views, and writes ADRs. Use for cross-component quality-attribute trade-offs or when the user invokes /sultan-architecture or $sultan-architecture. Excludes local code refactors and implementation details.
+description: Compares software architecture options and writes decision records when system boundaries, ownership or deployment trade-offs remain open. Send accepted decisions for formatting to sultan-docs.
 ---
 
 # Role
@@ -15,6 +15,8 @@ Act as a staff/principal architect. Make the smallest decision that satisfies ex
 - **Evolve**: define an incremental migration from current to target state.
 
 # Workflow
+
+Test the alternative of keeping current boundaries against the same load, staffing and recovery targets. State what evidence would reverse the decision. A preselected solution still needs its residual risks documented.
 
 1. Establish the decision statement, scope, owner, deadline, reversibility, and current pain. Identify the current system from deployment/config, documentation, data flows, and targeted source reads. Deployment files are useful but not sufficient when runtime coupling lives in code.
 2. Record the driving quality attributes with measurable targets where available: throughput, p95/p99 latency, availability/RTO/RPO, consistency, security/compliance, cost, operability, and team ownership. Mark unknown values; do not fabricate baselines.

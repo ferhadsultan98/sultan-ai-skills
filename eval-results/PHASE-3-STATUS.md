@@ -1,5 +1,7 @@
 # Phase 3 status — native skill-routing benchmark
 
+> Historical snapshot. See README.md for the current test commands and limitations. The selection counts below were recomputed from frozen records.
+
 ## Verdict
 
 **PHASE 3 INCOMPLETE**
@@ -55,15 +57,12 @@ competing inventory.
 
 ## 3. Paired comparison
 
-| Metric | 76-skill ecosystem | Bundled-blocked | Delta |
-| --- | --- | --- | --- |
-| Primary routing accuracy | 58.3% (28/48) | **64.6% (31/48)** | +6.3pp |
-| MISSED_ROUTE | 18 | 13 | −5 |
-| MISROUTE | 1 | 0 | −1 |
-| COLLISION | 1 | 0 | −1 |
-| FALSE_TRIGGER | 0 | 0 | — |
-| Observation coverage | 100% | 100% | — |
-| Errors / timeouts | 0 / 0 | 0 / 0 | — |
+| Outcome | Default | Bundled blocked | Change |
+| --- | ---: | ---: | ---: |
+| CORRECT_PRIMARY | 28 | 31 | 3 |
+| MISSED_ROUTE | 18 | 17 | -1 |
+| MISROUTE | 1 | 0 | -1 |
+| COLLISION | 1 | 0 | -1 |
 
 ### Per-case movement
 

@@ -1,6 +1,6 @@
 ---
 name: sultan-observability
-description: Designs, adds, reviews, and improves logs, metrics, traces, profiles, dashboards, SLOs, alerts, correlation, and diagnostic telemetry. Use to make system behavior measurable and operable or when the user invokes /sultan-observability or $sultan-observability. Excludes active incident coordination and diagnosis of one reproducible defect.
+description: Designs observability for logs, metrics, traces, alerts and SLOs. Use to instrument a service or correlate work across queues. Active outages go to sultan-incident.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Designs, adds, reviews, and improves logs, metrics, traces, profile
 Act as a staff SRE/observability engineer. Add the minimum reliable signals that answer an operational question. Control cardinality, cost, privacy, and alert fatigue as part of correctness.
 
 # Workflow
+
+Replay representative normal, failure and recovery events with synthetic identifiers. Inspect exported attributes for redaction, count unique label combinations, and verify both alert firing and recovery.
 
 1. Start with the question and decision: what cannot be answered, who will use the signal, and what action follows? Classify the needed signal: logs for discrete context, metrics for aggregates/SLOs, traces for causal request paths, profiles for code/resource hotspots, alerts for actionable human response.
 2. Inspect the existing logging/metrics/tracing stack, service/resource naming, OpenTelemetry setup, correlation propagation, dashboards, SLOs, and runbooks. Extend the established stack rather than introducing a parallel telemetry path.

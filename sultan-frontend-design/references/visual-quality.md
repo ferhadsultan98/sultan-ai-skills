@@ -7,6 +7,7 @@ Do not declare a build finished immediately after writing code. If browser/scree
 - [The loop](#the-loop)
 - [What to actually check on screen](#what-to-actually-check-on-screen)
 - [Breakpoints to check](#breakpoints-to-check)
+- [Polish rounds](#polish-rounds)
 - [When tooling is unavailable](#when-tooling-is-unavailable)
 
 ## The loop
@@ -38,6 +39,16 @@ Do at least one full pass of this loop whenever visual tooling is available. Ski
 ## Breakpoints to check
 
 At minimum for web: a realistic desktop width (~1280–1440px), a real mobile width (~375–414px), and — for anything with a meaningful in-between layout change — a tablet width (~768px). Check both the typical content state and, where feasible, an edge case (a long name, empty data, error, or large number). For native iOS/iPadOS, use representative simulator/device sizes and accessibility text settings rather than claiming browser widths prove native behavior.
+
+## Polish rounds
+
+- Screenshot each viewport at native size, one viewport-height slice at a time; a downscaled full-page image or a thumbnail hides overlap, clipping, and orphan defects and is not acceptance evidence.
+- Each round asks eight questions: (1) in three seconds, what is it and who is it for; (2) is the promised hero asset present; (3) does every screen have a moment, or is it "heading + three cards" again; (4) does the squint hierarchy hold; (5) craft — alignment, orphans, overflow; (6) does mobile look designed, not merely unbroken; (7) does it match the Picks block and direction card; (8) what single element can be removed.
+- Fix the top three problems per round, structural before cosmetic. A mediocre screen is rebuilt with a different information organization, not decorated.
+- Run the static linter (`slop-detector.md`) and the break tests (`stress-testing.md`) before the final round.
+- Budget: one round per exploratory direction; two to five for the final build. If major changes are still needed after round five, the direction or structure is wrong — stop and propose two alternatives instead of patching.
+- Show the first-round and final first viewport side by side when reporting what changed.
+- Check browser console errors and broken images on every round; they block delivery.
 
 ## When tooling is unavailable
 

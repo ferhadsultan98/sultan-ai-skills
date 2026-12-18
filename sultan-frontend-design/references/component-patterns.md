@@ -1,6 +1,6 @@
 # Component Patterns
 
-Concrete rules for the components that appear in almost every build. Each pattern lists the states that must exist — a component without its full state set is unfinished, not just unpolished.
+Concrete rules for the components that appear in almost every build. Each pattern lists the states that must exist — a component without its full state set is unfinished, not just unpolished. State behavior, thresholds, forms, feedback, and layering are specified in `interaction-craft.md`; chart selection and encoding in `data-viz.md`.
 
 ## Contents
 
@@ -82,5 +82,5 @@ Concrete rules for the components that appear in almost every build. Each patter
 
 - Hover/focus/active/disabled states are defined for every interactive element, not just the default and hover.
 - Transitions are short (120–200ms for most UI feedback) and use a standard ease-out — avoid bouncy/elastic easing on functional UI chrome, which reads as playful/consumer even in serious products where that tone is wrong.
-- A micro-interaction should confirm an action or draw attention to a real change — decorative motion with no functional tie (e.g., idle-looping animations, parallax with no narrative purpose) should be justified against `sultan-ui-ux`'s `motion-and-immersion.md` decision gate before inclusion.
+- A micro-interaction should confirm an action or draw attention to a real change — decorative motion with no functional tie (e.g., idle-looping animations, parallax with no narrative purpose) should be justified against `motion-design.md` decision gate before inclusion.
 - Respect `prefers-reduced-motion` for any non-essential animation.

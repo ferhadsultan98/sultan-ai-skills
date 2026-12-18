@@ -11,6 +11,7 @@ A dashboard's job is to let a returning user answer "what needs my attention" an
 - [Filters and search](#filters-and-search)
 - [Settings and admin screens](#settings-and-admin-screens)
 - [B2B vs. consumer-facing dashboard](#b2b-vs-consumer-facing-dashboard)
+- [Charts and operating details](#charts-and-operating-details)
 
 ## Shell structure
 
@@ -59,8 +60,15 @@ Two dashboards under one label diverge sharply:
 
 Confirm which of these two registers the request actually implies before building — "dashboard" alone does not disambiguate, and defaulting to the dense B2B template for a consumer-facing request is one of the most common category mismatches.
 
+## Charts and operating details
+
+- Choose charts with the thresholds in `data-viz.md`: fewer than 4 points becomes a stat card, bars sorted and zero-based, direct labels instead of legends, no dual axes, a table equivalent for every chart.
+- Operate-mode controls are 32–40px tall with 44px touch hit areas; tables with 50+ rows virtualize; keep previous data visible while refetching; filters and sort state live in the URL.
+- No entrance choreography on dashboards: data appears in place, number changes tick briefly with tabular figures, and the only persistent motion is live status that actually changes.
+
 ## Self-check
 
+- [ ] Charts follow `data-viz.md` and each has a non-visual equivalent.
 - [ ] The 3–5 most important numbers/statuses are visually prioritized over the rest.
 - [ ] Data density (spacing, type size, table vs. card) matches actual usage frequency, not a default.
 - [ ] Stat cards show clear units and trend direction+magnitude without relying on color alone.

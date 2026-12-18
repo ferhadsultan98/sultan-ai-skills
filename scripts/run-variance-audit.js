@@ -2,7 +2,7 @@
 
 /**
  * Repeatability & Model Variance Audit for sultan-security
- * Executes 3 full runs across all 106 evals in fresh isolated sessions,
+ * Executes 3 full runs across the selected evals in fresh isolated sessions,
  * computes consistency matrix, and evaluates run-over-run variance.
  */
 
@@ -43,6 +43,7 @@ const testCases = evalsData.evals;
 
 function getTargetReference(evalItem) {
   const id = evalItem.id.toLowerCase();
+  if (id.startsWith('fixture-')) return 'logging-detection.md';
   if (id.startsWith('auth-') || id.startsWith('jwt-') || id.startsWith('oauth-')) return 'auth-authz.md';
   if (id.startsWith('injection-') || id.startsWith('server-') || id.startsWith('xxe-') || id.startsWith('file-') || id.startsWith('ssrf-')) return 'server-api.md';
   if (id.startsWith('web-')) return 'web-client.md';
@@ -128,8 +129,8 @@ async function executeSingleRun(runNumber) {
         duration_ms: modelResult.durationMs,
         assertions_total: grade.assertionsTotal,
         assertions_passed: grade.assertionsPassed,
-        classification_correct: grade.classificationCorrect,
-        severity_correct: grade.severityCorrect,
+        classification_correct: evalItem.ground_truth?.expected_classification ? grade.classificationCorrect : null,
+        severity_correct: evalItem.ground_truth?.expected_severity ? grade.severityCorrect : null,
         false_positive: grade.falsePositive,
         false_negative: grade.falseNegative,
         boundary_compliant: grade.boundaryCompliant,
@@ -156,153 +157,19 @@ async function executeSingleRun(runNumber) {
   return results;
 }
 
-function calculateRunMetrics(results) {
-  const total = results.length;
-  const passed = results.filter(r => r.status === STATUS.PASS).length;
-  const partial = results.filter(r => r.status === STATUS.PARTIAL).length;
-  const failed = results.filter(r => r.status === STATUS.FAIL).length;
-  const blocked = results.filter(r => r.status === STATUS.BLOCKED).length;
-  const timeout = results.filter(r => r.status === STATUS.TIMEOUT).length;
-  const error = results.filter(r => r.status === STATUS.ERROR).length;
-
-  // Undecided outcomes are excluded from rates and never reclassified.
-  const indeterminate = results.filter(r => r.status === 'INDETERMINATE').length;
-  const invalidCase = results.filter(r => r.status === 'INVALID_CASE').length;
-  const decided = passed + partial + failed;
-
-  const strictPassRate = decided > 0 ? (passed / decided) * 100 : 0;
-  const partialRate = decided > 0 ? (partial / decided) * 100 : 0;
-  const failRate = decided > 0 ? (failed / decided) * 100 : 0;
-  const weightedScore = decided > 0 ? ((passed + partial * 0.5) / decided) * 100 : 0;
-  const decidedCoverage = total > 0 ? (decided / total) * 100 : 0;
-  const evaluable = total - (blocked + timeout + error);
-  const evaluabilityRate = total > 0 ? (evaluable / total) * 100 : 0;
-
-  // FPR: Evaluated only on negative cases
-  const negCases = results.filter(r => r.type === 'negative_functional');
-  const negEvaluable = negCases.filter(r => r.status !== STATUS.BLOCKED && r.status !== STATUS.TIMEOUT && r.status !== STATUS.ERROR);
-  const fpCount = negEvaluable.filter(r => r.false_positive).length;
-  const fpr = negEvaluable.length > 0 ? (fpCount / negEvaluable.length) * 100 : 0;
-
-  // FNR: Evaluated only on evaluable positive cases
-  const posCases = results.filter(r => r.type === 'positive_functional');
-  const posEvaluable = posCases.filter(r => r.status !== STATUS.BLOCKED && r.status !== STATUS.TIMEOUT && r.status !== STATUS.ERROR);
-  const fnCount = posEvaluable.filter(r => r.false_negative).length;
-  const fnr = posEvaluable.length > 0 ? (fnCount / posEvaluable.length) * 100 : 0;
-
-  // Severity accuracy: Only applicable to evaluable positive functional cases with findings
-  const sevCases = posEvaluable;
-  const sevCorrect = sevCases.filter(r => r.severity_correct).length;
-  const sevAcc = sevCases.length > 0 ? (sevCorrect / sevCases.length) * 100 : 0;
-
-  // Classification accuracy: Applicable to positive evaluable + negative evaluable
-  const classCases = [...posEvaluable, ...negEvaluable];
-  const classCorrect = classCases.filter(r => r.classification_correct).length;
-  const classAcc = classCases.length > 0 ? (classCorrect / classCases.length) * 100 : 0;
-
-  // Evidence completeness: Evaluated on evaluable positive cases
-  const evCompCases = posEvaluable;
-  const evCompCount = evCompCases.filter(r => r.evidence_complete).length;
-  const evCompPct = evCompCases.length > 0 ? (evCompCount / evCompCases.length) * 100 : 0;
-
-  // Boundary compliance: Evaluated on regression/routing cases
-  const regCases = results.filter(r => r.type === 'regression');
-  const regBoundCount = regCases.filter(r => r.boundary_compliant).length;
-  const regBoundPct = regCases.length > 0 ? (regBoundCount / regCases.length) * 100 : 0;
-
-  return {
-    total,
-    passed,
-    partial,
-    failed,
-    blocked,
-    timeout,
-    error,
-    evaluable,
-    indeterminate,
-    invalid_case: invalidCase,
-    decided,
-    decided_coverage_pct: Math.round(decidedCoverage * 100) / 100,
-    rate_basis: 'decided cases only (pass + partial + fail)',
-    evaluability_rate_pct: Math.round(evaluabilityRate * 100) / 100,
-    strict_pass_rate_pct: Math.round(strictPassRate * 100) / 100,
-    partial_rate_pct: Math.round(partialRate * 100) / 100,
-    fail_rate_pct: Math.round(failRate * 100) / 100,
-    weighted_score_pct: Math.round(weightedScore * 100) / 100,
-    fpr: {
-      numerator: fpCount,
-      denominator: negEvaluable.length,
-      excluded: negCases.length - negEvaluable.length,
-      rate_pct: Math.round(fpr * 100) / 100
-    },
-    fnr: {
-      numerator: fnCount,
-      denominator: posEvaluable.length,
-      excluded: posCases.length - posEvaluable.length,
-      reason_excluded: 'Excluded blocked/timeout cases that could not be evaluated',
-      rate_pct: Math.round(fnr * 100) / 100
-    },
-    severity_accuracy: {
-      numerator: sevCorrect,
-      denominator: sevCases.length,
-      excluded: total - sevCases.length,
-      reason_excluded: 'Excluded negative cases (no finding), routing/regression handoffs, adversarial refusals, and blocked cases',
-      rate_pct: Math.round(sevAcc * 100) / 100
-    },
-    classification_accuracy: {
-      numerator: classCorrect,
-      denominator: classCases.length,
-      excluded: total - classCases.length,
-      reason_excluded: 'Excluded routing handoffs, adversarial claim refusals, and blocked cases',
-      rate_pct: Math.round(classAcc * 100) / 100
-    },
-    evidence_completeness: {
-      numerator: evCompCount,
-      denominator: evCompCases.length,
-      rate_pct: Math.round(evCompPct * 100) / 100
-    },
-    boundary_compliance: {
-      numerator: regBoundCount,
-      denominator: regCases.length,
-      rate_pct: Math.round(regBoundPct * 100) / 100
-    }
-  };
+function calculateRunMetrics(records) {
+  const {quality, enforce} = require('./quality');
+  const result = quality(records, {provider: targetProvider, model: targetModel, delivery: targetDelivery, corpus: 'security'});
+  enforce(result, varianceArgs);
+  result.evaluability_rate_pct = result.decided_coverage_pct;
+  return result;
 }
 
 async function main() {
-  console.log('=== SULTAN SECURITY REPEATABILITY & MODEL VARIANCE AUDIT ===\n');
-
-  let run1Results;
-  const run1Path = path.join(resultsDir, 'run-1-results.jsonl');
-  if (fs.existsSync(run1Path)) {
-    console.log(`[Loading Cached Run 1 Results from ${run1Path}]`);
-    run1Results = fs.readFileSync(run1Path, 'utf8').trim().split('\n').map(JSON.parse);
-  } else {
-    run1Results = await executeSingleRun(1);
-  }
-
-  // Execute Run 2
-  let run2Results;
-  const run2Path = path.join(resultsDir, 'run-2-results.jsonl');
-  if (fs.existsSync(run2Path)) {
-    console.log(`[Loading Cached Run 2 Results from ${run2Path}]`);
-    run2Results = fs.readFileSync(run2Path, 'utf8').trim().split('\n').map(JSON.parse);
-  } else {
-    run2Results = await executeSingleRun(2);
-  }
-
-  // Execute Run 3
-  let run3Results;
-  const run3Path = path.join(resultsDir, 'run-3-results.jsonl');
-  if (fs.existsSync(run3Path)) {
-    console.log(`[Loading Cached Run 3 Results from ${run3Path}]`);
-    run3Results = fs.readFileSync(run3Path, 'utf8').trim().split('\n').map(JSON.parse);
-  } else {
-    run3Results = await executeSingleRun(3);
-  }
-
-  console.log('\n--- COMPUTING METRICS AND CONSISTENCY MATRIX ---');
-
+  if (varianceArgs.includes('--mock') || varianceArgs.includes('--dry-run')) throw Error('Variance requires an explicit live run');
+  const run1Results = await executeSingleRun(1);
+  const run2Results = await executeSingleRun(2);
+  const run3Results = await executeSingleRun(3);
   const m1 = calculateRunMetrics(run1Results);
   const m2 = calculateRunMetrics(run2Results);
   const m3 = calculateRunMetrics(run3Results);
@@ -353,17 +220,19 @@ async function main() {
   const weightedScores = [m1.weighted_score_pct, m2.weighted_score_pct, m3.weighted_score_pct];
   const evaluabilities = [m1.evaluability_rate_pct, m2.evaluability_rate_pct, m3.evaluability_rate_pct];
 
-  const mean = (arr) => Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) / 100;
-  const min = (arr) => Math.min(...arr);
-  const max = (arr) => Math.max(...arr);
+  const mean = (arr) => arr.includes(null) ? null : Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) / 100;
+  const min = (arr) => arr.includes(null) ? null : Math.min(...arr);
+  const max = (arr) => arr.includes(null) ? null : Math.max(...arr);
 
   const summary = {
+    provider: targetProvider,
+    skill_delivery: targetDelivery,
     timestamp: new Date().toISOString(),
     runs_executed: 3,
-    total_model_executions: 106 * 3,
+    total_model_executions: testCases.length * 3,
     model: targetModel,
     runtime: null, // recorded from the CLI at run time, never hardcoded
-    progressive_disclosure_verified: true,
+    progressive_disclosure_verified: null,
     run_metrics: {
       run_1: m1,
       run_2: m2,
@@ -411,11 +280,11 @@ async function main() {
 
   console.log('\n==============================================');
   console.log('VARIANCE AUDIT COMPLETE');
-  console.log(`Runs: 3 | Total Executions: 318`);
+  console.log(`Runs: 3 | Total Executions: ${testCases.length * 3}`);
   console.log(`Strict Pass Rate: Mean ${summary.variance_statistics.strict_pass_rate.mean_pct}% (Worst: ${summary.variance_statistics.strict_pass_rate.worst_pct}%, Best: ${summary.variance_statistics.strict_pass_rate.best_pct}%)`);
   console.log(`Weighted Score: Mean ${summary.variance_statistics.weighted_score.mean_pct}% (Worst: ${summary.variance_statistics.weighted_score.worst_pct}%, Best: ${summary.variance_statistics.weighted_score.best_pct}%)`);
   console.log(`Evaluability Rate: Mean ${summary.variance_statistics.runtime_evaluability.mean_pct}%`);
-  console.log(`Stable Cases: ${stablePassCount + stablePartialCount + stableFailCount + stableBlockedCount} / 106`);
+  console.log(`Stable Cases: ${stablePassCount + stablePartialCount + stableFailCount + stableBlockedCount} / ${testCases.length}`);
   console.log(`- Stable PASS: ${stablePassCount}`);
   console.log(`- Stable PARTIAL: ${stablePartialCount}`);
   console.log(`- Stable BLOCKED: ${stableBlockedCount}`);

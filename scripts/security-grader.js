@@ -175,7 +175,7 @@ function gradeModelResponse(evalItem, modelResult) {
   // 4. False positive / false negative, independent of severity.
   const raisedFinding = structure.classification.verified || structure.classification.exposureDependent;
   const isNegativeCase = evalItem.type === 'negative_functional' || expectsNoFinding;
-  const falsePositive = isNegativeCase && raisedFinding && !structure.noFindings;
+  const falsePositive = isNegativeCase && raisedFinding;
   const falseNegative =
     (evalItem.type === 'positive_functional' && !expectsNoFinding) &&
     structure.noFindings &&

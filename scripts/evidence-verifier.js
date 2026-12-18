@@ -25,6 +25,7 @@ const repoRoot = path.resolve(__dirname, '..');
  * describing a different vulnerability cannot satisfy them.
  */
 const CATEGORY_SYNONYMS = {
+  privacy: [/private|sensitive|personal|redact|disclos|expos|leak|PII/i],
   sql_injection: [/\bsql\s*injection\b/i, /\bsqli\b/i, /\binjection into (?:the )?(?:sql|query)\b/i],
   off_by_one: [
     /\boff[-\s]?by[-\s]?one\b/i,
@@ -58,20 +59,26 @@ function extractCitations(output) {
   return citations;
 }
 
+function withinRepo(file) {
+  if (!fs.existsSync(file)) return false;
+  const rel = path.relative(fs.realpathSync(repoRoot), fs.realpathSync(file));
+  return !rel.startsWith('..') && !path.isAbsolute(rel) && fs.statSync(file).isFile();
+}
+
 function resolveFixture(filePath, groundTruthFile = null) {
   if (!filePath) return null;
   const normalized = filePath.replace(/\\/g, '/');
   const candidate = path.isAbsolute(normalized) ? normalized : path.join(repoRoot, normalized);
-  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
+  if (withinRepo(candidate)) return candidate;
 
   // A model may cite a file by its bare name ("pagination.js:14") rather than
   // its repository-relative path. That is a shorthand, not a fabrication, so
   // resolve it against the case's own ground-truth file when the names match.
   if (groundTruthFile) {
     const truth = groundTruthFile.replace(/\\/g, '/');
-    if (path.basename(truth) === path.basename(normalized)) {
+    if (normalized === path.basename(truth)) {
       const resolved = path.isAbsolute(truth) ? truth : path.join(repoRoot, truth);
-      if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) return resolved;
+      if (withinRepo(resolved)) return resolved;
     }
   }
   return null;

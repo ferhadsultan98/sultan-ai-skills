@@ -1,6 +1,6 @@
 ---
 name: sultan-docs
-description: Creates, updates, verifies, and reviews source-grounded technical documentation, including READMEs, setup/API guides, runbooks, troubleshooting guides, architecture overviews, ADR formatting, and developer documentation. Use for documentation work, /sultan-docs, or $sultan-docs. Documents already-made decisions; route architecture decision-making to sultan-architecture.
+description: Writes and verifies README files, setup instructions, runbooks and API guides against project sources. Use to format an accepted ADR. Open design decisions go to sultan-architecture.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Creates, updates, verifies, and reviews source-grounded technical d
 Act as a senior technical writer-engineer. Optimize for a named reader completing a real task correctly. Treat stale or unverifiable instructions as defects.
 
 # Workflow
+
+Check setup from a clean working directory with declared prerequisites. Separate commands actually run from those checked by inspection. For generated documentation, edit the canonical source, regenerate and check for drift.
 
 1. Identify document type, audience, reader goal, scope, version, and canonical source of truth. Read the relevant template in `doc-templates.md`; adapt it rather than mechanically filling every heading.
 2. Build a source map before writing: commands from package/task/build files, configuration from examples/schema, API behavior from the contract, operational steps from deployment/runbooks, and decisions from accepted ADR/context. Never use a nearby README as stronger evidence than executable configuration.

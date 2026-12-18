@@ -1,6 +1,6 @@
 # Interactive Consultation & Dynamic Recommendation Protocol
 
-Before writing a single line of visual code for an open or greenfield request, conduct a high-impact, professional consultation. Never silently assume the platform, aesthetic system, or technical weight. Ask the essential questions while **always providing an expert, opinionated recommendation tailored dynamically to the user's specific project**.
+Use one short consultation only if a material choice remains open and the user has not delegated it. Offer a recommendation and a choose-for-me option. Treat the lists below as examples.
 
 ---
 
@@ -82,7 +82,7 @@ Tövsiyələrimlə razısınızsa, dərhal **struktur (IA) və komponent arxitek
 
 ## 4. When to Bypass Consultation
 
-Do NOT ask questions if:
+When the user delegates choices, select a coherent direction and proceed. Also skip consultation when:
 1. The user explicitly defined the stack and aesthetic in their prompt (e.g., *"Build an Awwwards-style dark mode portfolio with Three.js"*).
 2. The project already has an established codebase and design system (Tailwind config, existing components) — inherit and respect the existing system.
 3. The request is a minor component fix or isolated sub-screen.

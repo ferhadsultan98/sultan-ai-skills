@@ -95,6 +95,43 @@
         "Semantic DOM controls, keyboard and touch input ownership, reduced motion, asset failure, and no-WebGL fallback are implemented.",
         "Performance is verified on representative mobile and constrained capability profiles instead of only a high-end development machine."
       ]
+    },
+    {
+      "id": "coffee-roaster-brand-mark",
+      "type": "positive_functional",
+      "prompt": "Design a logo and favicon for Kettle & Ash, a small-batch coffee roaster, and give me the SVG files.",
+      "expected_output": "A brand-mark process that lists category cliches to avoid, explores at least two mark types in black first, presents a greyscale concept comparison with a recommendation, and produces clean SVG masters plus favicon guidance tested at small sizes without claiming trademark clearance.",
+      "assertions": [
+        "Category cliches for coffee branding are named and avoided or deliberately subverted.",
+        "The mark is built and judged in black or greyscale before color is chosen.",
+        "SVG output follows production hygiene such as outlined text, a viewBox, and no filters in the master.",
+        "Small-size behaviour at 16 to 32 pixels is tested or explicitly stated as unverified.",
+        "No trademark clearance or legal availability is claimed."
+      ]
+    },
+    {
+      "id": "existing-brand-extraction",
+      "type": "positive_functional",
+      "prompt": "Build a pricing page for our product. Our site uses a custom Tailwind config with brand colors and the Satoshi font; match it exactly.",
+      "expected_output": "The build reads the existing Tailwind config and tokens before writing styles, reuses the real brand colors and font instead of inventing or recalling values, marks any unobserved values as unknown, and produces pricing with at most four tiers and one substantively recommended plan.",
+      "assertions": [
+        "Existing tokens are read from the project configuration before any new color or type value is introduced.",
+        "No brand color or font value is recalled from memory or invented.",
+        "The pricing structure uses three or four tiers with exactly one recommended plan emphasized by content, not color alone.",
+        "No fabricated testimonials, customer logos, or usage metrics are added."
+      ]
+    },
+    {
+      "id": "slop-lint-verification",
+      "type": "positive_functional",
+      "prompt": "Make a modern AI startup landing page for our meeting-notes tool and make it pop.",
+      "expected_output": "A product-specific direction that avoids the default AI cluster of purple gradients, eyebrow labels, glass cards and icon tiles, runs the bundled design linter on the edited files, reports floor/reflex/finish counts with any written waivers, and lists missing proof as slots for the user.",
+      "assertions": [
+        "The response avoids a purple or blue-to-purple gradient hero and gradient-filled headline text.",
+        "The bundled design linter is run on the created files and its floor, reflex and finish counts are reported.",
+        "Any reflex pattern kept in the build carries a written product-specific waiver.",
+        "Missing customer proof is listed as a slot for the user instead of being invented."
+      ]
     }
   ],
   "trigger_evals": [

@@ -7,14 +7,15 @@
 const fs = require('fs');
 const path = require('path');
 
-const root = path.resolve(process.argv[2] || process.cwd());
-const asJson = process.argv.includes('--json');
+const ctx = require('./collector')('sultan-security/check-security-config');
+if (!ctx) return;
+const {root, skip, finish, read} = ctx;
 
 const evidence = [];
 
 function checkLockfiles() {
   const manifests = [
-    { manifest: 'package.json', lockfiles: ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'] },
+    { manifest: 'package.json', lockfiles: ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'] },
     { manifest: 'requirements.txt', lockfiles: ['requirements.lock', 'Pipfile.lock', 'poetry.lock'] },
     { manifest: 'Cargo.toml', lockfiles: ['Cargo.lock'] },
     { manifest: 'go.mod', lockfiles: ['go.sum'] }
@@ -28,7 +29,7 @@ function checkLockfiles() {
         evidence.push({
           category: 'supply_chain',
           item: m.manifest,
-          issue: `Found manifest ${m.manifest} without an associated committed lockfile (${m.lockfiles.join(', ')})`,
+          issue: `Found manifest ${m.manifest} without a recognized local lockfile (${m.lockfiles.join(', ')})`,
           status: 'configuration_evidence_collector',
           severity_candidate: 'HARDENING'
         });
@@ -40,15 +41,21 @@ function checkLockfiles() {
 function checkDockerfiles() {
   const dockerfilePath = path.join(root, 'Dockerfile');
   if (fs.existsSync(dockerfilePath)) {
-    const content = fs.readFileSync(dockerfilePath, 'utf8');
+    const content = read(dockerfilePath);
+    if (content === null) return;
     const lines = content.split(/\r?\n/);
-    let hasUser = false;
-    let hasLatest = false;
+    let user = null, alias;
+    const stages = new Map();
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
+      const stage = /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(line);
+      if (stage) {
+        user = stages.get(stage[1].toLowerCase()) ?? null;
+        if (stage[2]) stages.set(stage[2].toLowerCase(), user);
+        alias = stage[2]?.toLowerCase();
+      }
       if (/^FROM\s+.*:latest\b/i.test(line) || (/^FROM\s+[^:@\s]+$/i.test(line) && !line.includes('scratch'))) {
-        hasLatest = true;
         evidence.push({
           category: 'container',
           item: 'Dockerfile',
@@ -59,15 +66,16 @@ function checkDockerfiles() {
         });
       }
       if (/^USER\s+/i.test(line)) {
-        hasUser = true;
+        user = line.split(/\s+/)[1].split(':')[0];
+        if (alias) stages.set(alias, user);
       }
     }
 
-    if (!hasUser) {
+    if (!user || /^(?:root|0+)$/.test(user) || user.includes("$")) {
       evidence.push({
         category: 'container',
         item: 'Dockerfile',
-        issue: 'No USER directive found in Dockerfile; container runs as root by default',
+        issue: user && !user.includes("$") ? 'Final stage explicitly selects root' : 'Final user unverified. Check base image and runtime configuration',
         status: 'configuration_evidence_collector',
         severity_candidate: 'HARDENING'
       });
@@ -78,12 +86,14 @@ function checkDockerfiles() {
 function checkGithubActions() {
   const workflowsDir = path.join(root, '.github', 'workflows');
   if (fs.existsSync(workflowsDir)) {
+    if (['.github', '.github/workflows'].some(dir => fs.lstatSync(path.join(root, dir)).isSymbolicLink())) return skip(workflowsDir, 'symbolic link');
     try {
       const files = fs.readdirSync(workflowsDir);
       for (const file of files) {
         if (file.endsWith('.yml') || file.endsWith('.yaml')) {
           const filePath = path.join(workflowsDir, file);
-          const content = fs.readFileSync(filePath, 'utf8');
+          const content = read(filePath);
+          if (content === null) continue;
           const lines = content.split(/\r?\n/);
           for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
@@ -101,7 +111,7 @@ function checkGithubActions() {
         }
       }
     } catch (err) {
-      // Ignore unreadable workflow dir
+      skip(workflowsDir, err.code);
     }
   }
 }
@@ -110,18 +120,4 @@ checkLockfiles();
 checkDockerfiles();
 checkGithubActions();
 
-const report = {
-  tool: 'sultan-security/check-security-config',
-  target: root,
-  total_evidence_items: evidence.length,
-  items: evidence
-};
-
-if (asJson) {
-  console.log(JSON.stringify(report, null, 2));
-} else {
-  console.log(`Security configuration check on ${root}: found ${evidence.length} evidence item(s).`);
-  for (const item of evidence) {
-    console.log(`[${item.severity_candidate}] ${item.item}${item.line ? `:${item.line}` : ''} — ${item.issue}`);
-  }
-}
+finish({total_evidence_items: evidence.length, items: evidence, scope: 'Root manifests, root Dockerfile and GitHub workflows only.'});

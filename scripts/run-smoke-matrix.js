@@ -100,8 +100,9 @@ async function main() {
           timeoutMs
         });
       } catch (err) {
-        console.log(`EXEC ERROR (${err.message})`);
-        continue;
+        console.error('EXEC ERROR', err.message);
+        execution = {provider:condition.provider, skill_delivery:condition.delivery, requested_model:condition.model,
+          status:'spawn_error', exit_code:1, stdout:'', stderr:err.message, duration_ms:0, timeout:false};
       }
 
       const grader = graderFor(testCase.skill);

@@ -75,7 +75,7 @@ try {
   }
   const missing = skillNames.filter((skill) => !covered.has(skill));
   if (missing.length > 0) throw new Error(`routing corpus misses primary coverage for: ${missing.join(', ')}`);
-  pass('routing coexistence corpus', `${routing.cases.length} defined cases passed with primary coverage for all ${skillNames.length} skills`);
+  pass('routing coexistence corpus', `${routing.cases.length} case definitions validated with primary coverage for all ${skillNames.length} skills`);
 } catch (error) {
   fail('routing coexistence corpus', error.message);
 }

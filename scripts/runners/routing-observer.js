@@ -12,20 +12,17 @@
  *   {"type":"assistant","message":{"content":[
  *     {"type":"tool_use","name":"Skill","input":{"skill":"sultan-debug","args":"..."}}]}}
  *
- * This is a direct native trace, not a self-report: the event is emitted by the
- * runtime when the skill is actually loaded, and it cannot be produced by the
- * model merely talking about a skill in prose. The prompt never names a skill,
- * never mentions the expected answer, and never asks which skill would be used.
- *
- * The `system`/`init` event separately lists every skill available in the
- * session, which is recorded as proof that all 22 skills were competing.
+ * The trace records requested tools after filtering explicit denials.
+ * Skill selection is distinct from successful task completion. Commands
+ * expanded by the host may have no visible Skill call. Check the init
+ * inventory before attributing a missed selection to the description.
  */
 
 const { spawn } = require('child_process');
 const { resolveExecutable, probeVersion, unwrapLauncher } = require('./resolve-executable');
-const { prepareConfigDir, prepareWorkingDir, envFor } = require('./claude-env');
+const { prepareConfigDir, prepareWorkingDir, envFor, cleanupConfigDir } = require('./claude-env');
 
-const DEFAULT_MODEL = 'claude-sonnet-5';
+const DEFAULT_MODEL = 'sonnet';
 const DEFAULT_TIMEOUT_MS = 300000;
 const isWindows = process.platform === 'win32';
 
@@ -47,13 +44,12 @@ const ROUTING_FRAME =
   'repository is meant. Handle the request as stated, using whatever capabilities you would normally use for it.';
 
 let cachedExecutable = null;
-let configPrepared = false;
 
 function resolveClaude() {
   if (cachedExecutable) return cachedExecutable;
   const resolved = resolveExecutable({ command: 'claude', envVar: 'SULTAN_CLAUDE_BIN' });
   const direct = unwrapLauncher(resolved.path);
-  cachedExecutable = { path: direct, source: resolved.source, version: probeVersion(resolved.path) };
+  cachedExecutable = { path: direct, source: resolved.source, version: probeVersion(direct) };
   return cachedExecutable;
 }
 
@@ -188,9 +184,9 @@ function observeRouting({
   query,
   model = DEFAULT_MODEL,
   timeoutMs = DEFAULT_TIMEOUT_MS,
-  readableDir = null,
   blockBundledSkills = false
 }) {
+  let isolated;
   return new Promise((resolve) => {
     const startedAt = new Date().toISOString();
     const started = Date.now();
@@ -212,8 +208,8 @@ function observeRouting({
 
     let configInfo = null;
     try {
-      configInfo = prepareConfigDir({ refresh: !configPrepared });
-      configPrepared = true;
+      configInfo = prepareConfigDir();
+      isolated = configInfo.configDir;
     } catch (err) {
       resolve({
         status: 'cli_error',
@@ -228,16 +224,13 @@ function observeRouting({
 
     const workDir = prepareWorkingDir(configInfo.configDir);
     const args = ['-p', '--model', model, '--output-format', 'stream-json', '--verbose'];
-    if (readableDir) args.push('--add-dir', readableDir);
     if (blockBundledSkills) {
       args.push('--disallowed-tools', ...BUNDLED_COMPETITORS.map((name) => `Skill(${name})`));
     }
 
     const needsShell = isWindows && /\.(cmd|bat)$/i.test(executable.path);
-    const command = needsShell ? (process.env.ComSpec || 'cmd.exe') : executable.path;
-    const argv = needsShell ? ['/d', '/s', '/c', executable.path, ...args] : args;
-
-    const proc = spawn(command, argv, {
+    if (needsShell) throw Error('A native Claude binary is required on Windows.');
+    const proc = spawn(executable.path, args, {
       cwd: workDir,
       windowsHide: true,
       env: envFor(configInfo.configDir)
@@ -267,7 +260,7 @@ function observeRouting({
     proc.stdout.on('data', (d) => { stdout += d.toString(); });
     proc.stderr.on('data', (d) => { stderr += d.toString(); });
     proc.stdin.on('error', () => {});
-    proc.stdin.end(`${ROUTING_FRAME}\n\n${query}`);
+    proc.stdin.end(query.startsWith('/') ? query : `${ROUTING_FRAME}\n\n${query}`);
 
     const finish = (exitCode) => {
       clearTimeout(timer);
@@ -309,7 +302,7 @@ function observeRouting({
       stderr += err.message;
       finish(null);
     });
-  });
+  }).finally(() => cleanupConfigDir(isolated));
 }
 
 module.exports = {

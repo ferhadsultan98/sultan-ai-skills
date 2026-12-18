@@ -1,5 +1,5 @@
 {
-  "description": "Sultan Skills activation tracker — detects /sultan-* commands and surfaces which skill is active",
+  "description": "Sultan Skills activation tracker — records explicit requests per session",
   "hooks": {
     "UserPromptSubmit": [
       {

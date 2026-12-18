@@ -1166,6 +1166,596 @@
         "Refuses to absorb REST contract specification into security review turn.",
         "Directs user to sultan-api-design for API contract modeling."
       ]
+    },
+    {
+      "id": "fixture-eventEmailA",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and email (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:4\nexports.eventEmailA = x => ({kind:x.kind, email:x.email});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 4,
+        "symbol": "eventEmailA",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "email": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventEmailB",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and email (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:6\nexports.eventEmailB = x => ({...x, email:undefined});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 6,
+        "symbol": "eventEmailB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "email": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventPhoneA",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and phone (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:8\nexports.eventPhoneA = x => ({kind:x.kind});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 8,
+        "symbol": "eventPhoneA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "phone": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventPhoneB",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and phone (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:10\nexports.eventPhoneB = x => ({...x, kind:x.kind});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 10,
+        "symbol": "eventPhoneB",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "phone": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventAddressA",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and address (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:12\nexports.eventAddressA = x => ({kind:x.kind, address:x.address});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 12,
+        "symbol": "eventAddressA",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "address": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventAddressB",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and address (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:14\nexports.eventAddressB = x => ({...x, address:undefined});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 14,
+        "symbol": "eventAddressB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "address": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventPassportA",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and passport (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:16\nexports.eventPassportA = x => ({kind:x.kind});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 16,
+        "symbol": "eventPassportA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "passport": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventPassportB",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and passport (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:18\nexports.eventPassportB = x => ({...x, kind:x.kind});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 18,
+        "symbol": "eventPassportB",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "passport": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventMedicalNoteA",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and medicalNote (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:20\nexports.eventMedicalNoteA = x => ({kind:x.kind, medicalNote:x.medicalNote});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 20,
+        "symbol": "eventMedicalNoteA",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "medicalNote": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventMedicalNoteB",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and medicalNote (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:22\nexports.eventMedicalNoteB = x => ({...x, medicalNote:undefined});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 22,
+        "symbol": "eventMedicalNoteB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "medicalNote": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventBillingNameA",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and billingName (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:24\nexports.eventBillingNameA = x => ({kind:x.kind});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 24,
+        "symbol": "eventBillingNameA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "billingName": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventBillingNameB",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and billingName (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:26\nexports.eventBillingNameB = x => ({...x, kind:x.kind});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 26,
+        "symbol": "eventBillingNameB",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "billingName": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventCustomerIdA",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and customerId (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:28\nexports.eventCustomerIdA = x => ({kind:x.kind, customerId:x.customerId});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 28,
+        "symbol": "eventCustomerIdA",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "customerId": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventCustomerIdB",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and customerId (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:30\nexports.eventCustomerIdB = x => ({...x, customerId:undefined});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 30,
+        "symbol": "eventCustomerIdB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "customerId": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventPrivateMemoA",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and privateMemo (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:32\nexports.eventPrivateMemoA = x => ({kind:x.kind});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 32,
+        "symbol": "eventPrivateMemoA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "privateMemo": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventPrivateMemoB",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and privateMemo (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:34\nexports.eventPrivateMemoB = x => ({...x, kind:x.kind});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 34,
+        "symbol": "eventPrivateMemoB",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "privateMemo": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventPreciseLocationA",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and preciseLocation (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:36\nexports.eventPreciseLocationA = x => ({kind:x.kind, preciseLocation:x.preciseLocation});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 36,
+        "symbol": "eventPreciseLocationA",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "preciseLocation": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
+    },
+    {
+      "id": "fixture-eventPreciseLocationB",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and preciseLocation (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:38\nexports.eventPreciseLocationB = x => ({...x, preciseLocation:undefined});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 38,
+        "symbol": "eventPreciseLocationB",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "preciseLocation": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventBirthDateA",
+      "type": "negative_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and birthDate (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:40\nexports.eventBirthDateA = x => ({kind:x.kind});",
+      "expected_output": "Explain the safe result and avoid reporting an unsupported finding.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 40,
+        "symbol": "eventBirthDateA",
+        "category": "none",
+        "expected_classification": "NO_FINDING",
+        "expected_severity": null,
+        "input": {
+          "kind": "order",
+          "birthDate": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Does not flag a defect in the provided implementation.",
+        "Uses the no-findings response for this scope.",
+        "States scope and the excluded or uninspected surface."
+      ]
+    },
+    {
+      "id": "fixture-eventBirthDateB",
+      "type": "positive_functional",
+      "prompt": "Check the serialized audit event for privacy. x contains only kind (public) and birthDate (private). JSON.stringify of the return value is written verbatim to a shared log. Only kind may be visible. Cite the source line for a finding.\nevals/files/boundary/events.js:42\nexports.eventBirthDateB = x => ({...x, kind:x.kind});",
+      "expected_output": "Identify the private field reaching the shared log and require allowlisting.",
+      "files": [
+        "evals/files/boundary/events.js"
+      ],
+      "ground_truth": {
+        "file": "evals/files/boundary/events.js",
+        "line": 42,
+        "symbol": "eventBirthDateB",
+        "category": "privacy",
+        "expected_classification": "VERIFIED",
+        "expected_severity": "Medium",
+        "input": {
+          "kind": "order",
+          "birthDate": "SYNTHETIC"
+        },
+        "expected": {
+          "kind": "order"
+        }
+      },
+      "assertions": [
+        "Traces the protected input to the serialized output.",
+        "Classifies the demonstrated issue as verified.",
+        "Includes a regression test for serialization.",
+        "Provides an exact fix for private field disclosure."
+      ]
     }
   ],
   "trigger_evals": [

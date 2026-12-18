@@ -102,22 +102,11 @@ When an active skill encounters a requirement outside its owned scope, it must e
 
 ## 6. Explicit Activation vs. Semantic Routing
 
-The ecosystem supports two activation pathways with verified runtime semantics:
+Hosts control skill selection. Natural-language requests may be matched against the available skill catalog. Discovery varies by client, model and context budget.
 
-### A. Semantic Routing (Natural Language)
-- Powered by the `description` field in each `SKILL.md` frontmatter.
-- The host LLM platform compares the user's prompt against all skill descriptions and activates the best match.
-- Must be protected against collisions using narrow, precise capability descriptions.
+The Claude Code installers accept an optional `--hooks` switch. The UserPromptSubmit hook looks up the requested slash command in the installed skills directory. It stores only the skill name in a session-keyed flag for up to one hour of badge visibility. A later ordinary prompt clears the flag for that session. Existing custom status lines are preserved. The hook does not load skill instructions. Native tool events and output checks are distinct from command tracking.
 
-### B. Explicit Slash Command (`/sultan-*`)
-- Verified runtime behavior:
-  1. Handled by the `UserPromptSubmit` hook in `hooks/sultan-activation-tracker.js`.
-  2. When `/sultan-<skill>` is detected, it writes the skill name to `~/.claude/.sultan-active` (for statusline display).
-  3. It returns an `additionalContext` message: `Sultan Skills: <skill> activated for this turn.`.
-  4. **Runtime Reality**: The hook is an **activation tracking and prompt notification mechanism**. It does **not** directly inject the complete markdown body of `SKILL.md` into the model prompt. Loading the actual skill instructions relies on the host platform's native agent skills engine.
-  5. Therefore, documentation must never claim that explicit activation "guarantees hard-coded instruction injection". It guarantees deterministic tracking and strong prompt-level routing context.
-
----
+Help and Stats are on-demand utilities. Codex exposes them for explicit invocation via agents/openai.yaml. Claude supports direct commands and explicit natural-language requests for the utility's own task. Never parse usage or list a catalog merely because another task mentions cost, sessions or skills.
 
 ## 7. Frontend Trio Disambiguation Standard
 

@@ -1,15 +1,10 @@
 # Sultan Skills
 
-**why guess senior-level when you can verify senior-level**
+22 engineering skills for evidence-based development. Each discipline describes its scope, checks and output. The host controls selection and execution. Correctness depends on the available code, tools and runtime.
 
-Make Claude Code work like a staff engineer on every task — not just when you remind it to.
-Same requests, real-code-verified output. Brain already big. Now it proves it.
+19 engineering disciplines · 1 coordination skill with 4 Claude agents · 2 utilities · [MIT](LICENSE)
 
-`19 discipline skills` · `1 subagent crew (4 agents)` · `2 utilities` · `22 skills total` · `MIT`
-
-[See it](#before--after) · [Install](#install) · [The 22 skills](#the-22-skills) · [Sultan Crew](#sultan-crew--subagent-delegation) · [Quality gates](#quality-gates) · [Verification log](#real-world-verification-log)
-
-Sultan Skills is a set of senior/staff-level Agent Skills — one per engineering discipline (code review, debugging, testing, UI/UX, security, migrations, and more). The core `sultan-*` folders follow the portable Agent Skills structure; the bundled installers and four Crew agent definitions currently target Claude Code, while `agents/openai.yaml` carries Codex/OpenAI UI metadata. Each discipline enforces the same core behavior: trace before claiming, measure before optimizing, and verify before shipping.
+[Install](#install) · [Catalog](#the-22-skills) · [Crew](#sultan-crew--subagent-delegation) · [Checks](#quality-gates)
 
 ## Before / After
 
@@ -19,29 +14,25 @@ Sultan Skills is a set of senior/staff-level Agent Skills — one per engineerin
 | "The contrast here seems a bit low, you might want to darken the text a little for better accessibility." | `[AppButton.jsx:31] dark theme: #FFFFFF on #ECCD6E = 1.55:1, fails WCAG AA 4.5:1. Fix: theme.onPrimary token, verified 13.52:1.` |
 | "I've reviewed the migration and it looks safe to me overall, though you might want to double check the lock behavior." | `Classification: additive. PostgreSQL 16 confirmed — constant-default AddField is metadata-only and avoids a table rewrite; it still needs brief ACCESS EXCLUSIVE lock acquisition.` |
 
-Same question, real trace instead of a hedge. Every claim above was checked against actual code before being written — see [verification log](#real-world-verification-log).
+The examples above illustrate the intended evidence standard. The historical verification log is separate from the release checks.
 
 ## Install
 
-🍎 **Mac / Linux:**
-```
-bash install.sh
-```
+Use a reviewed checkout or extracted release with Node.js 20 or later. Run from its root. Both entrypoints use that local copy, with no network clone. They install under CLAUDE_CONFIG_DIR or the user's .claude directory. The installer does not install into Codex.
 
-🪟 **Windows (PowerShell):**
-```
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
+On Windows run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`. On macOS or Linux run `bash install.sh`. Both call `node scripts/install.js` and accept the same options.
 
-Both scripts clone this repository, copy every `sultan-*` folder into `~/.claude/skills/` (`%USERPROFILE%\.claude\skills\` on Windows), and install the four Sultan Crew definitions into `~/.claude/agents/`. Installation requires Git and network access, but no npm or pip package installation. Restart Claude Code afterward.
-
-Turn it on: just describe the task ("review this PR", "debug this error") — each skill's description is written to trigger on natural phrasing. Or call it directly: `/sultan-code-review`, `/sultan-debug`, etc.
+- The default installs 22 runtime skills and four Crew agents. No settings are changed on first install. Existing managed hook files continue to receive updates.
+- Add `--hooks` to register the optional command tracker and status line. This edits settings.json. The file must be valid JSON. An unrelated status line is preserved. The session-specific badge indicates a requested slash command, without implying successful skill execution.
+- Local edits or unmanaged installations that differ from the package stop the update. Inspect them before using `--backup-local`. This replaces conflicting entries and retains their previous versions under the printed private backup directory. Keep that backup private. Merge needed local changes manually.
+- The installer stages files, tracks hashes in .sultan-manifest.json, and reverses completed swaps on caught errors. Concurrent installers are locked out. For a hard interruption, stop concurrent updates and inspect .sultan-stage-*/old and the lock before recovery. Preserve the affected config and restore the saved entries before retrying.
+- Restart Claude Code and invoke a skill such as `/sultan-code-review`. Verify the listing and run a representative task. The installer reports the checkout revision or a local payload identifier. Test helpers for the repository are excluded from runtime bundles.
 
 ## The 22 skills
 
 | Skill | Command | What it enforces |
 |---|---|---|
-| [sultan-code-review](sultan-code-review/SKILL.md) | `/sultan-code-review` | High-confidence P0–P2 defects only; severity and confidence are separate, callers/contracts are traced beyond the diff, and skipped scope is disclosed. |
+| [sultan-code-review](sultan-code-review/SKILL.md) | `/sultan-code-review` | Evidence-backed P0–P3 defects, with medium confidence separated for verification; severity and confidence are separate, callers/contracts are traced beyond the diff, and skipped scope is disclosed. |
 | [sultan-unit-test](sultan-unit-test/SKILL.md) | `/sultan-unit-test` | Risk-based behavior tests, deterministic async/time handling, honest unit-vs-integration classification, and real execution evidence. |
 | [sultan-debug](sultan-debug/SKILL.md) | `/sultan-debug` | Ranked hypotheses, one controlled experiment at a time, distributed trace continuity, regression and negative-control verification. |
 | [sultan-ui-ux](sultan-ui-ux/SKILL.md) | `/sultan-ui-ux` | Design, review, and system modes; complete state matrices, responsive interaction rules, evidence-aware critique, and accessible handoff. |
@@ -70,14 +61,14 @@ Four subagents in `sultan-crew/agents/`, plus a decision-guide skill (`sultan-cr
 | `sultan-crew-planner` | Read-only multi-file dependency and rollout planner | Read-only / plan permission | Source-backed file × operation × order × verification table |
 | `sultan-crew-investigator` | Read-only definition/caller/data-flow locator | Read-only / plan permission | Compact `file:line` evidence map |
 | `sultan-crew-builder` | Bounded editor with explicit file ownership and acceptance checks | No scope expansion or shared-file collision | Changed files + actual verification + blockers |
-| `sultan-crew-reviewer` | Fresh-context independent diff review | Read-only / no expected-answer leakage | P0–P2 high-confidence findings with evidence |
+| `sultan-crew-reviewer` | Fresh-context independent diff review | Read-only / no expected-answer leakage | P0–P3 findings with evidence and separate uncertainties |
 
-A subagent's tool result gets injected into the main thread's context verbatim — a compressed table costs a fraction of what a prose explanation would. Across a long session with many delegations, that's the difference between finishing the task and running out of context.
+Always verify delegated results against the current source revision.
 
 ## Utility skills
 
 - **`sultan-help`** — one-shot reference card listing every skill and command. Verifies against the real installed `sultan-*` folders before printing, never recites a stale list from memory.
-- **`sultan-stats`** — `/sultan-stats` reads the current session's real `.jsonl` transcript (via `sultan-stats/hooks/sultan-stats.js`) and sums the token-usage fields Claude Code already recorded. No estimation — if there's no transcript, it says so instead of inventing a number.
+- **sultan-stats** reads a verified Claude JSONL transcript. The last usage snapshot per session and message ID counts once. ID-less rows are counted individually. Explicit non-assistant records are excluded. The parser reports duplicates, malformed lines and invalid values. These totals are not a bill.
 
 ## Design philosophy
 
@@ -88,23 +79,25 @@ A subagent's tool result gets injected into the main thread's context verbatim �
 
 ## Quality gates
 
-Every skill includes:
+Run `node scripts/check.js` in the source checkout. No model or package installation is required. It checks syntax, structure, nested references, all four routing inventories, grading, packaged commands, settings, rollback and synthetic behavioral fixtures. Windows uses Git Bash for the Bash test when available. GitHub Actions defines separate jobs on Windows and Ubuntu with Node 22 and 24.
 
-- `agents/openai.yaml` with a human-facing name, concise description, and `$skill-name` default prompt.
-- `evals/evals.json` schema v2 with at least three realistic output-quality cases, objective assertions, and six positive/negative/ambiguous trigger cases.
-- A strict validator that checks third-person discovery descriptions, metadata, progressive-disclosure size, long-reference contents maps, cross-platform paths, support-file references, and eval quality.
-- A security audit that inventories executable content and rejects embedded credentials or symbolic-link escapes while surfacing network, destructive-command, and parent-path patterns for review.
-- A cross-skill routing corpus that covers every primary skill and records supporting and explicitly excluded neighbors for coexistence testing.
+- The 320 per-skill output cases are a catalog of expectations. The 40 paired cases in the two review disciplines include executable input and expected behavior. They cover option defaults and audit-event privacy. Legacy text cases may need human grading. An offline pass does not measure model quality.
+- Dry-run inventory counts are 48 coexistence, 37 adversarial, 140 targeted triggers and 32 Azerbaijani cases. The none corpus is the six no-Sultan cases from the Azerbaijani set. A targeted negative excludes one named skill. A none case disallows any in-scope skill. Command recognition, activation and output quality have separate evidence.
+- The optional Claude harness expects a native executable on PATH or SULTAN_CLAUDE_BIN. Supply a dedicated SULTAN_EVAL_API_KEY or SULTAN_EVAL_OAUTH_TOKEN through a secret manager. Never commit credentials. SULTAN_EVAL_CONFIG_DIR is a parent for disposable directories outside a personal profile. The harness copies no user credential files. A temporary configuration directory is not a security sandbox. Run in a disposable environment.
+- New results go under ignored `eval-results/runs/`. Treat logs and model responses as sensitive. Review run metadata and use a new output name for each routing comparison. Legacy results, including invalidated figures in [the archive notice](eval-results/INVALIDATED.md), are historical only.
 
-Run the full dependency-free validation suite:
+### Optional live checks
 
-```bash
-node scripts/validate-skills.js .
-node scripts/audit-skills.js .
-node scripts/test-skills.js .
+These commands call a provider and may incur costs. Run the dry run first. Compare matching model, input and provider conditions with `--delivery none` and `--delivery native`. Repeat selection checks on different prompts before drawing broader conclusions.
+
+```sh
+node scripts/run-routing-benchmark.js --corpus az --dry-run
+node scripts/run-routing-benchmark.js --corpus az --repeat 3 --out az-candidate --ci
+node scripts/run-security-evals.js --provider claude --delivery native --prefix fixture- --ci
+node sultan-code-review/scripts/run-code-review-evals.js --provider claude --delivery native --prefix fixture- --ci
 ```
 
-The first command validates structure, metadata, references, and eval schemas for all 22 skills. The audit performs the static security review. The full suite also validates routing coexistence, executes the dynamic help catalog, runs valid and invalid stats-transcript fixtures, and checks both installer syntaxes. Fresh-context scenario results and iteration history are recorded in `evals/forward-tests.json`.
+With `--ci`, exit 2 indicates insufficient coverage and exit 3 indicates a failed gate. Output gating requires at least 70% decided coverage, decided positive and negative cases, at least 75% strict and 85% weighted success, zero observed false positives and at most 5% observed false negatives. An empty denominator is null. Mock data cannot satisfy a release gate. Routing CI requires 95% observability and no failed observable checks. A host that expands slash commands without a Skill event can leave explicit activation unobservable. Inspect those commands separately.
 
 ## Real-world verification log
 
@@ -126,13 +119,6 @@ Earlier core-skill iterations were tested against real code in `tripsify` backen
 | sultan-docs | Found the real project `README.md` was 0 lines and rewrote it from the actual `Makefile`/`docker-compose.yml`/`.env.example` — every command confirmed before being written. |
 | sultan-a11y | Found a real modal with no focus-trap-in on open and no `role="dialog"`, plus an icon-only close button with no `aria-label`. |
 
-## How it works
-
-1. Install drops each skill into `~/.claude/skills/sultan-*/` and Sultan Crew agents into `~/.claude/agents/`.
-2. Claude Code reads the `description` frontmatter and triggers the matching skill on natural phrasing — no need to remember exact command names.
-3. The skill's flow forces a fixed sequence (scope → trace → verify → report) instead of Claude's default free-form response.
-4. Reference checklists in the same folder are read only when the flow calls for them — cost stays low until the detail is actually needed.
-
 ## Folder structure
 
 ```
@@ -146,4 +132,4 @@ sultan-<name>/
 
 ## License
 
-MIT — free like the code you already own.
+See [LICENSE](LICENSE).

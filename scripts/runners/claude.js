@@ -11,7 +11,7 @@
  *   --settings <file-or-json>   additional settings
  *
  * Skill delivery conditions this runner supports:
- *   native          — skills resolve from the user's skills directory; the
+ *   native          — skills resolve from the isolated skills directory; the
  *                     prompt names the skill and SKILL.md is NOT pasted in.
  *   prompt_injected — SKILL.md (plus a reference) is pasted into the prompt,
  *                     mirroring the original agy harness.
@@ -20,7 +20,7 @@
 
 const { spawn } = require('child_process');
 const { resolveExecutable, probeVersion, unwrapLauncher } = require('./resolve-executable');
-const { prepareConfigDir, prepareWorkingDir, envFor } = require('./claude-env');
+const { prepareConfigDir, prepareWorkingDir, envFor, cleanupConfigDir } = require('./claude-env');
 
 const PROVIDER = 'claude';
 const DEFAULT_COMMAND = 'claude';
@@ -31,8 +31,6 @@ const DEFAULT_TIMEOUT_MS = 180000;
 const isWindows = process.platform === 'win32';
 
 let cached = null;
-// The isolated config is rebuilt once per process, then reused across cases.
-let isolatedConfigPrepared = false;
 
 function resolve(explicitPath) {
   if (cached && cached.explicit === explicitPath) return cached;
@@ -50,7 +48,7 @@ function resolve(explicitPath) {
     path: direct,
     launcher: direct === resolved.path ? null : resolved.path,
     source: resolved.source,
-    version: probeVersion(resolved.path)
+    version: probeVersion(direct)
   };
   return cached;
 }
@@ -60,14 +58,9 @@ function resolve(explicitPath) {
  * The prompt is passed via stdin, not argv, so long skill text cannot hit the
  * command-line length limit or be mangled by shell quoting.
  */
-function buildArgs({ model, skillDelivery, readableDir }) {
+function buildArgs({ model, skillDelivery }) {
   const args = ['-p', '--model', model, '--output-format', 'json'];
-  if (readableDir) {
-    // The child runs in a neutral working directory, so the repository must be
-    // granted explicitly for cases whose prompts cite real fixture files.
-    args.push('--add-dir', readableDir);
-  }
-  if (skillDelivery === 'none') {
+  if (skillDelivery !== 'native') {
     // Control arm: the skill must not be reachable at all.
     args.push('--disable-slash-commands');
   }
@@ -87,6 +80,7 @@ function run({
   cwd = process.cwd(),
   timeoutMs = DEFAULT_TIMEOUT_MS
 }) {
+  let isolated;
   return new Promise((resolve_) => {
     const startedAt = new Date().toISOString();
     const started = Date.now();
@@ -117,43 +111,25 @@ function run({
     }
     if (!resolved) return;
 
-    // `cwd` is the caller's repository root: grant read access to it so
-    // fixture-backed prompts can resolve the files they cite.
-    const args = buildArgs({ model, skillDelivery, readableDir: cwd });
+    // Cases carry their inputs inline. Never expose the repository's answer keys.
+    const args = buildArgs({model, skillDelivery});
     const needsShell = isWindows && /\.(cmd|bat)$/i.test(resolved.path);
-    const command = needsShell ? (process.env.ComSpec || 'cmd.exe') : resolved.path;
-    const argv = needsShell ? ['/d', '/s', '/c', resolved.path, ...args] : args;
-
-    // Run against an isolated config directory: the repository's skills plus a
-    // neutral CLAUDE.md, so the user's own global response constraints do not
-    // suppress the skill's output contract and a stale globally installed copy
-    // of a skill is never the thing being measured. See claude-env.js.
-    let configInfo = null;
-    let stderrPrefix = '';
-    try {
-      configInfo = prepareConfigDir({ refresh: !isolatedConfigPrepared });
-      isolatedConfigPrepared = true;
-    } catch (err) {
-      stderrPrefix = `isolated config unavailable: ${err.message}`;
-    }
-
-    // The child also runs in a neutral working directory, so no project-level
-    // CLAUDE.md from the repository or a parent directory reaches the model.
-    const effectiveCwd = configInfo ? prepareWorkingDir(configInfo.configDir) : cwd;
-
-    const proc = spawn(command, argv, {
+    if (needsShell) throw Error('A native Claude binary is required on Windows.');
+    isolated = prepareConfigDir({delivery: skillDelivery}).configDir;
+    const effectiveCwd = prepareWorkingDir(isolated);
+    const proc = spawn(resolved.path, args, {
       cwd: effectiveCwd,
       windowsHide: true,
-      env: configInfo ? envFor(configInfo.configDir) : process.env
+      env: envFor(isolated)
     });
 
     let stdout = '';
-    let stderr = stderrPrefix ? `${stderrPrefix}\n` : '';
+    let stderr = '';
     let timedOut = false;
 
     const timer = setTimeout(() => {
       timedOut = true;
-      proc.kill();
+      proc.kill('SIGKILL');
     }, timeoutMs);
 
     proc.stdout.on('data', (d) => { stdout += d.toString(); });
@@ -218,7 +194,7 @@ function run({
       stderr += err.message;
       finish(null, err);
     });
-  });
+  }).finally(() => cleanupConfigDir(isolated));
 }
 
 module.exports = {

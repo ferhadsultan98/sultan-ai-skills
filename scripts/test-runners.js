@@ -15,19 +15,8 @@ const path = require('path');
 const runners = require('./runners');
 const { resolveExecutable, lookupOnPath } = require('./runners/resolve-executable');
 
-let total = 0;
-let passed = 0;
-
-function runTest(name, fn) {
-  total++;
-  try {
-    fn();
-    passed++;
-    console.log(`[PASS] ${name}`);
-  } catch (err) {
-    console.error(`[FAIL] ${name}: ${err.message}`);
-  }
-}
+const cases = [];
+function runTest(name, fn) { cases.push({name, fn}); }
 
 console.log('=== PROVIDER ADAPTER TESTS ===\n');
 
@@ -181,7 +170,8 @@ runTest('15. Grader input is provider-independent', () => {
     duration_ms: 1234,
     status: 'ok'
   });
-  assert.deepStrictEqual(Object.keys(shape).sort(), ['durationMs', 'error', 'exitCode', 'output']);
+  assert.deepStrictEqual(Object.keys(shape).sort(), ['durationMs', 'error', 'exitCode', 'output', 'timeout']);
+  assert.strictEqual(shape.timeout, false);
   assert.strictEqual(shape.exitCode, 0);
   assert.strictEqual(shape.output, 'finding text');
 });
@@ -198,5 +188,15 @@ runTest('16. A failed provider run never presents as a clean exit to the grader'
   assert.notStrictEqual(shape.exitCode, 0, 'a CLI error must not be graded as a model answer');
 });
 
-console.log(`\n=== PROVIDER ADAPTER TEST SUMMARY: ${passed}/${total} TESTS PASSED ===\n`);
-if (passed !== total) process.exit(1);
+(async () => {
+  let passed = 0;
+  for (const {name,fn} of cases) {
+    try {
+      await fn();
+      passed++;
+      console.log('[PASS]', name);
+    } catch (err) { console.error('[FAIL]', name, err); }
+  }
+  console.log('PROVIDER ADAPTER TEST SUMMARY:', passed + '/' + cases.length);
+  if (passed !== cases.length) process.exitCode = 1;
+})();

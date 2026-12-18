@@ -12,7 +12,7 @@
 - Every error response includes a machine-readable code/type, not just a human-readable message — clients need to branch on it programmatically.
 
 ## Idempotency
-- POST/PATCH endpoints that mutate state AND can plausibly be retried (client timeout+retry, queue at-least-once delivery, double-tap on mobile) accept an `Idempotency-Key` header; server deduplicates within a defined window and returns the original response on a repeat key.
+- POST/PATCH endpoints that mutate state AND can plausibly be retried (client timeout+retry, queue at-least-once delivery, double-tap on mobile) accept an `Idempotency-Key` header; scope keys to principal, operation and resource. Atomically reserve the key. Only replay an authorized completed result for an identical payload inside the retention window. Define in-flight, conflicting-payload and expiry behavior.
 - PUT is idempotent by HTTP semantics already (full resource replace) — don't add a redundant idempotency key mechanism on top unless the resource has side effects beyond the replace itself.
 
 ## Auth & authorization

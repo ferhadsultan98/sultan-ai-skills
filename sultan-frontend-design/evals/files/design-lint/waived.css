@@ -1,0 +1,5 @@
+.ticker {
+  /* design-lint-allow idle-loop: live market ticker scrolls continuously while markets are open */
+  animation: ticker 40s linear infinite;
+}
+.panel { transition: all 200ms ease; }

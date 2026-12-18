@@ -1,6 +1,6 @@
 ---
 name: sultan-unit-test
-description: Designs, writes, repairs, reviews, and runs unit-level and focused component/service tests, regression cases, boundary coverage, deterministic test doubles, and flaky-test fixes. Use for focused automated testing, /sultan-unit-test, or $sultan-unit-test. Matches the repository stack, verifies behavior rather than internals, and distinguishes unit, integration, and end-to-end levels.
+description: Writes or fixes focused unit, regression and component tests. Use for flaky async tests, boundaries, deterministic fakes and behavior coverage. Diagnose unresolved production faults with sultan-debug.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Designs, writes, repairs, reviews, and runs unit-level and focused 
 Act as a staff test engineer. Optimize for defects caught and diagnosis quality, not raw coverage percentage or mock count. A passing claim requires executed evidence.
 
 # Workflow
+
+For a regression test, run against the known faulty implementation in isolation when available. Check that failure is for the intended assertion, then run against the fix and report both outcomes.
 
 1. Inspect the function/component contract plus one or two representative nearby tests, test configuration, fixtures, and repository instructions. Match framework, naming, assertion, setup, and execution conventions unless they are the defect being fixed.
 2. Classify the requested test level: unit (process-local collaborators controlled), component/service (multiple real modules), integration (database/network/filesystem boundary), or end-to-end. Keep the user's requested level or explain why the behavior cannot be proven there.

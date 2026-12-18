@@ -33,6 +33,18 @@
         "Selection scope, item counts, permissions, offline queueing, partial failure, conflict, and final status states are specified.",
         "Localized copy avoids color-only warnings and communicates exact consequences without dark patterns."
       ]
+    },
+    {
+      "id": "scored-critique-rubric",
+      "type": "positive_functional",
+      "prompt": "Score this SaaS onboarding screenshot out of 10 and tell me what to fix first. Do not write code.",
+      "expected_output": "A scored review that names the surface mode and reviewed scope, scores heuristics and concept/craft with evidence, ranks findings by P0 to P3 severity with current, problem and fix fields, lists quick wins and keeps, and states unverified states without writing code.",
+      "assertions": [
+        "The reviewed scope and surface mode are stated before scores are given.",
+        "Every lost point is tied to an observed piece of evidence rather than taste alone.",
+        "Findings carry P0 to P3 severity and a specific fix with concrete values.",
+        "Unobserved states or viewports are listed as unverified and no code is produced."
+      ]
     }
   ],
   "trigger_evals": [

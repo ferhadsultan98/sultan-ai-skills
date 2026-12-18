@@ -1,6 +1,6 @@
 ---
 name: sultan-crew
-description: Routes and coordinates bounded work across Sultan planner, investigator, builder, and reviewer subagents. Use when the user explicitly requests delegation or parallel agents, or when the active platform permits delegation and an independent subtask materially reduces latency or context. Excludes tightly coupled work, frequent user decisions, and overlapping edits without isolation.
+description: Coordinates bounded parallel agents for independent repository mapping, planning, implementation and review. Use when delegated work is authorized and ownership can be separated.
 ---
 
 # Purpose
@@ -9,12 +9,14 @@ Choose and coordinate the smallest suitable Sultan subagent while preserving aut
 
 # Routing
 
+When two assignments need the same file, appoint one writer or serialize the changes. Verify the revision before accepting a result, and rerun affected checks after integration. If delegation is unavailable, complete the work in the main session when feasible.
+
 | Agent | Use when | Do not use when | Required return |
 |---|---|---|---|
 | `sultan-crew-planner` | A multi-file change needs dependency ordering and scope discovery | The task is a one-file edit or still needs product/architecture decisions | File/operation/order plan with risks and verification |
 | `sultan-crew-investigator` | A read-only code map, caller search, or evidence collection would flood main context | The task requires edits or judgment | Source-backed `file:line` map and unresolved gaps |
 | `sultan-crew-builder` | A bounded implementation has explicit acceptance criteria and owned files | Target/scope is unknown or overlaps another active editor | Changed files, verification, and blockers |
-| `sultan-crew-reviewer` | An independent diff review benefits from fresh context | The reviewer would see the intended answer or must implement fixes | High-confidence findings with evidence |
+| `sultan-crew-reviewer` | An independent diff review benefits from fresh context | The reviewer would see the intended answer or must implement fixes | Proven findings and separately labeled uncertainties |
 
 # Coordination workflow
 

@@ -61,6 +61,16 @@ For every section, decide explicitly:
 
 For a genuinely mobile-first product (a consumer app primarily used on-phone), design the mobile layout first and treat desktop/tablet as the expanded case, not the reverse. This changes real decisions: navigation defaults to bottom-tab from the start, touch-sized targets are the baseline (not an afterthought), and content hierarchy is built around a single-column scroll from the beginning rather than being retrofitted from a multi-column desktop design.
 
+## Mobile web platform details
+
+- Viewport meta: `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content`; never disable zoom.
+- Safe areas: pad fixed bars with `env(safe-area-inset-*)` plus a fallback value.
+- Inputs ≥16px text (prevents iOS focus zoom); correct `inputmode`, `autocomplete`, and `enterkeyhint`.
+- `touch-action: manipulation` on controls; `overscroll-behavior: contain` on inner scrollers, sheets, and modals.
+- `svh` for heroes, `dvh` for full-height app shells; test with the on-screen keyboard open.
+- `theme-color` meta per color scheme; hover-only affordances gated by `@media (hover: hover) and (pointer: fine)`.
+- Breakpoint set to verify: 320, 375, 390, 430, 768, 1024, 1280, 1440, 1920. Fewer, content-driven breakpoints (e.g. 40rem and 60rem) plus container queries usually beat many device breakpoints.
+
 ## Self-check
 
 - [ ] Navigation has an explicit, different structure per breakpoint tier — not a uniformly shrunk desktop nav.

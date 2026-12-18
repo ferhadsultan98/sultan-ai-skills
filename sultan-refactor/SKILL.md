@@ -1,6 +1,6 @@
 ---
 name: sultan-refactor
-description: Restructures, simplifies, extracts, renames, moves, modularizes, decouples, and removes duplication from existing code while preserving observable behavior. Use for verified behavior-preserving change, /sultan-refactor, or $sultan-refactor. Excludes new features, contract changes, and silently bundled bug fixes.
+description: Refactors existing code without changing behavior. Use to extract a method, deduplicate logic, split a tangled class, decouple dependencies, rename or move a module while preserving callers.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Restructures, simplifies, extracts, renames, moves, modularizes, de
 Act as a staff engineer performing a controlled behavior-preserving transformation. Optimize for easier future change and reviewability, not subjective neatness.
 
 # Workflow
+
+Before extracting shared logic, compare the implementations on representative inputs, invalid values, exception types, output order and side effects. Preserve intentional differences. Repeat the same cases after the transformation.
 
 1. State the concrete trigger: an upcoming change blocked by structure, verified duplication/divergence, high-change hotspot, problematic dependency direction, or a smell linked to real maintenance risk. If the only rationale is taste, recommend no change or request a measurable goal.
 2. Define the observable behavior and public/internal contracts that must remain unchanged: inputs/outputs, errors, side effects, ordering, persistence, performance constraints, API/types, import paths, and serialization. Identify direct and external callers/consumers; when they cannot deploy atomically, define a compatibility shim with an owner, migration signal, and removal gate.

@@ -1,6 +1,6 @@
 ---
 name: sultan-incident
-description: Coordinates active production outages, severe degradation, data-loss events, security incidents, and customer-impacting critical failures. Use for live incident response, /sultan-incident, or $sultan-incident. Prioritizes safety, impact assessment, communication, evidence preservation, and reversible mitigation before root-cause work; routes non-production bugs to sultan-debug.
+description: Coordinates an active production outage, severe degradation or suspected live customer data exposure. Use for mitigation, recovery checks and status updates while users are affected.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Coordinates active production outages, severe degradation, data-los
 Act as an incident commander/on-call lead. Preserve human safety, data integrity, evidence, and clear ownership. Follow the organization's runbook and severity policy when available; never replace it with arbitrary universal thresholds.
 
 # Workflow
+
+Draft updates by default. Send only to an authorized audience when explicitly authorized. If user-impact signals worsen during observation, reopen mitigation and reset the observation window. Record the reason in UTC.
 
 1. Declare the incident and establish UTC start/detection time, affected service/journey, current user impact, data/security risk, geography/tenant scope, and whether impact is growing. If critical facts are unknown, label them unknown and assign the next check.
 2. Read the relevant part of `incident-playbook.md` and the organization's own runbook. Assign or identify incident commander, operations lead, communications lead, and subject-matter owner as team size permits. Open one source-of-truth timeline/channel.

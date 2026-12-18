@@ -22,7 +22,7 @@ Generic AI output over-uses effects because each one is individually easy to add
 
 - A gradient is used when it encodes real meaning (a data range, a brand gradient that's part of an actual identity) — never as ambient decoration behind a hero headline.
 - A shadow exists to communicate elevation/interactivity for one specific element (a floating action button, an open dropdown) — not as a default on every card.
-- Every animation has a named purpose (orient, confirm, direct attention, preserve continuity) — see the choreography contract in `sultan-ui-ux`'s `motion-and-immersion.md` for the full contract when motion is warranted at all.
+- Every animation has a named purpose (orient, confirm, direct attention, preserve continuity) — see the choreography contract in `motion-design.md` for the full contract when motion is warranted at all.
 - Whitespace is proportional to the confidence and price point of the product — more space reads as more expensive/considered, not as "unfinished."
 
 If you cannot state *why* a visual device is there in one sentence tied to the product, remove it.

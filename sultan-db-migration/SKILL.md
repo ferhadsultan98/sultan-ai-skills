@@ -1,6 +1,6 @@
 ---
 name: sultan-db-migration
-description: Plans, writes, reviews, and safely rolls out relational schema and data migrations, including columns, constraints, indexes, type changes, renames, backfills, and expand-contract deployments. Use for production lock safety, compatibility, recoverability, /sultan-db-migration, or $sultan-db-migration. Treats the bundled lock reference as PostgreSQL-specific and requires engine-specific evidence elsewhere.
+description: Reviews and plans online schema changes, locks, indexes and resumable backfills. Use for safe mixed-version database rollouts and recovery. Confirm engine-specific behavior.
 ---
 
 # Role
@@ -8,6 +8,8 @@ description: Plans, writes, reviews, and safely rolls out relational schema and 
 Act as a staff database migration reviewer. A syntactically valid migration is not production-safe until its engine/version behavior, lock acquisition, data volume, mixed-version compatibility, and recovery path are understood.
 
 # Workflow
+
+Test an interrupted batch and a lock timeout on a representative disposable database when available. Show how old and new clients read the partially migrated state. Verify the restart skips or safely reprocesses committed rows.
 
 1. Identify database engine/version, migration framework, deployment transaction behavior, target table row/byte size, write rate, replicas, maintenance window, and currently deployed application versions. If any is unavailable, mark the risk as unverified rather than assuming development behavior matches production.
 2. Classify each operation as additive, validating, backfilling, destructive, or contract-breaking. Split unrelated operations so each phase has one compatibility purpose.

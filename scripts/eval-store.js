@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const RESULTS_ROOT = path.join(root, 'eval-results');
+const RESULTS_ROOT = path.join(root, 'eval-results', 'runs');
 
 /** Minimum share of cases that must be decided before a quality claim is allowed. */
 const MIN_DECIDED_COVERAGE_PCT = 70;
@@ -36,9 +36,12 @@ function resultPathFor({ provider, delivery, kind = null }) {
   const deliverySlug = String(delivery).replace(/_/g, '-');
   const parts = [RESULTS_ROOT, provider, deliverySlug];
   if (kind) parts.push(kind);
+  for (const part of parts.slice(1)) {
+    if (!/^[a-z0-9_-]+$/i.test(part)) throw Error('Invalid condition');
+  }
   const dir = path.join(...parts);
   fs.mkdirSync(dir, { recursive: true });
-  return dir;
+  return provider === 'mock' ? dir : fs.mkdtempSync(path.join(dir, 'run-'));
 }
 
 function writeRun(dir, filename, records) {
@@ -99,7 +102,7 @@ function summarize(records, meta = {}) {
     error,
 
     decided_coverage_pct: Math.round(decidedCoverage * 10) / 10,
-    pass_rate_among_decided_pct: Math.round(passRateAmongDecided * 10) / 10,
+    pass_rate_among_decided_pct: decided ? Math.round(passRateAmongDecided * 10) / 10 : null,
 
     rate_basis:
       'decided cases only (pass + partial + fail); indeterminate, invalid, blocked, timeout and error are excluded and are never reclassified',

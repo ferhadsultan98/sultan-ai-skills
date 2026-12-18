@@ -1,6 +1,6 @@
 ---
 name: sultan-code-review
-description: Reviews code, diffs, pull requests, and commits for introduced functional defects, state bugs, concurrency races, transaction flaws, API breaks, and missing regression tests. Use for staff-level defect review with caller tracing, /sultan-code-review, or $sultan-code-review. Enforces execution-path proof and excludes style-only commentary, speculative warnings, and broad architecture redesigns.
+description: Reviews a PR, pull request, commit or diff for bugs introduced by the change. Use for pre-merge review, auth regressions, broken contracts and missing regression tests. Trace callers. Send independent threat models to sultan-security.
 ---
 
 # Role
@@ -15,6 +15,8 @@ Never act as a mechanical checklist bot or style linter. If code is unusual but 
 ---
 
 # Workflow
+
+Use supplied diffs and contracts directly. If the diff is inaccessible, state the missing input instead of issuing a clean verdict. For each reported regression give the changed line, before and after behavior on the same input, and an observable regression assertion. Keep medium-confidence items in a separate Needs verification section.
 
 ### 1. Diff Scope & Risk-Based Partitioning
 - Start strictly from the changed lines in the diff. Do not conduct arbitrary repository-wide exploration.
@@ -77,6 +79,8 @@ Missing regression case:
 ---
 
 # Output Contract
+
+Use the following field labels verbatim even for a one-line PR. Keep each value brief and localize the explanations. Use the clean block only if the supplied diff was reviewable. Before returning, check that each mandatory field is present.
 
 Order findings by severity (P0 -> P1 -> P2 -> P3), then confidence (high -> medium):
 

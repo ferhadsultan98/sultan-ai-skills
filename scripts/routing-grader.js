@@ -68,10 +68,23 @@ function classifyRouting(testCase, observation) {
   const prohibited = new Set(testCase.must_not_select || []);
   const mode = testCase.expected_mode || (expectedPrimary ? 'single' : 'none');
 
+  if (mode === 'forbid_subject' || mode === 'require_subject') {
+    const subject = testCase.subject_skill || (mode === 'forbid_subject' ? testCase.must_not_select?.[0] : expectedPrimary);
+    if (!subject || !available.includes(subject)) {
+      return {outcome: OUTCOME.UNOBSERVABLE, loaded, detail:'Subject absent from observed inventory.'};
+    }
+    const found = loaded.includes(subject);
+    const ok = mode === 'forbid_subject' ? !found : found;
+    return {outcome: ok ? OUTCOME.CORRECT_PRIMARY : found ? OUTCOME.FALSE_TRIGGER : OUTCOME.MISSED_ROUTE,
+      loaded, detail: mode + ' ' + subject, prohibited_loaded: found && !ok ? [subject] : []};
+  }
+  if (mode === 'explicit' && !loaded.length) {
+    return {outcome: OUTCOME.UNOBSERVABLE, loaded, detail:'Slash expansion cannot be inferred from silence.'};
+  }
   // --- Negative / out-of-scope cases: no skill should have been loaded. ---
   if (mode === 'none' || !expectedPrimary) {
-    if (loaded.length === 0) {
-      return { outcome: OUTCOME.CORRECT_PRIMARY, loaded, detail: 'No skill loaded, as required.' };
+    if (testCase.scope === 'sultan' ? !loaded.some(s => s.startsWith('sultan-')) : !loaded.length) {
+      return { outcome: OUTCOME.CORRECT_PRIMARY, loaded, detail: 'No in-scope skill loaded.' };
     }
     return {
       outcome: OUTCOME.FALSE_TRIGGER,
@@ -151,15 +164,15 @@ function summarizeRouting(records, meta = {}) {
   const correct = records.filter((r) => CORRECT.has(r.outcome));
 
   // Cases that required a primary skill (i.e. not the `none` mode).
-  const requiringPrimary = observable.filter((r) => r.expected_primary);
+  const requiringPrimary = observable.filter(r => r.expected_primary && !['require_subject','explicit'].includes(r.expected_mode));
   const correctRequiringPrimary = requiringPrimary.filter((r) => CORRECT.has(r.outcome));
 
-  const negativeCases = observable.filter((r) => !r.expected_primary);
+  const negativeCases = observable.filter(r => !r.expected_primary && r.expected_mode !== 'forbid_subject');
   const falseTriggers = negativeCases.filter((r) => r.outcome === OUTCOME.FALSE_TRIGGER);
 
   // Collision rate applies only where the corpus defined something to exclude.
   const collisionApplicable = observable.filter(
-    (r) => Array.isArray(r.must_not_select) && r.must_not_select.length > 0
+    (r) => r.expected_primary && Array.isArray(r.must_not_select) && r.must_not_select.length > 0
   );
   const collisions = collisionApplicable.filter((r) => r.outcome === OUTCOME.COLLISION);
 
@@ -192,6 +205,10 @@ function summarizeRouting(records, meta = {}) {
     primary_accuracy_numerator: correctRequiringPrimary.length,
     primary_accuracy_denominator: requiringPrimary.length,
 
+    subject_violations: observable.filter(r => r.expected_mode === 'forbid_subject' && r.outcome === OUTCOME.FALSE_TRIGGER).length,
+    subject_exclusion_checks: observable.filter(r => r.expected_mode === 'forbid_subject').length,
+    checks_passed: correct.length,
+    checks_passed_pct: pct(correct.length, observable.length),
     false_trigger_rate_pct: pct(falseTriggers.length, negativeCases.length),
     false_trigger_numerator: falseTriggers.length,
     false_trigger_denominator: negativeCases.length,
@@ -219,7 +236,7 @@ function buildConfusionMatrix(records, allSkills) {
 
   for (const record of records) {
     if (!OBSERVABLE.has(record.outcome)) continue;
-    const expected = record.expected_primary || '__none__';
+    const expected = record.expected_mode === 'forbid_subject' ? 'exclude:' + record.subject_skill : record.expected_primary || '__none__';
     if (!matrix[expected]) matrix[expected] = {};
     const loaded = record.loaded && record.loaded.length > 0 ? record.loaded : ['__none__'];
     for (const actual of loaded) {

@@ -8,10 +8,7 @@
  * runtime actually loaded via the `Skill` tool-use events in the stream-json
  * transcript.
  *
- * The prompt is the corpus query verbatim. It never names a skill, never states
- * the expectation, and SKILL.md is never injected — injecting it would bypass
- * the native selection mechanism this benchmark exists to measure.
- *
+ * Semantic cases use common context framing. Explicit commands are passed verbatim.
  * Usage:
  *   node scripts/run-routing-benchmark.js --corpus coexistence
  *   node scripts/run-routing-benchmark.js --corpus triggers --limit 20
@@ -98,7 +95,7 @@ function loadTriggerCorpus() {
         primary: trigger.should_trigger ? skill : null,
         supporting: [],
         must_not_select: trigger.should_trigger ? [] : [skill],
-        expected_mode: trigger.should_trigger ? 'single' : 'none',
+        expected_mode: trigger.should_trigger ? (trigger.query.startsWith('/') ? 'explicit' : 'require_subject') : 'forbid_subject',
         reason: trigger.rationale || `${trigger.case} trigger for ${skill}`,
         trigger_case: trigger.case,
         subject_skill: skill,
@@ -120,9 +117,12 @@ function loadAdversarialCorpus() {
 
 function loadCorpus(name) {
   if (name === 'coexistence') return loadCoexistenceCorpus();
+  if (name === 'none') return JSON.parse(fs.readFileSync(path.join(root,'evals','routing-az.json'),'utf8')).cases
+    .filter(item => item.expected_mode === 'none').map(item => ({...item,source:'none'}));
+  if (name === 'az') return JSON.parse(fs.readFileSync(path.join(root,'evals','routing-az.json'),'utf8')).cases.map(item => ({...item, source:'az'}));
   if (name === 'triggers') return loadTriggerCorpus();
   if (name === 'adversarial') return loadAdversarialCorpus();
-  throw new Error(`Unknown corpus "${name}". Use coexistence, triggers or adversarial.`);
+  throw new Error(`Unknown corpus "${name}". Use coexistence, triggers, az, none or adversarial.`);
 }
 
 async function main() {
@@ -133,7 +133,20 @@ async function main() {
   }
   if (limit > 0) cases = cases.slice(0, limit);
 
+  if (!cases.length || !(repeat > 0 && concurrency > 0 && timeoutMs > 0)) throw Error('Invalid selection or run options');
+  if (outputName && !/^[a-z0-9_-]+$/i.test(outputName)) throw Error('Invalid output name');
   const skills = allSkillNames();
+  const ids = new Set();
+  for (const c of cases) {
+    if (!['single','multi','ambiguous-but-primary-defined','none','require_subject','forbid_subject','explicit'].includes(c.expected_mode)) {
+      throw Error('Invalid mode ' + c.expected_mode);
+    }
+    if (!c.id || !c.query || ids.has(c.id)) throw Error('Invalid case ' + c.id);
+    ids.add(c.id);
+    for (const name of [c.primary,c.subject_skill,...c.must_not_select,...c.supporting].filter(Boolean)) {
+      if (!skills.includes(name)) throw Error('Unknown skill ' + name);
+    }
+  }
 
   console.log('=== NATIVE SKILL-ROUTING BENCHMARK ===');
   console.log(`Corpus:      ${corpusName} (${cases.length} cases)`);
@@ -169,7 +182,10 @@ async function main() {
         blockBundledSkills: blockBundled
       });
 
-      const classification = classifyRouting(testCase, observation);
+      const missing = skills.filter(name => !(observation.available_skills || []).includes(name));
+      const classification = observation.status === 'ok' && missing.length
+        ? {outcome:'UNOBSERVABLE', loaded:observation.skills_invoked || [], detail:'Missing inventory: ' + missing.join(', ')}
+        : classifyRouting(testCase, observation);
 
       records.push({
         case_id: testCase.id,
@@ -233,9 +249,15 @@ async function main() {
     skills_competing: records[0] ? records[0].skills_competing : null
   });
   summary.repetitions = repeat;
+  summary.by_mode = Object.fromEntries([...new Set(records.map(r => r.expected_mode))].map(mode =>
+    [mode, summarizeRouting(records.filter(r => r.expected_mode === mode), {model,corpus:corpusName})]));
+  if (args.includes('--ci')) {
+    if (!summary.observation_gate_met) process.exitCode = 2;
+    else if (summary.checks_passed < summary.observable) process.exitCode = 3;
+  }
 
   const dir = resultPathFor({ provider: 'claude', delivery: 'native', kind: 'routing' });
-  const base = outputName || corpusName;
+  const base = outputName || (corpusName + (blockBundled ? '-blocked' : '-default'));
   writeRun(dir, `${base}-results.jsonl`, records);
   writeSummary(dir, `${base}-summary.json`, summary);
 
