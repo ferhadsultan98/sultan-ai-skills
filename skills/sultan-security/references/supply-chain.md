@@ -87,7 +87,7 @@ Finding a CVE identifier in a dependency scanner output is **never** alone evide
        pull-requests: none
      ```
 3. **Remote Code Execution in Build Scripts**:
-   - Sourcing remote code and piping it straight into a shell in CI pipelines without cryptographic checksum verification, for example a curl download of an install script fed to bash.
+   - Sourcing remote code and piping it straight into a shell in CI pipelines without cryptographic checksum verification, for example a downloaded install script fed straight to bash.
 4. **Secret Handling in Pull Requests**:
    - Workflows triggered by `pull_request_target` checkout untrusted code from fork branches while having access to repository production secrets. This allows secret exfiltration via modified test scripts.
 
