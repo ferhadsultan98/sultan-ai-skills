@@ -65,7 +65,10 @@ function build(out) {
     repository: source.repository,
     license: source.license,
     keywords: source.keywords,
-    icon: './.claude-plugin/icon.png'
+    icon: './.claude-plugin/icon.png',
+    privacyPolicyUrl: `${source.repository}/blob/main/PRIVACY.md`,
+    supportUrl: `${source.repository}/issues`,
+    documentationUrl: `${source.repository}#readme`
   };
   fs.writeFileSync(path.join(out, '.claude-plugin', 'plugin.json'), JSON.stringify(plugin, null, 2) + '\n');
   fs.copyFileSync(path.join(repo, 'LICENSE'), path.join(out, 'LICENSE'));
