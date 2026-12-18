@@ -1,0 +1,28 @@
+{
+  "name": "sultan-engineering",
+  "displayName": "Sultan Skills",
+  "version": "1.0.0",
+  "description": "19 evidence-based engineering skills for Claude Code: code review, security, frontend design, UI/UX, accessibility, debugging, performance, migrations and incidents. Findings come with file:line evidence instead of hedging.",
+  "author": {
+    "name": "Farhad Sultanov",
+    "url": "https://github.com/ferhadsultan98"
+  },
+  "homepage": "https://github.com/ferhadsultan98/sultan-ai-skills",
+  "repository": "https://github.com/ferhadsultan98/sultan-ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "code-review",
+    "security",
+    "frontend-design",
+    "ui-ux",
+    "debugging",
+    "performance",
+    "database-migration",
+    "accessibility",
+    "observability",
+    "anti-slop"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}
