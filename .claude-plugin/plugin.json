@@ -1,0 +1,57 @@
+{
+  "name": "sultan-skills",
+  "displayName": "Sultan Skills",
+  "version": "1.0.0",
+  "description": "22 evidence-based engineering skills for Claude Code: code review, security, frontend design, UI/UX, debugging, performance, migrations, incidents and more. Findings come with file:line evidence instead of hedging.",
+  "author": {
+    "name": "Farhad Sultanov",
+    "url": "https://github.com/ferhadsultan98"
+  },
+  "homepage": "https://github.com/ferhadsultan98/sultan-ai-skills",
+  "repository": "https://github.com/ferhadsultan98/sultan-ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "code-review",
+    "security",
+    "frontend-design",
+    "ui-ux",
+    "debugging",
+    "performance",
+    "database-migration",
+    "accessibility",
+    "observability",
+    "anti-slop"
+  ],
+  "skills": [
+    "./sultan-a11y",
+    "./sultan-api-design",
+    "./sultan-architecture",
+    "./sultan-code-review",
+    "./sultan-crew",
+    "./sultan-data-pipeline",
+    "./sultan-db-migration",
+    "./sultan-debug",
+    "./sultan-docs",
+    "./sultan-frontend",
+    "./sultan-frontend-design",
+    "./sultan-git-commit",
+    "./sultan-help",
+    "./sultan-incident",
+    "./sultan-observability",
+    "./sultan-performance",
+    "./sultan-refactor",
+    "./sultan-research",
+    "./sultan-security",
+    "./sultan-stats",
+    "./sultan-ui-ux",
+    "./sultan-unit-test"
+  ],
+  "agents": [
+    "./sultan-crew/agents/sultan-crew-builder.md",
+    "./sultan-crew/agents/sultan-crew-investigator.md",
+    "./sultan-crew/agents/sultan-crew-planner.md",
+    "./sultan-crew/agents/sultan-crew-reviewer.md"
+  ]
+}

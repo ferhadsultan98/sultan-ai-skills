@@ -1,0 +1,35 @@
+{
+  "name": "sultan-skills",
+  "description": "Sultan Skills marketplace: evidence-based engineering skills and Crew subagents for Claude Code.",
+  "owner": {
+    "name": "Farhad Sultanov",
+    "url": "https://github.com/ferhadsultan98"
+  },
+  "metadata": {
+    "description": "Evidence-based engineering skills for Claude Code.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "sultan-skills",
+      "source": "./",
+      "description": "22 evidence-based engineering skills for Claude Code: code review, security, frontend design, UI/UX, debugging, performance, migrations, incidents and more. Findings come with file:line evidence instead of hedging.",
+      "version": "1.0.0",
+      "category": "development",
+      "tags": [
+        "claude-code",
+        "agent-skills",
+        "code-review",
+        "security",
+        "frontend-design",
+        "ui-ux",
+        "debugging",
+        "performance",
+        "database-migration",
+        "accessibility",
+        "observability",
+        "anti-slop"
+      ]
+    }
+  ]
+}

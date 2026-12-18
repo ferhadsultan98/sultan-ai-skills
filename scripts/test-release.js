@@ -300,3 +300,23 @@ test('design-lint separates floor, reflex and finish findings and honors written
   run('sultan-frontend-design/scripts/design-lint.js', ['reflex-only.css'], root, 0);
   run('sultan-frontend-design/scripts/design-lint.js', ['reflex-only.css', '--strict'], root, 1);
 });
+
+test('plugin and marketplace manifests expose exactly the release skills and Crew agents', () => {
+  const plugin = JSON.parse(read(repo, '.claude-plugin/plugin.json'));
+  const market = JSON.parse(read(repo, '.claude-plugin/marketplace.json'));
+  const nameRule = /^[a-z0-9][a-z0-9._-]*$/;
+  assert.match(market.name, nameRule);
+  assert.ok(market.owner && market.owner.name);
+  assert.equal(market.plugins.length, 1);
+  const entry = market.plugins[0];
+  assert.equal(entry.name, plugin.name);
+  assert.equal(entry.source, './');
+  assert.equal(entry.version, plugin.version);
+  for (const key of ['skills','agents','commands','hooks']) assert.equal(entry[key], undefined, key);
+  assert.deepEqual(plugin.skills, names.map(n => './' + n));
+  for (const p of plugin.skills) assert.ok(fs.existsSync(path.join(repo, p, 'SKILL.md')), p);
+  const agents = fs.readdirSync(path.join(repo, 'sultan-crew', 'agents')).filter(f => f.endsWith('.md')).sort();
+  assert.deepEqual(plugin.agents, agents.map(f => './sultan-crew/agents/' + f));
+  for (const p of [...plugin.skills, ...plugin.agents]) assert.match(p, /^\.\/[^.]/);
+  assert.equal(plugin.license, 'MIT');
+});

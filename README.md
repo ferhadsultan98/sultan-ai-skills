@@ -1,10 +1,35 @@
 # Sultan Skills
 
-22 engineering skills for evidence-based development. Each discipline describes its scope, checks and output. The host controls selection and execution. Correctness depends on the available code, tools and runtime.
+**Claude Code skills that answer with `file:line` evidence instead of "you may want to consider".**
 
-19 engineering disciplines · 1 coordination skill with 4 Claude agents · 2 utilities · [MIT](LICENSE)
+22 engineering skills for evidence-based development: code review, security, frontend design, UI/UX, debugging, performance, database migrations, incidents, and more. Each discipline defines its scope, checks, and output contract, and ships with evals.
 
-[Install](#install) · [Catalog](#the-22-skills) · [Crew](#sultan-crew--subagent-delegation) · [Checks](#quality-gates)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](#quick-install)
+[![skills.sh](https://skills.sh/b/ferhadsultan98/sultan-ai-skills)](https://skills.sh/ferhadsultan98/sultan-ai-skills)
+
+19 engineering disciplines · 1 coordination skill with 4 Claude agents · 2 utilities
+
+[Quick install](#quick-install) · [Catalog](#the-22-skills) · [Crew](#sultan-crew--subagent-delegation) · [Checks](#quality-gates)
+
+## Quick install
+
+**Claude Code plugin** (skills + the four Crew agents):
+
+```text
+/plugin marketplace add ferhadsultan98/sultan-ai-skills
+/plugin install sultan-skills@sultan-skills
+```
+
+Plugin skills are namespaced, for example `/sultan-skills:sultan-code-review`. The plugin also registers a lightweight prompt hook that only acts on skills installed under the user's skills directory; it changes no settings.
+
+**Any agent with the skills CLI** (Claude Code, Codex, Cursor, Gemini CLI, Copilot and others):
+
+```bash
+npx skills add ferhadsultan98/sultan-ai-skills
+```
+
+**Reviewed local install** with hash-tracked updates and optional status line: see [Manual install](#install).
 
 ## Before / After
 
@@ -18,7 +43,7 @@ The examples above illustrate the intended evidence standard. The historical ver
 
 ## Install
 
-Use a reviewed checkout or extracted release with Node.js 20 or later. Run from its root. Both entrypoints use that local copy, with no network clone. They install under CLAUDE_CONFIG_DIR or the user's .claude directory. The installer does not install into Codex.
+Manual install. Use a reviewed checkout or extracted release with Node.js 20 or later. Run from its root. Both entrypoints use that local copy, with no network clone. They install under CLAUDE_CONFIG_DIR or the user's .claude directory. The installer does not install into Codex.
 
 On Windows run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`. On macOS or Linux run `bash install.sh`. Both call `node scripts/install.js` and accept the same options.
 
@@ -36,7 +61,7 @@ On Windows run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps
 | [sultan-unit-test](sultan-unit-test/SKILL.md) | `/sultan-unit-test` | Risk-based behavior tests, deterministic async/time handling, honest unit-vs-integration classification, and real execution evidence. |
 | [sultan-debug](sultan-debug/SKILL.md) | `/sultan-debug` | Ranked hypotheses, one controlled experiment at a time, distributed trace continuity, regression and negative-control verification. |
 | [sultan-ui-ux](sultan-ui-ux/SKILL.md) | `/sultan-ui-ux` | Design, review, and system modes; complete state matrices, responsive interaction rules, evidence-aware critique, and accessible handoff. |
-| [sultan-frontend-design](sultan-frontend-design/SKILL.md) | `/sultan-frontend-design` | One direction gate with Apple/iOS, Awwwards/editorial, motion, immersive 3D, Swiss, luxury, expressive, data-dense, accessible, and conversion modes; then a locked system, real code, adaptive fallbacks, and visual verification. |
+| [sultan-frontend-design](sultan-frontend-design/SKILL.md) | `/sultan-frontend-design` | One direction gate with Apple/iOS, Awwwards/editorial, motion, immersive 3D, Swiss, luxury, expressive, data-dense, accessible, and conversion modes; then a locked system, real code, adaptive fallbacks, and visual verification. Measured craft rules (OKLCH color, type, spacing, motion tokens, states), a Floor/Reflex/Finish anti-slop gate with a bundled static linter, brand-context extraction, logo design, and polish rounds. |
 | [sultan-frontend](sultan-frontend/SKILL.md) | `/sultan-frontend` | State/data ownership, async and error states, framework-specific server/client boundaries, hydration safety, and measured render claims. |
 | [sultan-refactor](sultan-refactor/SKILL.md) | `/sultan-refactor` | Concrete trigger, preserved behavior invariants, characterization safety net, incremental compatibility, and separately scoped bug fixes. |
 | [sultan-git-commit](sultan-git-commit/SKILL.md) | `/sultan-git-commit` | Reads the real staged diff and the repo's actual `git log` convention. Breaking changes marked with `!` in header. Body mandatory for security/migration/revert commits. |
@@ -128,6 +153,10 @@ sultan-<name>/
   evals/evals.json      — output-quality and trigger/near-miss cases
   <checklist>.md         — optional reference file(s), read only when relevant
   scripts/ or hooks/    — optional deterministic helpers
+
+.claude-plugin/
+  marketplace.json      — Claude Code marketplace (one plugin: sultan-skills)
+  plugin.json           — plugin manifest listing the 22 skills and 4 Crew agents
 ```
 
 ## License
