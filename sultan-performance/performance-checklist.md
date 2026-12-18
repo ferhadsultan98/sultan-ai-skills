@@ -99,7 +99,7 @@ Seq Scan on orders  (cost=0.00..8432.00 rows=400000 width=82)
 ### Bundle Size
 - Is a heavy dependency (charting library, PDF renderer, markdown parser) imported eagerly when only needed behind a user interaction?
 - Fix: dynamic `import()` wrapped in the interaction handler or a lazy route.
-- Verify: run `npx webpack-bundle-analyzer` or `npx vite-bundle-visualizer` — the largest rectangles are the candidates.
+- Verify: open a bundle treemap with the analyzer for your bundler (webpack-bundle-analyzer or vite-bundle-visualizer, installed per their own docs) — the largest rectangles are the candidates.
 
 ## Step 5 — Before/After Report Format (mandatory for claimed improvements)
 
