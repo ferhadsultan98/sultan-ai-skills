@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-label="Animated demo: sultan-performance answers a slow endpoint question with a views.py:956 finding, a fix and a way to verify it">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:18px;white-space:pre}
+.ink{fill:#ece7df}.dim{fill:#9a9288}.acc{fill:#e8a85c}.loc{fill:#a6d86e}.fix{fill:#e8a85c}.warn{fill:#d98a7a}.you{fill:#7fb4e8}
+@keyframes l0{0%,18.57%{opacity:0;transform:translateY(4px)}21.07%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l0{animation:l0 14s infinite}
+@keyframes l1{0%,23.57%{opacity:0;transform:translateY(4px)}26.07%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l1{animation:l1 14s infinite}
+@keyframes l2{0%,29.29%{opacity:0;transform:translateY(4px)}31.79%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l2{animation:l2 14s infinite}
+@keyframes l3{0%,37.14%{opacity:0;transform:translateY(4px)}39.64%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l3{animation:l3 14s infinite}
+@keyframes l4{0%,41.43%{opacity:0;transform:translateY(4px)}43.93%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l4{animation:l4 14s infinite}
+@keyframes l5{0%,45.71%{opacity:0;transform:translateY(4px)}48.21%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l5{animation:l5 14s infinite}
+@keyframes l6{0%,50.00%{opacity:0;transform:translateY(4px)}52.50%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l6{animation:l6 14s infinite}
+@keyframes l7{0%,58.57%{opacity:0;transform:translateY(4px)}61.07%,94%{opacity:1;transform:none}100%{opacity:0}}
+.l7{animation:l7 14s infinite}
+@keyframes type{0%,4.29%{width:0}15.71%,94%{width:388.8px}100%{width:0}}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+#typed{animation:type 14s steps(36) infinite}.caret{animation:caret 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){[class^=l],#typed{animation:none!important;opacity:1!important}#typed{width:388.8px}}
+</style>
+<rect width="960" height="440" rx="14" fill="#16130f"/>
+<rect x="0.5" y="0.5" width="959" height="439" rx="14" fill="none" stroke="#2e2a24"/>
+<circle cx="30" cy="28" r="6" fill="#3a352e"/><circle cx="50" cy="28" r="6" fill="#3a352e"/><circle cx="70" cy="28" r="6" fill="#3a352e"/>
+<text x="480" y="33" text-anchor="middle" class="dim" style="font-size:14px">claude · sultan skills</text>
+<line x1="0" y1="52" x2="960" y2="52" stroke="#2e2a24"/>
+<defs><clipPath id="clip"><rect id="typed" x="62" y="88" height="30" width="0"/></clipPath></defs>
+<text x="40" y="108"><tspan class="you">&gt; </tspan></text>
+<text x="62" y="108" class="ink" clip-path="url(#clip)">why is the trips list endpoint slow?</text>
+<text class="l0" x="40" y="150"><tspan class="acc">● </tspan><tspan class="ink">sultan-performance</tspan><tspan class="dim">  loaded</tspan></text>
+<text class="l1" x="40" y="182"><tspan class="dim">  Read </tspan><tspan class="ink">trips/views.py</tspan><tspan class="dim">, </tspan><tspan class="ink">trips/serializers.py</tspan><tspan class="dim">, </tspan><tspan class="ink">drivers/models.py</tspan></text>
+<text class="l2" x="40" y="214"><tspan class="dim">  Traced </tspan><tspan class="ink">TripListView.get</tspan><tspan class="dim"> → </tspan><tspan class="ink">TripSerializer.driver</tspan></text>
+<text class="l3" x="40" y="262"><tspan class="loc">[views.py:956] </tspan><tspan class="ink">app.driver read inside the loop, no select_related</tspan></text>
+<text class="l4" x="40" y="292"><tspan class="dim">  Risk: </tspan><tspan class="ink">N+1 queries, one per trip</tspan><tspan class="warn">  (static, unmeasured)</tspan></text>
+<text class="l5" x="40" y="322"><tspan class="fix">  Fix:  </tspan><tspan class="ink">queryset.select_related('driver')</tspan></text>
+<text class="l6" x="40" y="352"><tspan class="dim">  Prove: </tspan><tspan class="ink">compare query count before and after with a profiler</tspan></text>
+<text class="l7" x="40" y="400"><tspan class="dim">No hedging. Every finding names a file, a line and how to verify it.</tspan></text>
+</svg>

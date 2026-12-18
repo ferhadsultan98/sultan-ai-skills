@@ -10,6 +10,10 @@
 
 19 engineering disciplines · 1 coordination skill with 4 Claude agents · 2 utilities
 
+<p align="center"><img src=".github/demo.svg" width="860" alt="Animated demo: asked why an endpoint is slow, sultan-performance reports views.py:956, an N+1 risk marked static and unmeasured, the select_related fix and how to prove it"></p>
+
+<sub>Illustrative replay of a logged `sultan-performance` finding from the [verification log](#real-world-verification-log).</sub>
+
 [Quick install](#quick-install) · [Catalog](#the-22-skills) · [Crew](#sultan-crew--subagent-delegation) · [Checks](#quality-gates)
 
 ## Quick install

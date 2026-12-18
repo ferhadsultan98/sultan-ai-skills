@@ -1,6 +1,6 @@
 ---
 name: sultan-ui-ux
-description: Designs user flows, wireframes and state matrices or critiques screenshots without delivering code. Use for layout hierarchy, error recovery and interaction specifications. New visual code belongs to sultan-frontend-design.
+description: Designs user flows, wireframes and state matrices covering loading, empty, partial, error and timeout states, or critiques screenshots, without writing code. Use for layout hierarchy, error recovery, interaction specifications and UX reviews. New visual code belongs to sultan-frontend-design.
 ---
 
 # Role

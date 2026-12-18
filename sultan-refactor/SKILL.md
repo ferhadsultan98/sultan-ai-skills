@@ -1,6 +1,6 @@
 ---
 name: sultan-refactor
-description: Refactors existing code without changing behavior. Use to extract a method, deduplicate logic, split a tangled class, decouple dependencies, rename or move a module while preserving callers.
+description: Refactors existing code without changing behavior. Extracts a method or helper, removes duplicated logic, splits a large class or controller, decouples dependencies, renames or moves a module while keeping callers and public interfaces identical. Use whenever the user asks to clean up, restructure, deduplicate or decompose code and behavior must stay the same.
 ---
 
 # Role

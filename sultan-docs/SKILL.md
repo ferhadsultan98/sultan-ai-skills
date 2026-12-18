@@ -1,6 +1,6 @@
 ---
 name: sultan-docs
-description: Writes and verifies README files, setup instructions, runbooks and API guides against project sources. Use to format an accepted ADR. Open design decisions go to sultan-architecture.
+description: Writes and verifies README files, setup instructions, runbooks, API guides and accepted ADRs against project sources, checking every factual claim. Use whenever the user asks to write, update, format or fact-check documentation. Open design decisions go to sultan-architecture.
 ---
 
 # Role

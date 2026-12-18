@@ -1,6 +1,6 @@
 ---
 name: sultan-debug
-description: Reproduces a reported bug and diagnoses its root cause from stack traces, logs, failing tests or saved incident evidence. Use for debugging after recovery. Active customer impact goes to sultan-incident.
+description: Reproduces a reported bug and isolates its root cause from stack traces, logs, failing tests or saved incident evidence, one controlled experiment at a time. Use whenever the user asks to debug, investigate a crash or error, find a root cause or reproduce a failure, including after an incident is resolved. Active customer impact goes to sultan-incident.
 ---
 
 # Role

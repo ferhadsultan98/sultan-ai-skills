@@ -1,6 +1,6 @@
 ---
 name: sultan-frontend
-description: Implements approved designs or Figma screens in existing React, Next.js, Vue and other apps. Fixes state, cache races, forms, hydration and rendering. New art direction with working code goes to sultan-frontend-design.
+description: Implements approved designs, mockups or Figma screens in existing React, Next.js, Vue and other apps, and fixes state, cache races, forms, hydration and rendering bugs. Use whenever the user asks to build an agreed design into an existing frontend codebase. New art direction with working code goes to sultan-frontend-design.
 ---
 
 # Role

@@ -1,6 +1,6 @@
 ---
 name: sultan-help
-description: Lists installed Sultan skills and recommends the appropriate command from the actual catalog. Use /sultan-help for discovery or routing advice.
+description: Lists installed Sultan skills and recommends the right one from the actual catalog. Use for /sultan-help or whenever the user asks which Sultan skill, command or discipline should handle a task.
 ---
 
 # Workflow

@@ -1,6 +1,6 @@
 ---
 name: sultan-crew
-description: Coordinates bounded parallel agents for independent repository mapping, planning, implementation and review. Use when delegated work is authorized and ownership can be separated.
+description: Coordinates bounded parallel subagents for independent repository mapping, planning, implementation and review, then synthesizes their file:line evidence. Use when the user asks to delegate, parallelize or split work across several agents and ownership can be separated.
 ---
 
 # Purpose

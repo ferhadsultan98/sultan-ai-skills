@@ -1,6 +1,6 @@
 ---
 name: sultan-a11y
-description: Audits or fixes WCAG accessibility on web and mobile interfaces. Use for keyboard testing, screen-reader labels, focus, contrast, ARIA, zoom and touch targets. Route visual-only critique to sultan-ui-ux.
+description: Audits or fixes WCAG 2.2 accessibility on web and mobile interfaces, covering keyboard navigation, focus traps, screen-reader labels, ARIA and dialog semantics, contrast, zoom and touch targets. Use whenever the user asks to test or fix accessibility, keyboard behavior or WCAG compliance of a component, modal or page. Route visual-only critique to sultan-ui-ux.
 ---
 
 # Role

@@ -1,6 +1,6 @@
 ---
 name: sultan-code-review
-description: Reviews a PR, pull request, commit or diff for bugs introduced by the change. Use for pre-merge review, auth regressions, broken contracts and missing regression tests. Trace callers. Send independent threat models to sultan-security.
+description: Reviews a PR, pull request, commit, patch or diff of any size for bugs introduced by the change, such as logic and auth regressions, broken contracts, edge cases and missing regression tests. Use whenever the user asks to review, check or look over a diff, PR or commit before merge, even a few lines. Trace callers before reporting. Send standalone threat models and audits to sultan-security.
 ---
 
 # Role

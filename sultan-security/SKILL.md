@@ -1,6 +1,6 @@
 ---
 name: sultan-security
-description: Audits application security, authorization, cryptography, supply-chain advisories, CI and AI agent tool permissions. Use for a security review, threat model or dependency exposure assessment. Routine PR correctness review goes to sultan-code-review.
+description: Audits application security, covering authorization, authentication, cryptography such as weak randomness and IV or key reuse, injection, supply-chain CVEs and their reachability, CI secrets, and AI agent tool permissions or prompt injection. Use whenever the user asks for a security review, audit, threat model, vulnerability or CVE assessment. Routine PR correctness review goes to sultan-code-review.
 ---
 
 # Role

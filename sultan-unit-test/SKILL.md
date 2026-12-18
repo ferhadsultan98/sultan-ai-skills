@@ -1,6 +1,6 @@
 ---
 name: sultan-unit-test
-description: Writes or fixes focused unit, regression and component tests. Use for flaky async tests, boundaries, deterministic fakes and behavior coverage. Diagnose unresolved production faults with sultan-debug.
+description: Writes or fixes focused unit, regression and component tests. Use whenever the user asks to add tests, cover edge cases or fix a flaky or slow test, including async timing with fake timers and deterministic fakes instead of sleeps. Diagnose unresolved production faults with sultan-debug.
 ---
 
 # Role
