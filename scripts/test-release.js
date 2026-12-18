@@ -320,3 +320,21 @@ test('plugin and marketplace manifests expose exactly the release skills and Cre
   for (const p of [...plugin.skills, ...plugin.agents]) assert.match(p, /^\.\/[^.]/);
   assert.equal(plugin.license, 'MIT');
 });
+
+test('Claude directory edition holds only Markdown, JSON and the icon within the size cap', () => {
+  const {build, EXCLUDED_SKILLS, NAME} = require('./build-directory-plugin');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-directory-'));
+  try {
+    const result = build(out);
+    assert.deepEqual(result.problems, []);
+    const plugin = JSON.parse(fs.readFileSync(path.join(out, '.claude-plugin', 'plugin.json'), 'utf8'));
+    assert.equal(plugin.name, NAME);
+    const shipped = fs.readdirSync(path.join(out, 'skills')).sort();
+    assert.deepEqual(shipped, names.filter(n => !EXCLUDED_SKILLS.has(n)));
+    for (const n of shipped) assert.ok(fs.existsSync(path.join(out, 'skills', n, 'SKILL.md')), n);
+    assert.equal(fs.readdirSync(path.join(out, 'agents')).length, 4);
+    assert.ok(!fs.existsSync(path.join(out, 'hooks')));
+  } finally {
+    fs.rmSync(out, {recursive: true, force: true});
+  }
+});

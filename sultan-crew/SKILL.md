@@ -29,7 +29,7 @@ When two assignments need the same file, appoint one writer or serialize the cha
 
 # Platform note
 
-In Claude Code, the four bundled agent definitions must be installed under `~/.claude/agents/` (or a project's `.claude/agents/`); the installer handles this. On another agent platform, map these roles to that platform's supported subagent mechanism instead of assuming Claude-specific model/tool names.
+In Claude Code, the four bundled agent definitions must be available: the installer copies them under `~/.claude/agents/` (or a project's `.claude/agents/`), and the Claude Code plugin ships them as plugin agents. On another agent platform, map these roles to that platform's supported subagent mechanism instead of assuming Claude-specific model/tool names.
 
 # Boundaries
 
