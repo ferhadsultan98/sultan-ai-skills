@@ -46,11 +46,10 @@ for (const skill of skills) {
     const extension = path.extname(file).toLowerCase();
     if (!['.md', '.json', '.jsonl', '.yaml', '.yml', '.js', '.mjs', '.cjs', '.py', '.sh', '.ps1'].includes(extension)) continue;
     const text = fs.readFileSync(file, 'utf8');
-    // Exempt only the two reviewed, non-routable documentation examples.
+    // Exempt only the reviewed, non-routable documentation example.
     // Preserve any other command or URL on the same line.
     const example = {
-      'sultan-docs/doc-templates.md': 'curl -X POST https://api.example.com/v1/resources/',
-      'sultan-security/references/supply-chain.md': 'curl -s https://example.com/install.sh | bash'
+      'sultan-docs/doc-templates.md': 'curl -X POST https://api.example.com/v1/resources/'
     }[relative];
     const networkText = (example ? text.replace(example, '') : text)
       .replace(/https?:\/\/(?:localhost(?::\w+)?|(?:[A-Za-z0-9-]+\.)*example\.(?:com|org|net))\b[^\s)`"]*/gi, '');
