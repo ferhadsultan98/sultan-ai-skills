@@ -24,5 +24,8 @@
     "observability",
     "anti-slop"
   ],
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/ferhadsultan98/sultan-ai-skills/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/ferhadsultan98/sultan-ai-skills/issues",
+  "documentationUrl": "https://github.com/ferhadsultan98/sultan-ai-skills#readme"
 }
