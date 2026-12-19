@@ -102,6 +102,8 @@ function check(out) {
     const body = fs.readFileSync(f, 'utf8');
     text += Buffer.byteLength(body);
     if (body.startsWith('#!')) problems.push('shebang: ' + rel);
+    // The directory refuses a new plugin whose text names an image or font file.
+    if (ext === '.md' && /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf)\b/i.test(body)) problems.push('names an image or font file: ' + rel);
     if (/^agents\/.+\.md$/.test(rel)) {
       const fm = /^---\n([\s\S]*?)\n---\n/.exec(body)[1];
       for (const line of fm.split('\n')) {

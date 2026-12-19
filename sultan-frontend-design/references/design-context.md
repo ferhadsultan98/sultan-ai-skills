@@ -67,7 +67,7 @@ Triggered by a client brand and by any real product, place, or person that appea
 - **Assets over specs.** Priority: logo > product photography > real UI screenshots > colors > fonts. A hex code is the least valuable brand fact.
 - **Ask once for everything**, then search official channels: the site header SVG, `/brand`, `/press`, press kits, app-store pages, the product's own CSS.
 - **Never recall brand colors or logos from memory.** Read the hex values from the brand's real CSS or SVG; count frequencies and drop black/white/gray.
-- **Verify every downloaded file** is what it claims to be (an HTML error page saved as `.svg` is the classic failure) before using it.
+- **Verify every downloaded file** is what it claims to be (an HTML error page saved under a vector-image name is the classic failure) before using it.
 - **Logos are placed, never redrawn.** Use the supplied SVG/PNG; never rebuild a real logo with CSS shapes or an approximate glyph.
 - **Image quality gate:** for hero imagery compare several candidates, prefer ≥2000px on the long edge (≥3000px for print), clear licence, and consistent light/grade across the set.
 - Record the result in a brand spec (sources, date, logo variants and forbidden modifications, palette with forbidden colors, type, signature details, no-go zones, 3–5 mood adjectives) and reference brand colors only through tokens afterwards.

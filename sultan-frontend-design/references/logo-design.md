@@ -94,7 +94,7 @@ Explore at least two mark types in the first round.
 - `fill-rule="evenodd"` for counters/holes; merge touching shapes of the same color to avoid hairline seams; strokes expanded to fills.
 - Masters contain no filters, masks, `clipPath`, embedded rasters, or `foreignObject`; gradients only with `gradientUnits="userSpaceOnUse"` and always with a flat-color master.
 - Fills inline (not in a `style` block); a mono UI variant uses `currentColor`.
-- Name files by variant: `brand-logo-horizontal-color.svg`, `brand-symbol-mono.svg`, and so on.
+- Name each master by brand, layout and color, such as brand-logo-horizontal-color or brand-symbol-mono.
 
 ## Test protocol
 
@@ -111,7 +111,7 @@ Run and record every test; do not claim a test that was not run:
 ## Deliverables
 
 - Variants: color, black, white, brand-mono; symbol only; horizontal and stacked lockups.
-- Web: `favicon.ico` (16/32/48), SVG favicon (with a simplified small-size drawing if needed), apple-touch-icon 180, icons 192 and 512, maskable 512, web manifest, and the HTML head snippet.
+- Web: a multi-size ICO favicon (16/32/48), SVG favicon (with a simplified small-size drawing if needed), apple-touch-icon 180, icons 192 and 512, maskable 512, web manifest, and the HTML head snippet.
 - PNG exports at 512/1024/2048; app-store icon 1024.
 - One-page guidelines: clear space defined by a mark element (never a fixed distance), minimum sizes, approved background pairs, color specs, and don'ts (stretch, recolor, rotate, effects, rearranged lockups, retyped wordmark).
 - Handover notes: rationale, test results, open items (trademark search, print proofing), font licences.
