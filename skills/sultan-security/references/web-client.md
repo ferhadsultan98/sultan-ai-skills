@@ -35,7 +35,7 @@ Modern frontend frameworks (React, Vue, Angular) escape variable interpolations 
 - React: `<div dangerouslySetInnerHTML={{ __html: untrusted }} />`
 - Vue: `<div v-html="untrusted" />`
 - Angular: `[innerHTML]="untrusted"` without `DomSanitizer` or using `bypassSecurityTrustHtml` on untrusted input.
-- Django / Jinja templates: `{{ untrusted | safe }}` or `{% autoescape off %}`.
+- Django / Jinja templates: `{{ untrusted|safe }}` or `{% autoescape off %}`.
 
 ### 4. Remediation:
 - Context-aware HTML escaping.
@@ -107,7 +107,7 @@ A Content Security Policy provides defense-in-depth against XSS and data exfiltr
 
 1. **Global Variable Overwriting**:
    - Web browsers automatically create global references on `window` for HTML elements with `id` or `name` attributes (e.g. `<form id="config">` creates `window.config`).
-   - If client-side JavaScript reads an uninitialized or expected configuration object from `window` (e.g. `const endpoint = window.apiConfig?.url || '/default'`), an attacker able to inject safe HTML markup can clobber `window.apiConfig` and redirect API traffic or script imports.
+   - If client-side JavaScript reads an uninitialized or expected configuration object from `window` (e.g. `const endpoint = window.apiConfig?.url ?? '/default'`), an attacker able to inject safe HTML markup can clobber `window.apiConfig` and redirect API traffic or script imports.
 2. **Remediation**:
    - Explicitly declare variables (`const`, `let`) rather than relying on global window properties.
    - Use `Object.freeze()` on sensitive configuration objects before rendering untrusted markup.
