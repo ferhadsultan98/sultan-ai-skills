@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 
-// Builds the Claude plugin directory edition: Markdown, JSON and one PNG only.
+// Builds the Claude plugin directory edition: Markdown and JSON only.
 // The directory refuses scripts, hooks and restricted frontmatter from
 // unverified publishers and caps non-image files at 500 KiB, so this edition
-// leaves out script-dependent utilities and executable helpers.
+// leaves out script-dependent utilities and executable helpers. Its automatic
+// review also refused the bundled icon, so upload .github/plugin-icon.png in the
+// developer portal instead of shipping it here.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +15,7 @@ const {skillNames, copySkill} = require('./runtime-files.js');
 const repo = path.resolve(__dirname, '..');
 const EXCLUDED_SKILLS = new Set(['sultan-help', 'sultan-stats', 'sultan-research']);
 const AGENT_KEYS = new Set(['name', 'description', 'tools', 'disallowedTools', 'model']);
-const ALLOWED_EXT = new Set(['.md', '.json', '.png']);
+const ALLOWED_EXT = new Set(['.md', '.json']);
 const TEXT_LIMIT = 500 * 1024;
 const NAME = 'sultan-engineering';
 
@@ -54,7 +56,6 @@ function build(out) {
     fs.writeFileSync(path.join(out, 'agents', f), filterAgent(fs.readFileSync(path.join(agentDir, f), 'utf8')));
   }
 
-  fs.copyFileSync(path.join(repo, '.github', 'plugin-icon.png'), path.join(out, '.claude-plugin', 'icon.png'));
   const plugin = {
     name: NAME,
     displayName: 'Sultan Skills',
@@ -65,7 +66,6 @@ function build(out) {
     repository: source.repository,
     license: source.license,
     keywords: source.keywords,
-    icon: './.claude-plugin/icon.png',
     privacyPolicyUrl: `${source.repository}/blob/main/PRIVACY.md`,
     supportUrl: `${source.repository}/issues`,
     documentationUrl: `${source.repository}#readme`
@@ -98,7 +98,6 @@ function check(out) {
     if (!ALLOWED_EXT.has(ext)) problems.push('disallowed file type: ' + rel);
     if (/(^|\/)(scripts|hooks|bin|node_modules)\//.test(rel)) problems.push('restricted folder: ' + rel);
     if (/(^|\/)(claude|agents)\.md$/i.test(rel) || /(^|\/)claude\.local\.md$/i.test(rel)) problems.push('reserved name: ' + rel);
-    if (ext === '.png') continue;
     const body = fs.readFileSync(f, 'utf8');
     text += Buffer.byteLength(body);
     if (body.startsWith('#!')) problems.push('shebang: ' + rel);
