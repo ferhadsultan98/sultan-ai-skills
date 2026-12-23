@@ -1,5 +1,7 @@
 # Phase 3 status — native skill-routing benchmark
 
+> **Correction, 2026-12-23:** most misses below are cases with no code attached, where Claude asked for the input. See the [re-measurement](ROUTING-REMEASURE-2026-12-23.md) before relying on the conclusions about descriptions.
+>
 > Historical snapshot. See README.md for the current test commands and limitations. The selection counts below were recomputed from frozen records.
 
 ## Verdict
