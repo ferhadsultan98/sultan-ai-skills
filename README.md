@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/logo.svg" width="96" alt="Sultan Skills logo: an amber S under a crown"></p>
+
 # Sultan Skills
 
 **Claude Code skills that answer with `file:line` evidence instead of "you may want to consider".**
